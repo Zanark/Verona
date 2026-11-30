@@ -15,6 +15,9 @@ does not qualify screenshot/visual acceptance. No new real speech or benchmark.
 Limits: only current IDs deduplicate; lost/replaced IDs are unsafe to replay.
 Sharing avoids duplicate allocations, not per-sentence inference. Existing
 heads are not silently migrated/restarted. Frozen books/releases stay unchanged.
+Delivery: cc996b4d2e764efd3ba1f743d9313b1c6d4dd7ad pushed, v1.1.0 published
+and downloaded/hash-verified,457remote blobs matched,8older releases unchanged.
+Three skills match; only the verified empty repair-owned manager promoted.
 
 2026-11-30 - vr98 fixes the dead-manager descriptor startup trap
 Cause: cross-session inventory reports only unavailable/stale; a hard-exited

@@ -39,6 +39,12 @@ or sibling-head restart was needed. Sharing avoids duplicate allocations,
 not the synthesis/inference work of new sentences. v1.1.0 is a source release;
 frozen books and the first public v1.0.0 remain historical, unchanged.
 
+Delivery: source commit `cc996b4d2e764efd3ba1f743d9313b1c6d4dd7ad`
+is published as [v1.1.0](https://github.com/Zanark/Verona/releases/tag/v1.1.0).
+Downloaded source/manifest/checksums verify all457remote source blobs; all
+eight earlier releases/tags remain unchanged. Only the verified empty,
+repair-owned manager was promoted; no live head was restarted or created.
+
 ## 2026-11-30 - A saved address is not a running manager (vr-98)
 
 Several other chats could find Verona but could not list its heads. The old

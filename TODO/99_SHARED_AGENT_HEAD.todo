@@ -1,6 +1,6 @@
 ID: vr-99
 Title: Share one warm head across opted-in agent chats
-Status: IN_PROGRESS
+Status: DONE
 Milestone: v1.1.0 shared-head source release
 Dependencies: vr-98
 GitHub issue: https://github.com/Zanark/Verona/issues/98
@@ -16,7 +16,7 @@ Tasks:
   [x] Implement/qualify atomic reuse, client credentials and queue lifecycle.
   [x] Preserve independent heads, native ownership, no replay and errors.
   [x] Synchronize three skill copies; guide/chapter/journal/README updated.
-  [ ] Verify tracking, source push and a new immutable v1.1.0 release.
+  [x] Verify tracking, source push and a new immutable v1.1.0 release.
 Acceptance criteria:
   Concurrent explicit joins reuse the chosen head without duplicate creation.
   A previously individual compatible host is shared only on explicit selection,
@@ -40,6 +40,10 @@ Completion evidence:
   manager before graceful replacement; new manager doctor/list are ready and
   expose the choice API. Zero owned heads; unavailable external row retained.
 Completion log:
+  Delivery: source cc996b4d2e764efd3ba1f743d9313b1c6d4dd7ad pushed as Zanark;
+  https://github.com/Zanark/Verona/releases/tag/v1.1.0 published/latest.
+  Source ZIP, manifest and checksums downloaded/hash-verified;457remote blobs
+  match. All8prior releases/tags unchanged; no new real-head acceptance claimed.
   2026-11-30: Owner authorizes code plus skill/documentation/README changes
   and publishing the release. Initial fixed-shared-head proposal is superseded
   by explicit any-head selection,120second choice, immediate empty-inventory
