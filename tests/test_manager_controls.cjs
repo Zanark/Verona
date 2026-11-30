@@ -7,6 +7,7 @@ const output=path.resolve(argument("--qualification-output="));
 app.setPath("userData",path.resolve(argument("--user-data-dir=")));
 app.setPath("sessionData",path.resolve(argument("--user-data-dir=")));
 const report={checks:[],scope:"Real manager DOM/source with deterministic API fixtures; not real-head or human acceptance."};
+report.captures=process.argv.includes("--no-captures")?"Explicitly omitted; DOM/layout assertions only.":"Required.";
 app.whenReady().then(async()=>{
   await fs.mkdir(output,{recursive:true});
   const web=path.join(__dirname,"..","verona","web");
@@ -14,10 +15,15 @@ app.whenReady().then(async()=>{
     .map(name=>fs.readFile(path.join(web,name),"utf8")));
   const window=new BrowserWindow({show:false,width:1280,height:1000,webPreferences:{
     sandbox:true,nodeIntegration:false,contextIsolation:true,backgroundThrottling:false}});
+  if(process.argv.includes("--capture-visible"))window.showInactive();
   await window.loadURL("data:text/html,"+encodeURIComponent(html
     .replace('<link rel="stylesheet" href="/manager.css">',`<style>${css}</style>`)
     .replace('<script type="module" src="/manager.js"></script>',"")));
   const evaluate=code=>window.webContents.executeJavaScript(code,true);
+  const capture=async name=>{
+    if(!process.argv.includes("--no-captures"))
+      await fs.writeFile(path.join(output,name),(await window.webContents.capturePage()).toPNG());
+  };
   await evaluate(`(async()=>{
     const control=(id,type,value,disabled=false,options=[])=>({
       id,label:id,type,value,disabled,options,min:type==="range"?"0":"",max:type==="range"?"1":"",step:"0.1"});
@@ -29,7 +35,7 @@ app.whenReady().then(async()=>{
           {label:"FaceMesh",value:"facemesh"},{label:"Polygon",value:"polygon"}]),
         control("framing","select-one","face",true,[{label:"Face only",value:"face"}]),
         control("volume","range","0.8")]}));
-    const fixtureCalls=[];
+    const fixtureCalls=[],fixtureChoices=[];
     const transport={offline:false,hold:null,release:null,reject:null};
     window.fetch=async(_,options)=>{
       const payload=JSON.parse(options.body);fixtureCalls.push(payload);
@@ -39,7 +45,12 @@ app.whenReady().then(async()=>{
       const blocked=held?new Promise(resolve=>{transport.release=resolve;transport.hold=null;}):null;
       if(blocked&&payload.action!=="list")await blocked;
       let value;
-      if(payload.action==="list")value={models:fixtureModels,sessions:fixtureHeads.map(({controls,...head})=>head)};
+      if(payload.action==="list")value={models:fixtureModels,choices:fixtureChoices,sessions:fixtureHeads.map(({controls,...head})=>head)};
+      else if(payload.action==="choose"){
+        const index=fixtureChoices.findIndex(choice=>choice.choice===payload.choice);
+        if(index<0)throw new Error("Fixture choice expired.");
+        fixtureChoices.splice(index,1);value={session:payload.session||"Ada"};
+      }
       else if(payload.action==="inspect")value=fixtureHeads.find(head=>head.session===payload.session);
       else if(payload.action==="settings"){
         const head=fixtureHeads.find(head=>head.session===payload.session);
@@ -67,7 +78,7 @@ app.whenReady().then(async()=>{
       return {ok:true,json:async()=>snapshot};
     };
     ${source}
-    window.managerTest={choose,refresh,heads:fixtureHeads,calls:fixtureCalls,transport,stop:()=>clearInterval(timer)};
+    window.managerTest={choose,refresh,heads:fixtureHeads,choices:fixtureChoices,calls:fixtureCalls,transport,stop:()=>clearInterval(timer)};
   })()`);
   const rows=id=>evaluate(`Array.from(document.querySelectorAll("#${id}>label")).map(label=>({
     label:label.querySelector("span").textContent,value:label.querySelector("input,select").value,
@@ -208,9 +219,40 @@ app.whenReady().then(async()=>{
     {text:"",voice:false,color:"#00FF88"});
   report.checks.push("An authoritative inventory removes an unselected retired head's draft; reusing its name cannot inherit old speech, voice-only or unapplied colors.");
   await evaluate(`(async()=>{managerTest.choose("qual-b");await managerTest.refresh();window.scrollTo(0,0);})()`);
-  await fs.writeFile(path.join(output,"manager-workspace.png"),(await window.webContents.capturePage()).toPNG());
+  await evaluate(`(async()=>{
+    managerTest.heads.find(head=>head.session==="qual-b").sharing={clients:2,queued:1,error:null};
+    await managerTest.refresh();
+    window.sharedCallsBefore=managerTest.calls.length;
+    document.getElementById("speech").dispatchEvent(new Event("submit",{cancelable:true}));
+    document.getElementById("cancel").dispatchEvent(new Event("click"));
+    window.confirm=message=>{window.sharedClosePrompt=message;return false;};
+    document.getElementById("close").click();
+  })()`);
+  assert.equal(await evaluate(`document.getElementById("speak").disabled&&document.getElementById("cancel").disabled`),true);
+  assert.equal(await evaluate(`managerTest.calls.length===sharedCallsBefore`),true);
+  assert.match(await evaluate(`document.getElementById("status").textContent`),/Shared by 2 chats; 1 queued/);
+  assert.match(await evaluate(`window.sharedClosePrompt`),/every joined chat/);
+  await evaluate(`(async()=>{
+    managerTest.choices.push({choice:"choice-fixture",client:"a".repeat(32),secondsRemaining:120});
+    await managerTest.refresh();
+    const select=document.querySelector("#head-choices select");select.value="qual-b";
+    await managerTest.refresh();
+    if(document.querySelector("#head-choices select")!==select||select.value!=="qual-b")
+      throw new Error("Polling replaced or reset the user's head choice.");
+  })()`);
+  assert.equal(await evaluate(`document.querySelector("#head-choices").hidden`),false);
+  assert.match(await evaluate(`document.querySelector("#head-choices p").textContent`),/120s/);
+  await capture("manager-shared.png");
+  await evaluate(`document.querySelector("#head-choices button").click()`);
+  await new Promise(resolve=>setTimeout(resolve,80));
+  assert.equal(await evaluate(`managerTest.calls.filter(call=>call.action==="choose").at(-1).session`),"qual-b");
+  assert.equal(await evaluate(`document.querySelector("#head-choices").hidden`),true);
+  report.checks.push("Timed head choice lists named heads, preserves selection during polling, and forwards the user's explicit assignment.");
+  report.checks.push("Shared card exposes membership/queue; ordinary speech/Stop cannot bypass ownership, and declining all-chat Close sends nothing.");
+  await evaluate(`delete managerTest.heads.find(head=>head.session==="qual-b").sharing;managerTest.refresh()`);
+  await capture("manager-workspace.png");
   await evaluate(`document.getElementById("selected").scrollIntoView()`);
-  await fs.writeFile(path.join(output,"manager-controls.png"),(await window.webContents.capturePage()).toPNG());
+  await capture("manager-controls.png");
   report.checks.push("Selecting another head replaces focused controls and immutable identity, even with an identical runtime schema.");
   window.setContentSize(560,920);
   assert.equal(await evaluate(`[...document.querySelectorAll(".control-section")].every(
@@ -220,7 +262,7 @@ app.whenReady().then(async()=>{
     window.setContentSize(width,920);
     await evaluate("window.scrollTo(0,0)");
     assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
-    await fs.writeFile(path.join(output,`manager-${width}.png`),(await window.webContents.capturePage()).toPNG());
+    await capture(`manager-${width}.png`);
   }
   await evaluate(`(async()=>{managerTest.heads.splice(0);await managerTest.refresh();})()`);
   assert.equal(await evaluate(`document.getElementById("empty-sessions").textContent`),"No heads yet. Create your first session.");

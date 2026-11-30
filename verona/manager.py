@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import deque
 import json
 import os
+import secrets
 from pathlib import Path
 import subprocess
 import sys
@@ -18,9 +19,14 @@ from .server import BRANDING_STATIC, Handler, LocalServer, MAX_BODY, State, WEB
 from .session_config import MODELS, appearance, colors_patch
 from .speech import installed_voices
 from .local_voices import choose_session_voice
+from .shared import SharedHead
 
 
 ROOT = Path(__file__).resolve().parents[1]
+HEAD_NAMES = ("Ada", "Arlo", "Cleo", "Felix", "Hugo", "Iris", "Jasper", "Nora",
+              "Oscar", "Silas", "Vera", "Theo", "Luca", "Elsie", "Milo", "Zara",
+              "Alice", "Bruno", "Clara", "Dante", "Edith", "Flora", "Gideon", "Hazel",
+              "Isaac", "Jonah", "Keira", "Leo", "Mabel", "Naomi", "Otis", "Phoebe")
 
 
 def existing_manager():
@@ -49,9 +55,14 @@ class SessionManager:
         self.children = {}
         self.closing = False
         self.voices = None
+        self.shared_lock = threading.Lock()
+        self.brokers = {}
+        self.shared_keys = {}
+        self.memberships = {}
+        self.choices = {}
 
     def create(self, name, model, colors, voice=None, *, performance_mode=False,
-               mouth_transparency=False):
+               mouth_transparency=False, _shared_key=None):
         path = session_path(name)
         config = appearance(model, colors, name, performance_mode=performance_mode,
                             mouth_transparency=mouth_transparency)
@@ -117,12 +128,14 @@ class SessionManager:
             slot = next(index for index in range(8) if index not in used)
             env["VERONA_HEAD_SLOT"] = str(slot)
             env["VERONA_MANAGER_PID"] = str(os.getpid())
+            if _shared_key is not None:
+                env["VERONA_SHARED_KEY"] = _shared_key
             child = subprocess.Popen(args, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      text=True, encoding="utf-8", errors="replace",
                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             record = {"process": child, "appearance": config, "messages": deque(maxlen=6),
-                      "slot": slot, "voice": voice}
+                      "slot": slot, "voice": voice, "sharedKey": _shared_key}
             self.children[name] = record
 
             def read_output():
@@ -136,8 +149,140 @@ class SessionManager:
         return {"session": name, "state": "starting", "appearance": config, "voice": voice,
                 **({"exitedSessions": exited_sessions} if exited_sessions else {})}
 
+    def _head_call(self, name, request, *, timeout=5):
+        with self.lock:
+            owned = self.children.get(name)
+            key = self.shared_keys.get(name) or (owned.get("sharedKey") if owned else None)
+        return call(read_descriptor(session_path(name)),
+                    {**request, **({"sharedKey": key} if key else {})}, timeout=timeout)
+
+    def _new_shared_head(self, options):
+        directory = session_path("inventory").parent
+        occupied = {path.stem.casefold() for path in directory.glob("*.json")}
+        with self.lock:
+            occupied.update(name.casefold() for name, child in self.children.items()
+                            if child["process"].poll() is None)
+        name = next((name for name in HEAD_NAMES if name.casefold() not in occupied), None)
+        if name is None:
+            raise RuntimeError("The bounded proper-name pool is occupied; close an unused owned head.")
+        config = appearance(options.get("model", "claire"), options.get("colors", {}),
+                            name, performance_mode=options.get("performanceMode", False),
+                            mouth_transparency=options.get("mouthTransparency", False))
+        key = secrets.token_urlsafe(32)
+        self.create(name, config["model"], config["colors"], options.get("voice"),
+                    performance_mode=config["performanceMode"],
+                    mouth_transparency=config["mouthTransparency"], _shared_key=key)
+        self.shared_keys[name] = key
+        self.brokers[name] = SharedHead(lambda request: (
+            self.inspect(name) if request["action"] == "status"
+            else self._head_call(name, request)))
+        return name
+
+    def _bind(self, client, token, name, options):
+        session_path(name)
+        if self.memberships.get(client) not in (None, name):
+            raise ValueError("Leave the current head before choosing another.")
+        if name not in self.brokers:
+            if options:
+                raise ValueError("Existing heads keep their choices; join without creation overrides.")
+            status = self.inspect(name)
+            if status.get("sharing") and name not in self.shared_keys:
+                raise RuntimeError("Head belongs to another or lost broker; coordinate its owner, not a takeover.")
+            if not status.get("ready") or type(status.get("sharing")) is not bool:
+                raise RuntimeError("Existing head must be ready and support sharing; do not restart it automatically.")
+            self.shared_keys.setdefault(name, secrets.token_urlsafe(32))
+            result = self._head_call(name, {"action": "share", "brokerKey": self.shared_keys[name]})
+            if result.get("state") != "shared":
+                raise RuntimeError("Native head did not confirm speech ownership; inspect before retry.")
+            self.brokers[name] = SharedHead(lambda request: (
+                self.inspect(name) if request["action"] == "status"
+                else self._head_call(name, request)))
+        elif options:
+            raise ValueError("Existing heads keep their choices; join without creation overrides.")
+        sharing = self.brokers[name].join(client, token)
+        self.memberships[client] = name
+        return {"session": name, "sharing": sharing, "head": self.inspect(name)}
+
+    def join(self, client, token, options, name=None, new=False):
+        SharedHead.validate_client(client, token)
+        if type(new) is not bool or (name is not None and not isinstance(name, str)):
+            raise ValueError("Choose a named head or an explicit new-head boolean.")
+        if not isinstance(options, dict) or set(options) - {
+                "model", "colors", "voice", "performanceMode", "mouthTransparency"}:
+            raise ValueError("Invalid shared creation options.")
+        with self.shared_lock:
+            if self.closing:
+                raise RuntimeError("Manager is closing; no head was joined.")
+            choice = self.choices.get(client)
+            if choice and not secrets.compare_digest(choice["token"], token):
+                raise ValueError("Pending head choice belongs to a different private credential.")
+            current = self.memberships.get(client)
+            if current:
+                if new or (name and name != current):
+                    raise ValueError("Leave the current head before choosing another.")
+                return self._bind(client, token, current, {})
+            if name is not None:
+                if new:
+                    raise ValueError("Choose an existing head or a new one, not both.")
+                result = self._bind(client, token, name, options)
+                self.choices.pop(client, None)
+                return result
+            if choice:
+                if new:
+                    raise ValueError("A head choice is pending; cancel it before requesting a new head.")
+                if options != choice["options"]:
+                    raise ValueError("Creation options changed during head choice; cancel before changing them.")
+                if not secrets.compare_digest(choice["token"], token):
+                    raise ValueError("Private selection credential changed.")
+                if options != choice["options"] or new:
+                    raise ValueError("A head choice is already pending; cancel it before changing options.")
+                if choice.get("error"):
+                    raise RuntimeError(choice["error"])
+                if time.monotonic() < choice["deadline"]:
+                    return self._choice_snapshot(choice)
+                name = self._new_shared_head(options)
+                del self.choices[client]
+                return self._bind(client, token, name, {})
+            heads = [head for head in self.list() if not head.get("exited")]
+            if new or not heads:
+                name = self._new_shared_head(options)
+                return self._bind(client, token, name, {})
+            if len(self.choices) >= 32:
+                raise BlockingIOError("Too many pending head choices; cancel an unused request.")
+            choice = {"client": client, "token": token, "options": options,
+                      "deadline": time.monotonic() + 120, "choice": uuid.uuid4().hex}
+            self.choices[client] = choice
+            return self._choice_snapshot(choice)
+
+    @staticmethod
+    def _choice_snapshot(choice):
+        return {"state": "choosing", "choice": choice["choice"],
+                "secondsRemaining": max(0, round(choice["deadline"] - time.monotonic())),
+                "client": choice["client"]}
+
+    def choose(self, identifier, name):
+        if name is not None and not isinstance(name, str):
+            raise ValueError("Choose an existing head name or null for a new head.")
+        with self.shared_lock:
+            if self.closing:
+                raise RuntimeError("Manager is closing; no head was selected.")
+            entry = next((value for value in self.choices.values() if value["choice"] == identifier), None)
+            if entry is None:
+                raise ValueError("Head choice expired, completed or was cancelled; refresh.")
+            if time.monotonic() >= entry["deadline"]:
+                raise ValueError("The two-minute choice window expired; the requesting client creates a new head.")
+            if name is None:
+                name = self._new_shared_head(entry["options"])
+                options = {}
+            else:
+                options = {}
+            result = self._bind(entry["client"], entry["token"], name, options)
+            del self.choices[entry["client"]]
+            return result
+
     def inspect(self, name):
         path = session_path(name)
+        descriptor = None
         with self.lock:
             owned = self.children.get(name)
             code = owned["process"].poll() if owned else None
@@ -152,10 +297,15 @@ class SessionManager:
         try:
             descriptor = read_descriptor(path)
             result = call(descriptor, {"action": "status"}, timeout=.8)
-            return {**result, "session": name, "owned": bool(owned)}
+            return {**result, "session": name, "owned": bool(owned),
+                    **({"sharing": self.brokers[name].summary()}
+                       if name in self.brokers else {})}
         except (OSError, RuntimeError, ValueError, KeyError) as failure:
+            exited = (isinstance(failure, AgentError) and descriptor is not None
+                      and failure.code in {"connection-refused", "connect-timeout", "connect-failed"}
+                      and descriptor_process_state(descriptor["pid"]) == "exited")
             return {"session": name, "state": "unavailable", "owned": bool(owned),
-                    "appearance": config, "error": str(failure)}
+                    "appearance": config, "error": str(failure), "exited": exited}
 
     def list(self):
         directory = session_path("inventory").parent
@@ -173,8 +323,39 @@ class SessionManager:
         if not isinstance(value, dict):
             raise ValueError("Supply one manager action.")
         action = value.get("action")
+        if action in ("join", "shared-status", "shared-say", "shared-stop", "leave"):
+            required = {"action", "client", "clientToken"}
+            required |= {"options"} if action == "join" else {"id", "speech"} if action == "shared-say" else (
+                {"id"} if action == "shared-stop" else set())
+            optional = ({"id", "seconds"} if action == "shared-status" else
+                        {"session", "new"} if action == "join" else set())
+            if not required <= set(value) or set(value) - required - optional:
+                raise ValueError("Invalid shared manager action fields.")
+            client, token = value["client"], value["clientToken"]
+            if action == "join":
+                return self.join(client, token, value["options"], value.get("session"), value.get("new", False))
+            name = self.memberships.get(client)
+            if action == "leave" and name is None:
+                with self.shared_lock:
+                    choice = self.choices.get(client)
+                    if not choice or not secrets.compare_digest(choice["token"], token):
+                        raise ValueError("Client has no matching pending head choice.")
+                    del self.choices[client]
+                return {"state": "left", "headClosed": False}
+            shared = self.brokers.get(name)
+            if shared is None:
+                raise RuntimeError("No shared head is joined; explicitly join before submitting speech.")
+            if action == "shared-status":
+                return {"session": name, **shared.status(client, token, value.get("id"), value.get("seconds", 0))}
+            if action == "shared-say":
+                return shared.submit(client, token, value["id"], value["speech"])
+            if action == "shared-stop":
+                return shared.cancel(client, token, value["id"])
+            result = shared.leave(client, token)
+            self.memberships.pop(client, None)
+            return result
         allowed = {"status": {"action"}, "list": {"action"}, "shutdown": {"action"},
-                   "inspect": {"action","session"},
+                   "inspect": {"action","session"}, "choose": {"action", "choice", "session"},
                    "create": {"action","session","model","colors"},
                    "configure": {"action","session","colors"},
                    "settings": {"action","session","settings"}, "close": {"action","session"},
@@ -187,7 +368,11 @@ class SessionManager:
         if action == "status":
             return {"ready": True, "manager": True}
         if action == "list":
-            return {"sessions": self.list(), "models": MODELS}
+            with self.shared_lock:
+                choices = [self._choice_snapshot(choice) for choice in self.choices.values()]
+            return {"sessions": self.list(), "models": MODELS, "choices": choices}
+        if action == "choose":
+            return self.choose(value["choice"], value["session"])
         if action == "inspect":
             return self.inspect(value["session"])
         if action == "create":
@@ -196,19 +381,46 @@ class SessionManager:
                                mouth_transparency=value.get("mouthTransparency", False))
         if action == "shutdown":
             return {"state": "closing"}
-        descriptor = read_descriptor(session_path(value["session"]))
+        name = value["session"]
+        if name in self.shared_keys:
+            if action in ("say", "cancel"):
+                raise ValueError("Shared speech uses joined client commands; this prevents cross-chat interruption.")
+            if action == "close":
+                with self.shared_lock:
+                    try:
+                        if name in self.brokers:
+                            self.brokers[name].close()
+                    finally:
+                        result = self._head_call(name, {"action": "close"})
+                    if result.get("state") != "closing":
+                        raise RuntimeError("Shared head did not acknowledge close; inspect before joining again.")
+                    self.brokers.pop(name, None)
+                    self.shared_keys.pop(name, None)
+                    self.memberships = {client: head for client, head in self.memberships.items() if head != name}
+                    return result
         request = {key: item for key, item in value.items() if key != "session"}
         if action == "settings":
             request["action"] = "configure"
         elif action == "say":
             request["id"] = uuid.uuid4().hex
-        return call(descriptor, request)
+        return self._head_call(name, request, timeout=20)
 
     def close(self):
+        errors = []
+        with self.shared_lock:
+            with self.lock:
+                self.closing = True
+            brokers = list(self.brokers.items())
+        for name, broker in brokers:
+            try:
+                broker.close()
+                if name not in self.children:
+                    self._head_call(name, {"action": "unshare"})
+            except (OSError, RuntimeError, ValueError) as error:
+                errors.append(str(error))
         with self.lock:
             self.closing = True
             children = list(self.children.items())
-        errors = []
         for name, record in children:
             child = record["process"]
             deadline = time.monotonic() + 30
@@ -217,7 +429,7 @@ class SessionManager:
                 path = session_path(name)
                 if path.exists() and not requested:
                     try:
-                        call(read_descriptor(path), {"action": "close"}, timeout=2)
+                        self._head_call(name, {"action": "close"}, timeout=2)
                         requested = True
                     except (OSError, RuntimeError, ValueError) as error:
                         record["closeError"] = str(error)

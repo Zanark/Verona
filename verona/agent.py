@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import sys
 import time
 import uuid
@@ -27,6 +28,32 @@ def session_path(name: str) -> Path:
 
 def manager_path() -> Path:
     return session_path("inventory").parent.parent / "manager.json"
+
+
+def shared_client(client: str, *, create=False) -> dict:
+    if not re.fullmatch(r"[0-9a-f]{32}", client):
+        raise ValueError("Shared client must be this chat's UUID without hyphens.")
+    path = manager_path().parent / "clients" / f"{client}.json"
+    if create and not path.exists():
+        try:
+            private_descriptor(path, {"client": client, "token": secrets.token_urlsafe(32)})
+        except FileExistsError:
+            pass
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(2049)
+        if len(raw) > 2048:
+            raise ValueError()
+        value = json.loads(raw)
+        if (not isinstance(value, dict) or set(value) != {"client", "token"}
+                or value["client"] != client or not isinstance(value["token"], str)
+                or not re.fullmatch(r"[A-Za-z0-9_-]{43}", value["token"])):
+            raise ValueError()
+    except FileNotFoundError as error:
+        raise AgentError("client-absent", "No private shared client; explicitly join first.") from error
+    except (ValueError, UnicodeError) as error:
+        raise AgentError("client-invalid", "Invalid private shared client; retained without printing contents.") from error
+    return {"client": client, "clientToken": value["token"]}
 
 
 def private_descriptor(path: Path, data: dict) -> None:
@@ -278,6 +305,34 @@ def main() -> None:
     commands.add_parser("doctor", help="Read-only manager diagnosis; never starts or removes anything.")
     commands.add_parser("recover-manager", help="Explicitly remove only a verified dead-owner manager descriptor.")
     from .session_config import MODELS, COLOR_KEYS, colors_patch
+
+    def speech_options(command):
+        command.add_argument("--id", default=uuid.uuid4().hex, help="Retain this request ID before submitting.")
+        command.add_argument("--voice")
+        command.add_argument("--expression", default="neutral")
+        command.add_argument("--intensity", type=float, default=.35)
+        command.add_argument("--gain", type=int, choices=(2, 4), default=4)
+        command.add_argument("--voice-only", action="store_true", help="Skip neural motion explicitly.")
+        command.add_argument("--timeout", type=float, default=180, help="Total wait budget, 1-600 seconds.")
+
+    for name in ("join", "shared-status", "shared-say", "shared-stop", "leave"):
+        command = commands.add_parser(name)
+        command.add_argument("--client", required=True, help="This chat's UUID without hyphens.")
+        if name == "join":
+            target = command.add_mutually_exclusive_group()
+            target.add_argument("--head", help="Explicitly choose this existing named head.")
+            target.add_argument("--new", action="store_true", help="Explicitly create a new properly named head.")
+            command.add_argument("--no-open", action="store_true", help="Do not open the manager's choice UI.")
+            command.add_argument("--model", choices=tuple(MODELS))
+            command.add_argument("--voice")
+            command.add_argument("--performance-mode", action="store_true")
+            command.add_argument("--mouth-transparency", action="store_true")
+            for key in COLOR_KEYS:
+                command.add_argument(f"--{key}-color")
+        elif name == "shared-say":
+            speech_options(command)
+        elif name in ("shared-status", "shared-stop"):
+            command.add_argument("--id", required=name == "shared-stop")
     for name in ("host", "create", "status", "say", "stop", "configure", "close"):
         command = commands.add_parser(name)
         command.add_argument("--session", required=True, help="Explicit named host; no global default.")
@@ -292,13 +347,7 @@ def main() -> None:
             command.add_argument("--mouth-transparency", action="store_true",
                                  help="Opt into transparent wide mouth openings. Off by default; fixed at creation.")
         if name == "say":
-            command.add_argument("--id", default=uuid.uuid4().hex, help="Stable request ID for safe explicit retries.")
-            command.add_argument("--voice")
-            command.add_argument("--expression", default="neutral")
-            command.add_argument("--intensity", type=float, default=.35)
-            command.add_argument("--gain", type=int, choices=(2, 4), default=4)
-            command.add_argument("--voice-only", action="store_true", help="Skip neural motion explicitly.")
-            command.add_argument("--timeout", type=float, default=180, help="Total wait budget, 1-600 seconds.")
+            speech_options(command)
         elif name == "stop":
             command.add_argument("--id", required=True, help="Cancel only this request, not another speaker.")
     args = parser.parse_args()
@@ -314,6 +363,74 @@ def main() -> None:
             return
         if args.command == "list":
             print(json.dumps(call(read_descriptor(manager_path()), {"action": "list"})), flush=True)
+            return
+        if args.command in ("join", "shared-status", "shared-say", "shared-stop", "leave"):
+            manager = read_descriptor(manager_path())
+            identity = shared_client(args.client, create=args.command == "join")
+            payload = {"action": args.command, **identity}
+            if args.command == "join":
+                if args.head is not None:
+                    payload["session"] = args.head
+                if args.new:
+                    payload["new"] = True
+                options = {key: value for key in ("model", "voice")
+                           if (value := getattr(args, key)) is not None}
+                colors = colors_patch({key: None if value == "default" else value
+                                       for key in COLOR_KEYS
+                                       if (value := getattr(args, key + "_color")) is not None})
+                if colors:
+                    options["colors"] = colors
+                if args.performance_mode:
+                    options["performanceMode"] = True
+                if args.mouth_transparency:
+                    options["mouthTransparency"] = True
+                payload["options"] = options
+            elif args.command in ("shared-status", "shared-stop") and args.id:
+                payload["id"] = args.id
+            if args.command == "shared-say":
+                if not 1 <= args.timeout <= 600:
+                    raise ValueError("Speech wait budget must be 1-600 seconds.")
+                raw = sys.stdin.buffer.read(8193)
+                text = raw.decode("utf-8-sig").strip()
+                if len(raw) > 8192 or not text or len(text) > 280:
+                    raise ValueError("Pipe 1-280 characters of bounded UTF-8 text to shared-say.")
+                payload.update(id=args.id, speech={
+                    "text": text, "voice": args.voice, "expression": args.expression,
+                    "intensity": args.intensity, "gain": args.gain,
+                    "mode": "voice" if args.voice_only else "face"})
+                started = time.monotonic()
+                try:
+                    result = call(manager, payload)
+                    while result["state"] not in ("completed", "failed", "cancelled", "uncertain"):
+                        remaining = args.timeout - (time.monotonic() - started)
+                        if remaining <= 0:
+                            call(manager, {"action": "shared-stop", **identity, "id": args.id})
+                            raise RuntimeError("Shared wait timed out; own cancellation requested, not completion.")
+                        result = call(manager, {"action": "shared-status", **identity,
+                                               "id": args.id, "seconds": min(10, remaining)})["request"]
+                except KeyboardInterrupt:
+                    call(manager, {"action": "shared-stop", **identity, "id": args.id})
+                    raise RuntimeError("Interrupted; only this client's request was cancelled.") from None
+                result["clientSeconds"] = time.monotonic() - started
+            else:
+                result = call(manager, payload)
+                if args.command == "join" and result.get("state") == "choosing":
+                    print("Choose a head in the Verona manager within two minutes; "
+                          "otherwise a new, uniquely named head will be created.", file=sys.stderr, flush=True)
+                    if not args.no_open:
+                        import webbrowser
+                        if not webbrowser.open(f"http://127.0.0.1:{manager['port']}/#{manager['token']}"):
+                            raise RuntimeError("Could not open head selection; use the existing manager or cancel.")
+                    try:
+                        while result.get("state") == "choosing":
+                            time.sleep(min(1, max(.05, result["secondsRemaining"])))
+                            result = call(manager, payload)
+                    except KeyboardInterrupt:
+                        call(manager, {"action": "leave", **identity})
+                        raise RuntimeError("Head selection cancelled; no timeout fallback remains.") from None
+            print(json.dumps(result, allow_nan=False), flush=True)
+            if result.get("state") in ("failed", "cancelled", "uncertain"):
+                raise SystemExit(1)
             return
         path = session_path(args.session)
         if args.command == "create":
@@ -382,7 +499,7 @@ def main() -> None:
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         print(json.dumps({"error": str(error),
                           **({"code": error.code} if isinstance(error, AgentError) else {}),
-                          **({"id": args.id} if args.command in ("say", "stop") else {})}),
+                          **({"id": args.id} if args.command in ("say", "stop", "shared-say", "shared-stop") else {})}),
               file=sys.stderr, flush=True)
         raise SystemExit(1) from error
 

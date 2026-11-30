@@ -1,5 +1,10 @@
 # Verona engineering book
 
+**Head choice and sharing (vr-99):** [chapter 10](chapters/10-desktop-overlay-and-gaze.md#a-recognizable-head-can-serve-several-chats-vr-99)
+explains named assignment, the120second choice, private membership, bounded FIFO,
+scoped cancellation and uncertain-outcome handling. [v1.1.0 notes](releases/v1.1.0.md)
+record the source-release scope; no new PDF edition or resource-saving percentage is claimed.
+
 **Manager recovery (vr-98):** [chapter 10](chapters/10-desktop-overlay-and-gaze.md#a-descriptor-is-not-a-live-manager-vr-98)
 and the [recovery guide](prototype-guide.md#when-another-chat-cannot-reach-verona)
 explain read-only diagnostics and guarded recovery during explicit startup.

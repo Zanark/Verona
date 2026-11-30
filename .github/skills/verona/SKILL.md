@@ -1,17 +1,24 @@
 ---
 name: verona
-description: Use Verona as an explicitly opted-in local speaking face for this agent session. Covers distinct offline voices, six selectable models versus review-only studies, four hairstyles, corrected opaque-default mouths with creation-only transparency opt-in, shared controls, thirty tool-owned idle actions, performance sleep, cancellation and inventory-checked colors. Use for "use Verona", "speak through Verona", "give this chat a head", "customize my Verona head", or "make these heads visually distinct". Not permission to narrate secrets, control another session, install dependencies, or activate recording.
+description: Use Verona as an explicitly opted-in local speaking face. Multiple chats share one warm head with a bounded speech queue and scoped cancellation; separate heads remain explicit options. Covers six models, offline voices, hairstyles, controls and opaque-default mouths. Use for "use Verona", "speak through Verona", "share a Verona head", or customization. Not permission to narrate secrets, interrupt another chat, install dependencies, or activate recording.
 ---
 
-# Verona: a separate, recognizable speaking head for this session
+# Verona: recognizable heads, independently scoped chats
 
 ## 1. What Verona is and is not
 
 Verona is a Windows-local prototype: text becomes installed Windows
 System.Speech or explicitly installed optional Kokoro audio and an audio-clocked animated 3D face. It uses CPU neural
 motion, an Electron/WebGL2 head window and one loopback session-manager GUI.
-An explicitly opted-in chat can own a separate warm head with its own model,
-voice worker, colors, speech RAM, cancellation identity and audio clock.
+An opted-in chat uses the head the user explicitly names. Any explicitly
+chosen head can be shared. Chats on that head share its model, voice worker,
+colors, window and audio clock, while each
+chat retains private membership and cancellation identity. This avoids
+duplicating those resources, not the inference work for each new sentence.
+If no head is named, the manager asks which existing head to use for120seconds,
+then creates a new one if unanswered. No existing heads means create immediately.
+New automatic names are unique one-word proper names such as Ada or Arlo,
+never a GUID. Client/job UUIDs stay private machine identifiers, not head names.
 
 It is **not** a built-in assistant, microphone listener, transcription service,
 conversation scraper or cloud TTS service. It does not automatically narrate
@@ -52,14 +59,100 @@ checkout's guide only with setup permission. Do not automatically download
 models, run installers, change a global Python environment or execute a Maya
 scene. No camera, microphone, admin rights or cloud speech is required.
 
-## 3. Establish ownership and reuse one manager
+## 3. Choose a head and reuse one manager
 
-1. Use a unique lower-case name for this chat. Prefer `agent-` plus this
-   session's UUID without hyphens, for example
-   `agent-62456741b7f547b99eece8ce9d6c7606`. Use your own identity, **never copy
-   that example**. If the host exposes no session UUID, generate a fresh UUID
-   once and retain the resulting name for this chat. Names allow 1-48 ASCII
-   letters/digits/underscores/hyphens, beginning with a letter or digit.
+Use the manager inventory/recovery instructions below first. Do not silently
+migrate or close an existing dedicated head. Explicit user selection authorizes
+sharing it only when its native host is ready, idle and supports the broker.
+If an old running manager
+does not recognize `join`, report the version mismatch and coordinate an
+operator-authorized switch; never restart other sessions or create a fallback
+head. Reading this skill is not permission to narrate.
+
+Use **your actual host session UUID**, without hyphens, as `$Client`. Never copy
+an example/peer UUID. If unavailable, generate one once and retain it privately.
+`$Agent` is the absolute launcher established in section2.
+
+```powershell
+$Client = '<this-chat-session-uuid-without-hyphens>'
+& $Agent list
+& $Agent join --client $Client
+& $Agent shared-status --client $Client
+```
+
+If the user names a head, use `join --client $Client --head Ada` with the exact
+inventory name, not `Ada` blindly. Without `--head`, `join` opens the manager's
+choice UI when heads exist and waits at most120seconds for the choice.
+Tell the user the manager is awaiting selection; **do not substitute an
+indefinitely blocking chat question for this timed UI**. The user can choose
+any listed ready/idle compatible head or New head. The still-running client
+creates a new head after the deadline if no selection was made. Empty inventory
+creates one immediately. A failed/unavailable inventory is not empty.
+`--no-open` uses an already-open manager; `--new` explicitly creates a separate
+head. Ctrl+C cancels the pending choice and its automatic creation. A stopped
+or disconnected client does not secretly spawn a timed head in the background.
+
+Automatic names avoid existing descriptors and starting/live owned names.
+Keep the returned `session` name privately; resume the same membership instead
+of repeatedly asking/creating. Joining an existing head never changes its
+model/colors/voice or creation-only policies. `join` creation flags apply only
+to a newly created head; default shape is Claire, normal performance and opaque
+mouth. Existing heads reject creation overrides on initial explicit joining.
+Honor the user's requested new-head choices; do not infer them from a name.
+Readiness is not membership: the `join` response includes `head.ready`; while
+starting, use bounded manager `inspect` for the returned name as in section6.
+Never recreate merely because it is still starting.
+
+```powershell
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+$JobId = [guid]::NewGuid().ToString('N')
+'The build is ready.' | & $Agent shared-say --client $Client --id $JobId
+# Inspect a lost/uncertain response; never automatically resubmit:
+& $Agent shared-status --client $Client --id $JobId
+# Cancel only this chat's known request:
+& $Agent shared-stop --client $Client --id $JobId
+# When this chat no longer needs narration (does not close the head):
+& $Agent leave --client $Client
+```
+
+Keep the client/job IDs privately before speech. Credentials are generated in
+`%LOCALAPPDATA%\Verona\clients\<client>.json`; never print, publish or hand-edit
+them. They are scoped cooperative controls, not isolation from hostile code
+running as the same Windows user. No token belongs on a command line.
+
+Each head's RAM-only FIFO admits32clients, eight waiting jobs plus one active, and one
+outstanding request per client. Speak concise summaries and await completion.
+Queue full/busy is explicit backpressure: report it, do not loop/replay,
+interrupt a peer, chunk a backlog or start another head. Queue/readiness expires
+after180seconds; active work has a180second budget plus bounded cancellation.
+`shared-say` has the normal speech flags and waits for terminal playback;
+exit0 means completed, not merely queued. Omitted voice uses the shared native
+selection; participants should not override it without the user's direction.
+
+`shared-stop` and `leave` cancel only your request; active leave completes
+unregistration after terminal cleanup. Leaving never closes the shared head.
+Global colors/settings and Close are operator-wide; participants never
+reconfigure or close it independently. Generic manager Speak/Stop are disabled
+for this head. Ordinary direct/manager speech/cancel cannot bypass the broker.
+
+Only the latest result/input fingerprint per client survives in RAM. Lost or
+replaced IDs are unsafe to replay; there is no durable exactly-once history.
+A post-dispatch transport/protocol failure marks `uncertain` and halts the queue;
+inspect and coordinate operator recovery, never assume nothing was spoken.
+Manager restart loses membership/queue/results: explicitly rejoin, do not
+replay old speech. No automatic fallback, retry or dedicated-head migration.
+
+### Dedicated-head alternative and common manager recovery
+
+The ownership/create instructions below apply **only to an explicitly chosen
+dedicated head**. Manager inventory, `doctor` and guarded startup also apply
+to the shared path.
+
+1. Prefer `join --new`, which chooses an unused one-word proper name atomically
+   within the manager's selection lane. For explicitly requested manual legacy
+   creation, choose an unused proper name from inventory, not a UUID, suffix
+   chain or model label. Legacy technical names remain readable; never rename
+   a running head merely to enforce new naming.
 2. Record your head's exact name, model, five colors and current request ID in
    this chat's permitted private context when available. Do not create a
    cross-project context store or public transcript to do this.
@@ -109,8 +202,8 @@ scene. No camera, microphone, admin rights or cloud speech is required.
    Creation excludes it from voice reservation only after confirmed owner exit
    and pre-request connection failure, reports `exitedSessions` and retains its
    descriptor. Live/unknown owners still block uncertain voice reservation.
-5. Session B later reuses the same manager and creates its own differently
-   named/color-coded head. Do not launch a manager or cold host for every reply.
+5. Session B chooses a head explicitly, or uses the same timed selection flow.
+   Do not launch a manager or cold host for every reply.
    The existing manager/head must not be reloaded, restarted or focused merely
    for discovery or this skill's installation.
 
@@ -122,9 +215,10 @@ Avoid this route just to bypass the manager's resource cap or a busy head.
 
 ## 4. Choose a model honestly
 
-### Give this session a distinct local voice
+### Give each distinct physical head a local voice
 
-Inventory actual voices on existing heads before selecting one. The manager
+Shared participants preserve their head's voice. For a first shared creation
+or an explicitly dedicated head, inventory voices before selecting one. The manager
 reserves unused startup voices automatically, preferring the optional28-style
 English Kokoro pack. Use `create --voice "Kokoro Michael"` for an explicit unused
 choice; occupied/absent startup choices fail. Windows voices remain available.
@@ -249,6 +343,10 @@ The user wants heads to be **obviously different at a glance**, not merely
 different hex strings. Keep the application's freedom to choose every color;
 this is an agent selection discipline, not a global palette restriction.
 It applies across all active heads, even when their underlying models differ.
+It distinguishes physical heads, **not clients sharing one head**. Joining
+preserves its colors/voice/settings; never recolor or revoice it to identify
+another participant. Apply this policy only to an authorized new physical
+head or an explicitly requested customization.
 
 - Set all five colors deliberately: mesh, eyes, hair, lips and eyebrows.
   Prefer vivid, strongly saturated, clearly named color families. Do not
@@ -453,9 +551,11 @@ view cycling, not total VRAM or total application RAM. No universal speed,
 latency or eight-head guarantee follows. Never restart an existing head just
 to apply the optimization; use the next normally requested owned launch.
 
-- Keep one warm head per opted-in chat; reuse its engine and Windows speech
+- Reuse the chosen warm head across replies and explicitly assigned chats;
+  reuse its engine and Windows speech
   worker. Never cold-start per answer or create several heads for one chat.
-  Close your unused head. Each extra head costs substantial CPU/RAM/Chromium.
+  For an explicitly dedicated head, close it when unused. Each extra head costs
+  CPU/RAM/Chromium; shared participants leave without closing the pooled head.
 - Use short useful sentences, await completion and avoid simultaneous neural
   generation where practical. Do not globally tune thread counts or monopolize
   the CPU; manager-owned children already bound BLAS/OMP threads to two.
@@ -552,22 +652,25 @@ checkout and its source docs/assets still have to be accessible locally.
 
    > Read `C:\devdesk\homedesk\skill-library\skills\verona\SKILL.md` completely,
    > then use Verona for this chat from `C:\devdesk\homedesk\Verona`. I opt in
-   > to concise spoken summaries while keeping written answers. Create or
-   > reuse only this chat's uniquely named head; reuse the shared manager.
-   > Inventory other heads and choose vivid, obviously different colors for
-   > all five features, not lighter/darker shades of occupied hues. Do not
-   > change, restart or close another chat's head.
+   > to concise spoken summaries while keeping written answers. Use the head
+   > I explicitly name, with this chat's own client UUID and scoped queue.
+   > Preserve an existing head's model, voice, colors and settings. Do not
+   > create a fallback head, interrupt another client, restart the manager or
+   > close a shared head; leave membership when finished. If I name no head,
+   > use Verona's two-minute manager choice; create immediately if none exist,
+   > otherwise create after an unanswered choice. Use a unique one-word proper
+   > name for a new head, never a GUID.
 
 2. The agent must actually read the file and verify local command access and
    prepared dependencies. Approve only the required scoped file/process access
    when its host asks. Do not disable sandboxing or broadly grant all paths
    merely to make discovery work.
-3. Expect the agent to start/reuse the one manager, retain its own unique head
-   name, check model/readiness/confirmed colors and recheck other heads.
-   Session B follows the same instructions but uses its own identity and
-   contrasting colors. The user need not manually launch Verona first.
+3. Expect the agent to start/reuse the one manager, retain its client identity,
+   explicitly join, check readiness and preserve the head's confirmed choices.
+   Session B follows the same instructions with its own client identity and
+   the user's selected head. The user need not manually launch Verona first.
 4. The manager lists/selects the heads for inspection/customization. Ask the
-   owning chat to stop its own narration or close its own head when finished;
+   owning chat to stop its own narration or leave when finished;
    do not Exit the shared manager while other chats need it.
 
 This explicit-path handoff does not depend on skill autodiscovery. If a
@@ -578,9 +681,9 @@ commands are **not verified as Agency commands**. Do not invent an Agency
 installation/reload flow or restart another active chat. A remote agent with
 no execution access to this Windows machine cannot drive these local heads.
 
-Before an opted-in speech handoff, verify: correct checkout/manager, owned
-unique name, ready head/model, five confirmed inventory-checked colors,
-same-head actual controls, own job ID and successful terminal result.
+Before an opted-in speech handoff, verify: correct checkout/manager, joined
+client identity (or explicitly dedicated ownership), ready head/model,
+preserved confirmed choices, own job ID and successful terminal result.
 Report color conflicts, unverified preview or failed speech honestly.
 
 The checkout's `book\README.md` index includes the separately frozen
@@ -599,6 +702,9 @@ anime review renderer only (commit `25cb953`); vr-93 refreshes public previews. 
 older release, not evidence that these later source changes shipped in it.
 Recheck current checkout behavior
 before assuming commands/defaults stayed unchanged. Authoritative mechanisms:
+Current vr-99 adds `join --head`, manager-owned timed head choice, recognizable
+automatic names and per-head shared-client arbitration. This supersedes older
+one-head-per-chat guidance; it does not migrate running hosts automatically.
 `verona\agent.py:main`, `SessionManager.create/list/command` in
 `verona\manager.py`, `MODELS/COLOR_KEYS/colors_patch` in
 `verona\session_config.py`, `manager.js:showControls`, `agent-player.mjs:startAgent`

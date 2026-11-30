@@ -25,7 +25,7 @@ TERMINAL = {"completed", "failed", "cancelled"}
 
 
 class AgentBridge:
-    def __init__(self, state: State, path, speech: SpeechWorker) -> None:
+    def __init__(self, state: State, path, speech: SpeechWorker, *, shared_key=None) -> None:
         self.state, self.path, self.speech = state, path, speech
         self.condition = threading.Condition()
         self.ready = False
@@ -40,6 +40,7 @@ class AgentBridge:
         self.pending_appearance = None
         self.controls = []
         self.config_error = None
+        self.shared_key = shared_key
 
     def listen(self) -> int:
         self.listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -64,6 +65,7 @@ class AgentBridge:
                   "appearance": self.appearance,
                   "appearancePending": self.pending_appearance is not None,
                   "controls": self.controls,
+                  "sharing": self.shared_key is not None,
                   "state": "disconnected" if self.closed else "failed" if self.fault
                   else "idle" if self.ready else "starting"}
         if self.fault:
@@ -91,8 +93,11 @@ class AgentBridge:
         if not isinstance(request, dict) or not isinstance(request.get("action"), str):
             raise ValueError("Supply one agent action.")
         action = request["action"]
+        request = dict(request)
+        key = request.pop("sharedKey", None)
         allowed = {"status": {"action"}, "cancel": {"action", "id"},
                    "configure": {"action", "colors"}, "close": {"action"},
+                   "share": {"action", "brokerKey"}, "unshare": {"action"},
                    "wait": {"action", "id", "version", "seconds"},
                    "say": {"action", "id", "text", "voice", "expression", "intensity", "gain", "mode"}}
         if action == "configure" and set(request) == {"action", "settings"}:
@@ -100,8 +105,23 @@ class AgentBridge:
         elif action not in allowed or set(request) != allowed[action]:
             raise ValueError("Invalid agent action fields.")
         with self.condition:
+            if self.shared_key and action not in ("status", "wait") and (
+                    not isinstance(key, str) or not secrets.compare_digest(key, self.shared_key)):
+                raise ValueError("This is a shared head; use the manager's shared-client commands.")
             if action == "status":
                 return self.snapshot()
+            if action in ("share", "unshare"):
+                if (not self.ready or self.closed or self.fault
+                        or (self.job and self.job["state"] not in TERMINAL)):
+                    raise BlockingIOError("Head must be ready and idle before changing speech ownership.")
+                if action == "share":
+                    candidate = request["brokerKey"]
+                    if not isinstance(candidate, str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}", candidate):
+                        raise ValueError("Invalid private speech-broker key.")
+                    self.shared_key = candidate
+                else:
+                    self.shared_key = None
+                return {"state": "shared" if self.shared_key else "independent"}
             if action in ("configure", "close"):
                 if not self.ready or self.closed or self.fault:
                     raise RuntimeError("Named player is not ready; no configuration was applied.")
@@ -377,7 +397,8 @@ def host(path, *, model="claire", colors=None, voice=None, performance_mode=Fals
                 state.static = prepare_variant(state.engine, model)
                 state.appearance = config
                 state.synthesizer = speech.synthesize
-                bridge = AgentBridge(state, path, speech)
+                bridge = AgentBridge(state, path, speech,
+                                     shared_key=os.environ.get("VERONA_SHARED_KEY"))
                 state.agent = bridge
                 if stopping.is_set():
                     raise RuntimeError("Owning manager exited while this head was starting.")

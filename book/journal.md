@@ -5,6 +5,40 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-11-30 - One mouth, several conversations (vr-99)
+
+The owner asked for shared heads to avoid duplicated CPU/memory resources,
+then clarified selection: use an explicitly named head; otherwise offer the
+inventory for two minutes and create a new head if unanswered. An empty
+inventory creates immediately. Automatic instances get recognizable unique
+one-word proper names, not chat UUIDs; model labels remain independent.
+
+`SessionManager.join/choose` arbitrate that choice. Explicitly choosing a
+formerly individual head performs an idle-only native ownership handshake,
+without restarting it or changing its model/voice/colors. A small RAM-only
+`SharedHead` FIFO serializes speech; private client credentials scope Stop and
+Leave. A condition lock protects admission; one lazy worker sleeps when idle.
+Limits are32clients/eight waiting/one active/one outstanding per client per head.
+Queue expiry/backpressure fail visibly. Leave never closes the shared window.
+
+The tricky failure is not "busy", but "did speech start before the response
+was lost?" Private native IDs separate two clients' identical public IDs.
+Only the current result/fingerprint survives. Uncertain dispatched outcomes
+halt the queue rather than repeat a sentence or let the next speaker overlap.
+Manager restart explicitly loses membership and jobs; it never replays text.
+Native keys block old unscoped mutations, including a race with converting an
+idle personal head into a shared one. External hosts are not manager-owned;
+failed guard cleanup needs coordinated recovery, not descriptor deletion.
+
+148 Python tests pass, including two real CLI subprocesses over synthetic
+native/HTTP fixtures. Fifteen actual Electron DOM/layout checks pass. Earlier
+capture attempts fail with compositor/display-surface errors; their receipts
+are retained and the explicit no-capture run does not claim screenshot or
+visual acceptance. No dependency installation, real speech, neural benchmark
+or sibling-head restart was needed. Sharing avoids duplicate allocations,
+not the synthesis/inference work of new sentences. v1.1.0 is a source release;
+frozen books and the first public v1.0.0 remain historical, unchanged.
+
 ## 2026-11-30 - A saved address is not a running manager (vr-98)
 
 Several other chats could find Verona but could not list its heads. The old

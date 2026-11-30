@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## v1.1.0 - Named head selection and shared speech
+
+- Explicitly choose any compatible ready/idle head, including an individual
+  head, for scoped multi-chat speech. Existing choices/settings are preserved.
+- Without a named head, show a120second manager choice, then create a new head;
+  empty inventory creates immediately. Automatic names are unique one-word
+  proper names, not UUIDs. Selection cancellation removes its pending fallback.
+- Bound each head to32clients, eight waiting jobs, one active native utterance
+  and one outstanding request per client. Scoped stop/leave never cancel peers.
+- Keep queues/results in RAM, halt on uncertain dispatched outcomes and never
+  replay automatically. Last-client leave keeps the head warm; Close affects
+  everyone. Native ownership prevents legacy clients bypassing arbitration.
+- Update README, source/library/installed skills, guide, engineering chapter
+  and dated journal. Sharing avoids duplicate warm resources, not inference
+  for new text or an unmeasured promise of a particular CPU/RAM reduction.
 
 - Recover verified dead-manager descriptors during explicit launch, retaining
   live/unknown owners. Add read-only `doctor`, guarded `recover-manager` and

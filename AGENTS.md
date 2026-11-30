@@ -2,6 +2,16 @@
 
 ## Scope and startup
 
+vr-99 allows several opted-in chats to share any explicitly chosen compatible,
+idle named head through a bounded per-head FIFO. Without an explicit head,
+`join` opens a120second manager choice; no heads means immediate creation,
+no answer means a new head. Automatic names are unique one-word proper names,
+not GUIDs. Client/job UUIDs stay private identifiers. Do not select a global
+default head, silently migrate existing chats, restart incompatible hosts or
+turn backpressure/uncertain outcomes into fallback creation/replayed speech.
+Leave cancels only the client's work and never closes the head. Native broker
+keys gate legacy mutations; operator settings/Close affect every joined chat.
+
 Read this file, README.md, TODO/00_INDEX.todo and the affected chapter before
 editing. Hydrate the ignored owned .agent-context store when available.
 Read docs/product-brief.md for the received speech-to-wireframe-face idea.

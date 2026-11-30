@@ -1,6 +1,21 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-11-30 - vr99 introduces explicit head choice and scoped shared speech
+Cause: owner wants to avoid duplicate warm heads, then specifies any chosen
+head may be shared; otherwise ask120seconds, create on timeout, and create
+immediately for empty inventory. New automatic names must be proper one-word
+names, not GUIDs. Chat/request UUIDs remain private machine identifiers.
+Action: atomic choice/creation, native idle-only ownership handshake, per-head
+bounded RAM FIFO, private membership and native keys, own cancel/leave,
+current-ID-only deduplication and uncertain-outcome halting. Leave keeps warm.
+Evidence:148Python regressions and15actual Electron DOM/layout checks pass.
+Failed compositor/display-capture receipts retained; explicit no-capture rerun
+does not qualify screenshot/visual acceptance. No new real speech or benchmark.
+Limits: only current IDs deduplicate; lost/replaced IDs are unsafe to replay.
+Sharing avoids duplicate allocations, not per-sentence inference. Existing
+heads are not silently migrated/restarted. Frozen books/releases stay unchanged.
+
 2026-11-30 - vr98 fixes the dead-manager descriptor startup trap
 Cause: cross-session inventory reports only unavailable/stale; a hard-exited
 manager leaves a descriptor that subsequent explicit launch tries to reuse.

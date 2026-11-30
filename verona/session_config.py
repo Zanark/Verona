@@ -12,6 +12,10 @@ MODELS = {
     "male-sharp": "Onyx / sharp-jaw Claire",
 }
 COLOR_KEYS = ("mesh", "eyes", "hair", "lips", "eyebrows")
+EXPRESSIONS = {
+    "neutral": None, "happy": 6, "sad": 9, "surprised": 0, "angry": 1,
+    "cheekiness": 2, "disgust": 3, "fear": 4, "grief": 5, "outofbreath": 7, "pain": 8,
+}
 
 
 def colors_patch(value):

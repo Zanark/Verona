@@ -18,13 +18,10 @@ import numpy as np
 from .appearance import claire_eyes, claire_hair, native_hair_scale, verona_rest_shape
 from .mesh import claire_topology, read_mesh
 from .speech import Speech
+from .session_config import EXPRESSIONS
 
 
 QUANTIZATION = 8192
-EXPRESSIONS = {
-    "neutral": None, "happy": 6, "sad": 9, "surprised": 0, "angry": 1,
-    "cheekiness": 2, "disgust": 3, "fear": 4, "grief": 5, "outofbreath": 7, "pain": 8,
-}
 EXPRESSION_GAIN = 2.0
 BATCH_SIZE = 4
 

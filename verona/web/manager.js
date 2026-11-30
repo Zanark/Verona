@@ -5,6 +5,41 @@ let selected = null, sessions = [], polling = false, refreshAgain = false, editi
 let connection = "loading", errorKind = "", stopped = false;
 let revision = 0, timer;
 const drafts = new Map(), pending = new Set();
+function showHeadChoices(choices) {
+  const root=$("head-choices");
+  root.hidden=choices.length===0;
+  const existing=new Map([...root.children].map(row=>[row.dataset.choice,row]));
+  for(const entry of choices) {
+    let row=existing.get(entry.choice);
+    if(!row) {
+      row=document.createElement("div");row.dataset.choice=entry.choice;
+      const title=document.createElement("p"), select=document.createElement("select"), button=document.createElement("button");
+      select.setAttribute("aria-label",`Head for chat ${entry.client.slice(0,8)}`);
+      button.type="button";button.textContent="Use this head";
+      button.addEventListener("click",async()=>{
+        if(row.dataset.busy==="true")return;
+        row.dataset.busy="true";
+        button.disabled=true;
+        try {await request({action:"choose",choice:entry.choice,session:select.value||null});revision++;await refresh();}
+        catch(error){fail(error);}
+        finally{row.dataset.busy="false";await refresh();}
+      });
+      row.append(title,select,button);root.append(row);
+    }
+    row.children[0].textContent=`Chat ${entry.client.slice(0,8)}: choose a head. A new one is created in ${entry.secondsRemaining}s without a choice.`;
+    const select=row.children[1], signature=JSON.stringify(sessions.map(head=>[head.session,head.state]));
+    if(select.dataset.heads!==signature) {
+      const previous=select.value;
+      select.replaceChildren(new Option("Create a new head",""));
+      for(const head of sessions)select.add(new Option(`${head.session} (${head.state})`,head.session));
+      if([...select.options].some(option=>option.value===previous))select.value=previous;
+      select.dataset.heads=signature;
+    }
+    row.children[2].disabled=row.dataset.busy==="true"||entry.secondsRemaining<=0||connection!=="online";
+    existing.delete(entry.choice);
+  }
+  for(const row of existing.values())row.remove();
+}
 function fail(error, kind = "action") { errorKind = kind; $("error").textContent = error.message || String(error); }
 function rememberDraft() {
   drafts.set(selected, {text:$("sentence").value, voiceOnly:$("voice-only").checked,
@@ -134,7 +169,7 @@ function display() {
     const variant=[...$("model").options].find(option=>option.value===model)?.textContent||model||"Unknown variant";
     button.querySelector(".session-name").textContent=session.session;
     const sameVoice=session.voice && sessions.some(other=>other.session!==session.session && other.voice===session.voice);
-    button.querySelector(".session-meta").textContent=`${variant} / ${session.state}${session.voice ? ` / ${session.voice}${sameVoice ? " (shared voice)" : ""}` : ""}`;
+    button.querySelector(".session-meta").textContent=`${variant} / ${session.state}${session.sharing ? ` / shared: ${session.sharing.clients} chats, ${session.sharing.queued} queued` : ""}${session.voice ? ` / ${session.voice}${sameVoice ? " (shared voice)" : ""}` : ""}`;
     button.querySelector(".session-swatch").style.backgroundColor=session.appearance?.colors?.mesh||"";
     button.classList.toggle("active",session.session===selected);
     button.setAttribute("aria-pressed",String(session.session===selected));
@@ -155,15 +190,16 @@ function display() {
   $("head-settings").hidden=!session;
   $("heading").textContent=session?session.session:"Create a head";
   $("status").textContent=stopped?"Closing manager-owned heads. This page can now be closed.":
-    session?`${session.state}${session.error?": "+session.error:""}`:"Choose a name, variant and optional colors.";
+    session?`${session.state}${session.error?": "+session.error:""}${session.sharing ? ` / Shared by ${session.sharing.clients} chats; ${session.sharing.queued} queued. Speech/Stop use shared-client CLI; settings and Close affect everyone.${session.sharing.error ? " "+session.sharing.error : ""}` : ""}`:"Choose a name, variant and optional colors.";
   const available=connection==="online"&&!stopped;
+  if(!available)for(const button of $("head-choices").querySelectorAll("button"))button.disabled=true;
   $("create-head").disabled=!available||pending.has("create-head");
   $("save-colors").disabled=!selected||!session?.ready||!available||pending.has("save-colors");
   $("colors").disabled=Boolean(selected)&&(!session?.ready||!available);
   if(session&&!editingColors)syncColors(session.appearance?.colors);
   if(session)showControls({...session,ready:Boolean(session.ready)&&available});
-  $("speak").disabled=!available||pending.has("speak")||!session?.ready||["generating","playing","cancelling"].includes(session.state);
-  $("cancel").disabled=pending.has("cancel")||!session?.id||!["generating","playing","cancelling"].includes(session.state);
+  $("speak").disabled=Boolean(session?.sharing)||!available||pending.has("speak")||!session?.ready||["generating","playing","cancelling"].includes(session.state);
+  $("cancel").disabled=Boolean(session?.sharing)||pending.has("cancel")||!session?.id||!["generating","playing","cancelling"].includes(session.state);
   $("close").disabled=!available||pending.has("close")||!session?.ready;
   $("refresh").disabled=stopped;
   $("exit").disabled=!available||pending.has("exit");
@@ -201,6 +237,7 @@ async function refresh() {
     for(const name of drafts.keys())if(name!==null&&!active.has(name))drafts.delete(name);
     if(!$("model").options.length)for(const [id,label] of Object.entries(result.models))$("model").add(new Option(label,id));
     connection="online";
+    showHeadChoices(result.choices||[]);
     if(errorKind==="refresh"){$("error").textContent="";errorKind="";}
     display();
   } catch(error){
@@ -240,7 +277,7 @@ $("original-colors").addEventListener("click",async()=>{
 });
 $("speech").addEventListener("submit",async event=>{
   event.preventDefault();const session=sessions.find(item=>item.session===selected);
-  if(!session)return;
+  if(!session||session.sharing)return;
   const values=Object.fromEntries((session.controls||[]).map(control=>[control.id,control.value]));
   const name=selected,text=$("sentence").value,voiceOnly=$("voice-only").checked;
   rememberDraft();
@@ -256,11 +293,13 @@ $("speech").addEventListener("submit",async event=>{
 });
 $("cancel").addEventListener("click",async()=>{
   const session=sessions.find(item=>item.session===selected);
-  if(!session)return;
+  if(!session||session.sharing)return;
   await act("cancel","Stopping...",async()=>{confirmed(session.session,await request({action:"cancel",session:session.session,id:session.id}));await refresh();});
 });
 $("close").addEventListener("click",async()=>{
   const name=selected;
+  if(sessions.find(item=>item.session===name)?.sharing
+    && !confirm("Close the shared head for every joined chat and cancel its queue?"))return;
   await act("close","Closing...",async()=>{confirmed(name,await request({action:"close",session:name}));await refresh();});
 });
 $("exit").addEventListener("click",async()=>{

@@ -6,7 +6,10 @@ installed English voices and explicit expression controls. Accurate human
 articulation is the goal, **not an established result**. Recording import and a
 voiced personal assistant remain future work.
 
-**First public release / v1.0.0:** [release notes](releases/v1.0.0.md) identify
+**Current source release / v1.1.0:** [release notes](releases/v1.1.0.md) describe
+named selection, timed choice and shared speech. The immutable
+[first public release / v1.0.0](releases/v1.0.0.md) records its historical cutoff.
+Its notes identify
 the source distribution, current gallery, setup and qualification limits.
 The downloadable source ZIP is not a prepared environment or executable installer.
 Earlier prototype/engineering releases remain available unchanged.
@@ -40,7 +43,62 @@ The CLI equivalent is `create --mouth-transparency` (also supported by direct
 Changes, speech and colors are RAM-only. A head may take seconds to prepare;
 wait for ready, rather than repeatedly creating it.
 
-Two chats can create independent heads through the same GUI, or:
+### Choose an individual or shared head
+
+Each opted-in agent uses its actual chat UUID without hyphens as a private
+client identifier; head names are separate, recognizable one-word proper names.
+For example, replace the placeholder with your own host UUID:
+
+```powershell
+.\VeronaAgent.cmd join --client <your-client-uuid>
+# When the user explicitly names an existing head:
+.\VeronaAgent.cmd join --client <your-client-uuid> --head Ada
+$Job = [guid]::NewGuid().ToString('N')
+'A local update.' | .\VeronaAgent.cmd shared-say --client <your-client-uuid> --id $Job
+.\VeronaAgent.cmd shared-status --client <your-client-uuid> --id $Job
+.\VeronaAgent.cmd shared-stop --client <your-client-uuid> --id $Job
+.\VeronaAgent.cmd leave --client <your-client-uuid>
+```
+
+Without `--head`, empty inventory creates immediately; otherwise `join` opens
+the manager's choice panel and waits120seconds. Select an existing head or
+New head. The requesting CLI creates a new head after an unanswered deadline,
+using the first unoccupied proper name (Ada, Arlo, Cleo...). `--new` explicitly
+requests a separate head. `--no-open` leaves selection in an already-open GUI.
+Ctrl+C cancels the pending choice/fallback. If the requesting process dies,
+it cannot run the timeout creation; a later explicit same-client join resumes
+the pending choice. Lost transport is reported, not automatically retried.
+
+Creation flags apply to a new head only; existing heads keep their model,
+voice, colors and policies. Selecting a formerly individual head explicitly
+enables broker ownership only when native ready/idle confirmation succeeds.
+Old incompatible hosts, busy heads and another broker's ownership are explicit
+errors, never permission to restart them. Existing heads are not auto-migrated.
+Membership is not readiness: inspect the returned session until ready.
+
+Each selected head retains at most32clients, eight waiting utterances and one
+active utterance, with one outstanding request/latest result per client.
+FIFO/backpressure is per head; independent heads can still run concurrently.
+Queue/readiness expires at180seconds; active work has a180second budget plus
+up to50seconds cancellation grace. The ordinary CLI wait budget defaults to180.
+`shared-say` exits successfully only after native playback ends, not admission.
+Cancel/leave affect only the caller's request. Leave never closes a head,
+including the last client; operator Close requires confirmation for shared
+heads. Generic GUI Speak/Stop are disabled there; settings affect all clients.
+
+Text/jobs/results stay in RAM; private per-client credentials live under
+`%LOCALAPPDATA%\Verona\clients`. Never expose those files or capabilities.
+Only the current ID is deduplicated; forgotten/replaced IDs are unsafe to
+resubmit. Uncertain dispatched outcomes halt that head's queue. Inspect before
+recovery; no speech replay, automatic fallback or guaranteed exactly-once history.
+Restart loses membership/queue/results. Graceful manager exit attempts to release an
+idle external host's broker guard but does not close it; failed cleanup is reported.
+An unexpected manager loss or unconfirmed external cleanup
+may leave that external host guarded, requiring coordinated owner recovery.
+Sharing avoids duplicate model/voice/window resources, not each new sentence's
+CPU work. No whole-app resource-saving percentage is qualified.
+
+Legacy independent heads can still be created explicitly through the GUI, or:
 
 ```powershell
 .\VeronaAgent.cmd create --session coding --model claire --hair-color "#442211"
@@ -55,7 +113,7 @@ Two chats can create independent heads through the same GUI, or:
 The model IDs are `claire`, `mpfb`, `mark`, `reference-structure`,
 `reference-shell` and `male-sharp`. The last is the preserved owner-named
 sculpt, now selectable, not a new accepted Female model.
-Manager-owned heads share no speech jobs/audio clocks or mutable caches.
+Different physical heads share no speech jobs/audio clocks or mutable caches.
 CPU/RAM costs grow per head; the safety cap of eight is not an eight-head
 performance qualification. Close unused heads. **Exit** closes its owned
 heads only; independent `host` sessions remain until explicitly closed.

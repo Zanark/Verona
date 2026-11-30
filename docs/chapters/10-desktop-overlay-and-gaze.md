@@ -1,5 +1,66 @@
 # 10 - A transparent desktop without a second speech system
 
+## A recognizable head can serve several chats (vr-99)
+
+The owner asked to avoid one model/voice/window allocation per Agency chat,
+then clarified selection: an explicitly named head may be shared; otherwise
+offer the existing heads for two minutes and create a new one if unanswered.
+An empty inventory creates immediately. Automatic names must be unique,
+one-word proper names rather than session UUIDs. Model display labels remain
+separate from instance names: Ada can use any selectable model.
+
+`SessionManager.join/choose/_new_shared_head` serialize assignment under the
+shared-selection lock. Existing membership is reused; explicit reassignment
+requires leave first. A bounded proper-name pool is checked against descriptors
+and live owned children, case-insensitively. Creation still performs its atomic
+name/resource checks. Nothing overwrites a descriptor merely to obtain a name.
+Pending choices expose a public request ID and remaining seconds, not private
+client tokens. `manager.js:showHeadChoices` keeps the choice UI separate from
+the selected head's settings. The live requesting CLI advances the timeout;
+a dead CLI cannot create later until an explicit same-client resume.
+
+`_bind` can claim a previously individual head only after explicit selection.
+`AgentBridge.command` changes speech ownership under the same condition lock
+used by speech admission and rejects a busy/unready native host. A private
+broker key gates future mutations, including legacy direct speech/cancel.
+It is not a descriptor, renderer field or command-line argument. Older native
+hosts without this handshake require coordinated owner action, not an automatic
+restart. Graceful manager exit attempts to unshare idle external hosts; owned hosts still close.
+Unconfirmed external cleanup is reported rather than silently dropping the guard.
+Unexpected manager loss can strand an external guard; this is explicit
+owner-recovery work, not permission to steal or delete its descriptor.
+
+`shared.SharedHead` is a standard-library FIFO broker, not a second neural
+engine. One worker sleeps on a condition when idle. Each head admits32clients,
+eight waiting jobs plus one active; a client holds one outstanding job and
+one latest result/fingerprint. A random native request ID separates identical
+public IDs from different chats. Tokens live in private client files; speech,
+queue and results remain RAM-only. These are cooperative same-user controls,
+not an OS security boundary against arbitrary code running as that user.
+
+Queued cancellation removes only that entry. Active cancellation is sent only
+by the worker after submission, avoiding cancel-before-submit races. Leave
+unregisters after its own terminal cleanup and never closes the head. Operator
+settings remain global; generic GUI Speak/Stop are disabled for brokered heads,
+and Close explicitly warns that all clients lose the head.
+
+Queue/readiness and active budgets are180seconds, with50seconds cancellation
+grace. Full queues and one-outstanding limits reject admission explicitly.
+Only the retained current ID deduplicates identical input; replacing it loses
+that history. A dispatched transport/protocol failure marks the job uncertain,
+fails pending jobs and halts dispatch rather than risk overlap or repetition.
+Restart requires explicit joining and never replays text. Sharing removes
+duplicated warm allocations, not per-sentence synthesis/inference or a measured
+universal CPU/RAM saving.
+
+Focused fixtures cover actual concurrent CLI processes, atomic joining,
+adoption, queue bounds, own cancellation/leave, expiry, lost outcomes, native
+guards, empty inventory, timeout, proper naming and user selection. Actual
+Electron manager-DOM checks use an isolated profile/software rendering. Final
+display capture was unavailable; failed receipts remain and the explicit
+no-capture run qualifies DOM/layout assertions only. Neither fixtures nor DOM checks establish
+new live-head visual, listening, articulation or whole-app performance acceptance.
+
 ## A descriptor is not a live manager (vr-98)
 
 The agent inventory originally collapsed socket failures into "unavailable or

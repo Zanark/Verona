@@ -1269,7 +1269,20 @@
       "issueStateReason": "COMPLETED",
       "projectStatus": "Done",
       "verified": true
+    },
+    "vr-99": {
+      "source": "TODO/99_SHARED_AGENT_HEAD.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABjy9iPQ",
+      "number": 98,
+      "url": "https://github.com/Zanark/Verona/issues/98",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhNE4eI",
+      "title": "Share one warm head across opted-in agent chats",
+      "managedBody": "\n<!-- verona-workstream:vr-99 -->\nWorkstream source: `TODO/99_SHARED_AGENT_HEAD.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-99\nTitle: Share one warm head across opted-in agent chats\nStatus: IN_PROGRESS\nMilestone: v1.1.0 shared-head source release\nDependencies: vr-98\nPurpose:\n  Owner explicitly requests one head to avoid duplicating face/voice/window\n  resources across Agency chats, with code, skills, docs, README and release.\n  Selection refinement: any explicitly chosen named head can be shared.\n  With existing heads, ask through the manager and create after120seconds\n  without selection; if none exist, create immediately. New names are unique,\n  recognizable one-word proper names, not UUIDs. Never auto-migrate old heads.\nTasks:\n  [x] Define explicit joining, bounded FIFO admission and scoped cancellation.\n  [ ] Implement/qualify atomic reuse, client credentials and queue lifecycle.\n  [ ] Preserve independent heads, native ownership, no replay and errors.\n  [ ] Update all three skill copies, guide, chapter, journal and README.\n  [ ] Verify tracking, source push and a new immutable v1.1.0 release.\nAcceptance criteria:\n  Concurrent joins create at most one manager-owned shared head, never adopt\n  somebody else's descriptor. At most32clients/eight waiting requests and one\n  active native utterance; one outstanding request and latest result per client.\n  Private client credentials and native broker key never appear in output.\n  Cancel/leave affect only that client's job; leave does not close the head.\n  Queue expiry, saturation, loss, cancellation and restart are explicit.\n  Uncertain native outcomes halt dispatch; no automatic replay or neural\n  imports into an empty manager. Existing heads are not silently migrated.\n  Synthetic isolated concurrent clients qualify mechanics; no human voice/\n  accuracy or unmeasured whole-app CPU/RAM savings are claimed.\nCompletion evidence:\n  Pending. Stable-use lane is the existing empty repair-owned manager.\n  Development tests use disposable LOCALAPPDATA, fixture speech and isolated\n  local HTTP servers; no real speech or sibling runtime changes required.\nCompletion log:\n  2026-11-30: Owner authorizes code plus skill/documentation/README changes\n  and publishing the release. Chosen design is one optional shared head,\n  bounded RAM-only broker and explicit client membership; personal heads stay.\n```\n",
+      "issueState": "OPEN",
+      "issueStateReason": null,
+      "projectStatus": "In Progress",
+      "verified": true
     }
   },
-  "verifiedAt": "2026-11-30T11:31:50.340535+00:00"
+  "verifiedAt": "2026-11-30T13:18:58.711624+00:00"
 }

@@ -1,0 +1,46 @@
+ID: vr-99
+Title: Share one warm head across opted-in agent chats
+Status: IN_PROGRESS
+Milestone: v1.1.0 shared-head source release
+Dependencies: vr-98
+GitHub issue: https://github.com/Zanark/Verona/issues/98
+Purpose:
+  Owner explicitly requests one head to avoid duplicating face/voice/window
+  resources across Agency chats, with code, skills, docs, README and release.
+  Selection refinement: any explicitly chosen named head can be shared.
+  With existing heads, ask through the manager and create after120seconds
+  without selection; if none exist, create immediately. New names are unique,
+  recognizable one-word proper names, not UUIDs. Never auto-migrate old heads.
+Tasks:
+  [x] Define explicit joining, bounded FIFO admission and scoped cancellation.
+  [x] Implement/qualify atomic reuse, client credentials and queue lifecycle.
+  [x] Preserve independent heads, native ownership, no replay and errors.
+  [x] Synchronize three skill copies; guide/chapter/journal/README updated.
+  [ ] Verify tracking, source push and a new immutable v1.1.0 release.
+Acceptance criteria:
+  Concurrent explicit joins reuse the chosen head without duplicate creation.
+  A previously individual compatible host is shared only on explicit selection,
+  after ready/idle confirmation. Each head admits at most32clients/eight waiting requests and one
+  active native utterance; one outstanding request and latest result per client.
+  Private client credentials and native broker key never appear in output.
+  Cancel/leave affect only that client's job; leave does not close the head.
+  Queue expiry, saturation, loss, cancellation and restart are explicit.
+  Uncertain native outcomes halt dispatch; no automatic replay or neural
+  imports into an empty manager. Existing heads are not silently migrated.
+  Synthetic isolated concurrent clients qualify mechanics; no human voice/
+  accuracy or unmeasured whole-app CPU/RAM savings are claimed.
+Completion evidence:
+  148 Python tests pass;15actual Electron manager DOM/layout checks pass.
+  Final screenshot capture is unavailable in this environment; retained failed
+  compositor/display-surface receipts and explicit no-capture rerun do not
+  establish visual acceptance. Stable-use lane is the empty repair-owned manager.
+  Development tests use disposable LOCALAPPDATA, fixture speech and isolated
+  local HTTP servers; no real speech or sibling runtime changes required.
+  Three skills have identical SHA-256. Verified only the empty repair-owned
+  manager before graceful replacement; new manager doctor/list are ready and
+  expose the choice API. Zero owned heads; unavailable external row retained.
+Completion log:
+  2026-11-30: Owner authorizes code plus skill/documentation/README changes
+  and publishing the release. Initial fixed-shared-head proposal is superseded
+  by explicit any-head selection,120second choice, immediate empty-inventory
+  creation and unique one-word proper instance names. Personal heads stay.

@@ -14,7 +14,7 @@
 
 # Verona
 
-**[v1.0.0 - First public release](https://github.com/Zanark/Verona/releases/tag/v1.0.0)** · Windows-local source release. [Release notes](docs/releases/v1.0.0.md)
+**[v1.1.0 - Choose a head. Share its voice.](https://github.com/Zanark/Verona/releases/tag/v1.1.0)** · Windows-local source release. [Release notes](docs/releases/v1.1.0.md) · [First public release](https://github.com/Zanark/Verona/releases/tag/v1.0.0)
 
 **Type a sentence. Hear a local voice. Give it a face.**
 
@@ -27,9 +27,20 @@ No camera, microphone or cloud runtime.
 .\Verona.cmd
 ```
 
-One manager, separate named heads. Six selectable models; Windows voices plus
+One manager, individual or shared heads. Six selectable models; Windows voices plus
 an explicitly installed optional 28-style Kokoro pack. A fresh checkout needs
 [setup](docs/prototype-guide.md), not just this command.
+
+**Multiple chats, one warm head:** name the head you want. Otherwise choose in
+the manager within two minutes; no answer creates a new head. No heads yet?
+One is created immediately, with a unique one-word name such as **Ada**.
+Shared speech queues instead of overlapping; each chat can cancel only its own.
+
+```powershell
+.\VeronaAgent.cmd join --client <your-chat-uuid-without-hyphens> --head Ada
+```
+
+Omit `--head Ada` for timed selection. [Agent workflow and limits](.github/skills/verona/SKILL.md).
 
 ## Meet the heads
 
