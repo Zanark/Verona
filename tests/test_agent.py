@@ -11,7 +11,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from tests.test_local_server import FixtureEngine
-from verona.agent import private_descriptor, read_descriptor, session_path
+from verona.agent import (AgentError, call, diagnose_manager, main, manager_path,
+                          private_descriptor, read_descriptor, recover_manager, session_path)
 from verona.agent_host import AgentBridge
 from verona.server import LocalServer, State
 from verona.speech import Speech, package_pcm
@@ -158,10 +159,10 @@ class AgentTests(unittest.TestCase):
         for value in (dict(data, port=True), dict(data, url="https://other.example"),
                       dict(data, token="bad"), dict(data, port=0)):
             path.write_text(json.dumps(value))
-            with self.assertRaises(ValueError):
+            with self.assertRaises(AgentError):
                 read_descriptor(path)
         path.write_text("x" * 2049)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(AgentError):
             read_descriptor(path)
         with patch.dict(os.environ, {"LOCALAPPDATA": self.directory.name}):
             for name in ("../escape", "", "space name"):
@@ -215,6 +216,141 @@ class AgentTests(unittest.TestCase):
             self.assertFalse(self.bridge.path.exists())
         finally:
             self.bridge.speech.close.side_effect = None
+
+
+class AgentClientDiagnosticsTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.environment = patch.dict(os.environ, {"LOCALAPPDATA": self.directory.name})
+        self.environment.start()
+        self.descriptor = {"version": 1, "port": 12345, "token": "a" * 43,
+                           "pid": 42, "instance": "f" * 32}
+
+    def tearDown(self):
+        self.environment.stop()
+        self.directory.cleanup()
+
+    def test_transport_diagnostics_distinguish_connect_and_post_connect_failures(self):
+        for stage, error, expected in (
+                ("connect", ConnectionRefusedError(), "connection-refused"),
+                ("connect", TimeoutError(), "connect-timeout"),
+                ("connect", OSError(), "connect-failed"),
+                ("request", TimeoutError(), "response-timeout"),
+                ("request", ConnectionRefusedError(), "connection-lost"),
+                ("getresponse", ConnectionResetError(), "connection-lost"),
+                ("getresponse", http.client.BadStatusLine("private capability"), "response-invalid")):
+            with self.subTest(stage=stage, code=expected):
+                with patch("verona.agent.http.client.HTTPConnection") as factory:
+                    connection = factory.return_value
+                    getattr(connection, stage).side_effect = error
+                    with self.assertRaises(AgentError) as caught:
+                        call(self.descriptor, {"action": "say", "text": "private text"})
+                    self.assertEqual(caught.exception.code, expected)
+                    self.assertNotIn("private", str(caught.exception))
+                    connection.close.assert_called_once()
+                    if stage == "connect":
+                        connection.request.assert_not_called()
+                    else:
+                        connection.request.assert_called_once()
+                    factory.assert_called_once()
+
+    def test_authentication_and_malformed_responses_never_expose_response_body(self):
+        for status, raw, expected in (
+                (403, b'{"error":"private capability"}', "authentication-rejected"),
+                (200, b'private text', "response-invalid"),
+                (200, b'[]', "response-invalid"),
+                (200, b'\xff', "response-invalid")):
+            with self.subTest(status=status, raw=raw):
+                with patch("verona.agent.http.client.HTTPConnection") as factory:
+                    response = factory.return_value.getresponse.return_value
+                    response.status = status
+                    response.read.return_value = raw
+                    with self.assertRaises(AgentError) as caught:
+                        call(self.descriptor, {"action": "status"})
+                    self.assertEqual(caught.exception.code, expected)
+                    self.assertNotIn("private", str(caught.exception))
+
+    def test_doctor_absent_invalid_and_unreadable_descriptors_are_explicit(self):
+        self.assertEqual(diagnose_manager()["code"], "descriptor-absent")
+        path = manager_path()
+        path.parent.mkdir(parents=True)
+        for raw in (b'{private', b'\xff', b'x' * 2049,
+                    json.dumps(dict(self.descriptor, pid=2**32)).encode()):
+            path.write_bytes(raw)
+            before = path.read_bytes()
+            diagnosis = diagnose_manager()
+            self.assertEqual(diagnosis["code"], "descriptor-invalid")
+            self.assertFalse(diagnosis["recoverable"])
+            self.assertEqual(path.read_bytes(), before)
+            self.assertNotIn("private", json.dumps(diagnosis))
+        with patch.object(Path, "open", side_effect=PermissionError()):
+            self.assertEqual(diagnose_manager()["code"], "descriptor-unreadable")
+
+    def test_doctor_dead_owner_vs_live_unknown_and_responsive_endpoints(self):
+        private_descriptor(manager_path(), self.descriptor)
+        for process in ("exited", "running-or-reused", "unknown"):
+            for code in ("connection-refused", "connect-timeout", "connect-failed",
+                         "response-timeout", "connection-lost", "authentication-rejected",
+                         "response-invalid"):
+                with self.subTest(process=process, code=code):
+                    with patch("verona.agent.descriptor_process_state", return_value=process), \
+                            patch("verona.agent.call", side_effect=AgentError(code, "safe error")) as probe:
+                        diagnosis = diagnose_manager()
+                        self.assertEqual(diagnosis["recoverable"],
+                                         process == "exited" and code.startswith(("connect-", "connection-refused")))
+                        probe.assert_called_once_with(self.descriptor, {"action": "status"}, timeout=2)
+                        self.assertTrue(manager_path().exists())
+                        self.assertNotIn(self.descriptor["token"], json.dumps(diagnosis))
+        with patch("verona.agent.descriptor_process_state", return_value="exited"), \
+                patch("verona.agent.call", return_value={"manager": True, "ready": True}):
+            self.assertTrue(diagnose_manager()["ready"])
+            self.assertFalse(diagnose_manager()["recoverable"])
+        with patch("verona.agent.descriptor_process_state", return_value="exited"), \
+                patch("verona.agent.call", return_value={"ready": True}):
+            self.assertEqual(diagnose_manager()["code"], "manager-unverified")
+
+    def test_explicit_recovery_removes_only_dead_owner_manager_and_never_starts_anything(self):
+        private_descriptor(manager_path(), self.descriptor)
+        head = session_path("other-owner")
+        private_descriptor(head, self.descriptor)
+        with patch("verona.agent.descriptor_process_state", return_value="exited"), \
+                patch("verona.agent.call", side_effect=AgentError("connect-timeout", "safe")):
+            result = recover_manager()
+        self.assertEqual(result["state"], "recovered")
+        self.assertFalse(result["managerStarted"])
+        self.assertFalse(manager_path().exists())
+        self.assertEqual(read_descriptor(head), self.descriptor)
+
+    def test_recovery_refuses_live_unknown_responding_or_changed_owner(self):
+        path = manager_path()
+        private_descriptor(path, self.descriptor)
+        for process in ("running-or-reused", "unknown"):
+            with patch("verona.agent.descriptor_process_state", return_value=process), \
+                    patch("verona.agent.call", side_effect=AgentError("connection-refused", "safe")):
+                with self.assertRaisesRegex(AgentError, "recovery refused"):
+                    recover_manager()
+                self.assertEqual(read_descriptor(path), self.descriptor)
+        with patch("verona.agent.descriptor_process_state", return_value="exited"), \
+                patch("verona.agent.call", return_value={"manager": True, "ready": True}):
+            with self.assertRaisesRegex(AgentError, "recovery refused"):
+                recover_manager()
+        def replace(*args, **kwargs):
+            path.write_text(json.dumps(dict(self.descriptor, instance="b" * 32)))
+            raise AgentError("connection-refused", "safe")
+        with patch("verona.agent.descriptor_process_state", return_value="exited"), \
+                patch("verona.agent.call", side_effect=replace):
+            with self.assertRaisesRegex(AgentError, "ownership changed"):
+                recover_manager()
+        self.assertEqual(read_descriptor(path)["instance"], "b" * 32)
+
+    def test_cli_errors_have_stable_code_and_nonzero_status_without_traceback(self):
+        for command in ("list", "doctor"):
+            result = subprocess.run([sys.executable, "-m", "verona.agent", command],
+                                    capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 1)
+            diagnostic = json.loads(result.stdout if command == "doctor" else result.stderr)
+            self.assertEqual(diagnostic["code"], "descriptor-absent")
+            self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":

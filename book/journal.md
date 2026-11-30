@@ -5,6 +5,48 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-11-30 - A saved address is not a running manager (vr-98)
+
+Several other chats could find Verona but could not list its heads. The old
+message merged every socket failure into "unavailable or stale". The current
+reproduction confirms a leftover manager descriptor, an exited recorded owner
+and no matching listener; the bounded connection times out. Why that manager
+exited and why the connection times out remain unknown.
+
+`agent.call` now reports safe, stable failure codes and separates connecting
+from request/response work. `doctor` checks manager readiness and the recorded
+process without printing capabilities. An unreachable endpoint alone is not
+proof that its owner died; a running PID may also have been reused.
+
+`manager.existing_manager` fixes the restart trap: an explicit launch reuses
+a responding manager or calls `recover_manager` only when the recorded owner
+has exited and the connection failed before a request. Recovery takes an OS
+byte lock, rechecks descriptor/PID and removes only that manager descriptor.
+Live, unknown, changed or responding owners are retained. Inventory and speech
+never recover, start a manager or replay automatically.
+
+The recovered inventory exposes an additional exited external head. Its file
+would still block new-head voice reservation, which originally required every
+old descriptor to answer. Creation now excludes only confirmed exited owners
+with pre-request connection failure, logs the exclusion and returns
+`exitedSessions`. The old unavailable row/file remain; live or uncertain owners
+still block reservation, and an old name is never silently taken over.
+
+The actual isolated crash/relaunch regression uses temporary LOCALAPPDATA,
+no browser and no head. Its first fixture wrongly expected the virtual-env
+launcher PID to equal the running interpreter PID and timed out. The corrected
+fixture targets only its own descriptor's process, then verifies relaunch,
+ready inventory, existing-manager reuse and graceful cleanup. This qualifies
+the stale-owner startup path, not immunity to future crashes or voice failures.
+Frozen editions and public release tags remain unchanged.
+
+All 134 Python tests pass. The actual checkout's `doctor` now reports ready,
+`VeronaAgent.cmd list` exits 0 and a second explicit launch reuses the same
+manager. The final manager stays available without browser focus; only the
+empty manager created for this repair was switched to the finished source.
+No live head was created and no speech, voice or rendering acceptance is claimed.
+The project, reusable-library and installed operating skills agree.
+
 ## 2026-11-23 - Give the short hair a real fade (vr-96/97)
 
 The owner rejects the previous men's cuts: a different name on the same cap

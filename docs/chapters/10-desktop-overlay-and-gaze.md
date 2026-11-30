@@ -1,5 +1,50 @@
 # 10 - A transparent desktop without a second speech system
 
+## A descriptor is not a live manager (vr-98)
+
+The agent inventory originally collapsed socket failures into "unavailable or
+stale". Worse, `manager.main` treated every existing descriptor as a reason to
+connect and return: an unexpected process exit could leave a file that blocked
+all later explicit launches. A file's presence was mistaken for a usable owner.
+
+`agent.call` now separates the connection phase from request/response work and
+raises capability-safe `AgentError` codes. Refusal, connect timeout, response
+timeout, connection loss, authentication rejection and malformed responses
+remain distinct. No transport diagnostic implies that speech did not start
+after a connection was established, so no automatic replay is introduced.
+`agent.diagnose_manager` backs the read-only `doctor` command, combining a
+bounded authenticated status probe with `descriptor_process_state`. A running
+PID can have been reused; an inaccessible PID is unknown, never presumed dead.
+
+Explicit startup calls `manager.existing_manager`: reuse a responding ready
+manager, or use `agent.recover_manager` only after a pre-request connection
+failure and a confirmed exited recorded owner. A byte lock serializes recovery
+attempts; a fresh descriptor comparison and PID check precede removal.
+Exclusive descriptor creation still chooses the single new startup winner.
+Responding endpoints, changed owners, reused/live/unknown PIDs and invalid
+descriptors fail closed. Recovery never removes head descriptors or kills a
+process. `recover-manager` exposes the same guard without launching anything;
+ordinary inventory, create and speech remain non-recovering clients.
+
+There is a second startup dependency: unused-voice reservation scans existing
+head descriptors. A dead external head must not block every new head, but an
+unreachable live owner must not silently lose its reservation. Creation skips
+only a pre-request connection failure whose recorded owner is conclusively
+exited, logs it and reports `exitedSessions` in the acknowledgement. Its
+unavailable inventory row and descriptor remain. Invalid descriptors,
+post-connect failures and live/unknown owners still fail explicitly.
+
+The isolated regression exercises actual no-browser manager processes in a
+temporary `LOCALAPPDATA`: hard exit, abandoned descriptor, explicit relaunch,
+ready inventory, existing-manager reuse and graceful cleanup. Windows' virtual
+environment redirector can have a different PID from the actual manager, so
+the fixture targets only the manager PID from its owned temporary descriptor,
+not the wrapper. The first fixture wrongly equated those PIDs and timed out;
+that test-fixture failure is not a product readiness result.
+Additional client cases cover refusal/timeout phases, malformed/auth responses,
+live/unknown owner refusal and a changed descriptor. These checks do not
+qualify speech, native rendering or why an earlier process exited.
+
 ## Opaque mouths by default; transparency belongs to head creation (vr-87)
 
 The owner withdraws wide-mouth transparency as the default. This is separate

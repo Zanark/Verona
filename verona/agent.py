@@ -11,6 +11,14 @@ import time
 import uuid
 
 
+class AgentError(RuntimeError):
+    """A capability-safe client diagnostic with a stable machine-readable code."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
 def session_path(name: str) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,47}", name):
         raise ValueError("Session must be 1-48 letters, digits, underscores or hyphens.")
@@ -94,25 +102,36 @@ def read_descriptor(path: Path) -> dict:
         with path.open("rb") as stream:
             raw = stream.read(2049)
     except FileNotFoundError as error:
-        raise RuntimeError("Named agent host is absent. Start it explicitly; clients never launch it.") from error
+        role = "Manager" if path == manager_path() else "Named agent host"
+        raise AgentError("descriptor-absent",
+                         f"{role} descriptor is absent. Start it explicitly; clients never launch it.") from error
+    except OSError as error:
+        raise AgentError("descriptor-unreadable",
+                         "Descriptor could not be read; check access without printing its private contents.") from error
     if len(raw) > 2048:
-        raise ValueError("Invalid agent session descriptor.")
-    value = json.loads(raw)
+        raise AgentError("descriptor-invalid", "Descriptor exceeds the supported size; it was retained.")
+    try:
+        value = json.loads(raw)
+    except (ValueError, UnicodeError) as error:
+        raise AgentError("descriptor-invalid", "Descriptor is not valid UTF-8 JSON; it was retained.") from error
     if (not isinstance(value, dict) or set(value) != {"version", "port", "token", "pid", "instance"}
             or value["version"] != 1 or type(value["port"]) is not int
             or not 1 <= value["port"] <= 65535 or type(value["pid"]) is not int
-            or value["pid"] <= 0 or not isinstance(value["token"], str)
+            or not 1 <= value["pid"] <= 0xFFFFFFFF or not isinstance(value["token"], str)
             or not re.fullmatch(r"[A-Za-z0-9_-]{43}", value["token"])
             or not isinstance(value["instance"], str)
             or not re.fullmatch(r"[0-9a-f]{32}", value["instance"])):
-        raise ValueError("Invalid agent session descriptor; do not reuse an old host.")
+        raise AgentError("descriptor-invalid", "Invalid descriptor fields; do not reuse an old host.")
     return value
 
 
 def call(descriptor: dict, payload: dict, *, timeout=20) -> dict:
     connection = http.client.HTTPConnection("127.0.0.1", descriptor["port"], timeout=timeout)
     origin = f"http://127.0.0.1:{descriptor['port']}"
+    connected = False
     try:
+        connection.connect()
+        connected = True
         connection.request("POST", "/api/agent", json.dumps(payload), {
             "Origin": origin, "X-Verona-Token": descriptor["token"],
             "Content-Type": "application/json",
@@ -121,22 +140,143 @@ def call(descriptor: dict, payload: dict, *, timeout=20) -> dict:
         raw = response.read(65537)
         if len(raw) > 65536:
             raise RuntimeError("Agent host returned an oversized response.")
-        result = json.loads(raw)
+        try:
+            result = json.loads(raw)
+        except (ValueError, UnicodeError) as error:
+            raise AgentError("response-invalid",
+                             "Endpoint returned invalid JSON; no action was automatically retried.") from error
         if not isinstance(result, dict):
-            raise RuntimeError("Agent host returned an invalid response.")
+            raise AgentError("response-invalid", "Endpoint returned a non-object response.")
         if response.status != 200:
+            if response.status == 403:
+                raise AgentError("authentication-rejected",
+                                 "Endpoint rejected the capability or origin (HTTP 403). "
+                                 "The descriptor may be stale; do not print it or retry speech.")
             raise RuntimeError(result.get("error", f"Agent host failed ({response.status})."))
         return result
+    except ConnectionRefusedError as error:
+        raise AgentError("connection-lost" if connected else "connection-refused",
+                         ("Connection failed after connecting; an action may have started."
+                          if connected else
+                          "Connection to the descriptor's loopback endpoint was refused. "
+                          "This does not prove its owner exited.")
+                         + " No speech was automatically retried. Run VeronaAgent.cmd doctor.") from error
+    except TimeoutError as error:
+        code = "response-timeout" if connected else "connect-timeout"
+        message = ("Endpoint connected but the request/response timed out; an action may have started."
+                   if connected else
+                   "Connection to the descriptor's loopback endpoint timed out; "
+                   "this alone does not establish a stale descriptor.")
+        raise AgentError(code, message + " No speech was automatically retried. "
+                         "Run VeronaAgent.cmd doctor.") from error
     except OSError as error:
-        raise RuntimeError("Agent host is unavailable or stale; no speech was automatically retried.") from error
+        raise AgentError("connection-lost" if connected else "connect-failed",
+                         ("Connection was lost after connecting; an action may have started."
+                          if connected else "Could not connect to the descriptor's loopback endpoint.")
+                         + " No speech was automatically retried. Run VeronaAgent.cmd doctor.") from error
+    except http.client.HTTPException as error:
+        raise AgentError("response-invalid",
+                         "Endpoint returned an incomplete or invalid HTTP response; "
+                         "an action may have started. No speech was automatically retried.") from error
     finally:
         connection.close()
+
+
+def descriptor_process_state(pid: int) -> str:
+    """Check only the recorded PID, never treating a live PID as verified ownership."""
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        handle = kernel.OpenProcess(0x1000, False, pid)
+        if not handle:
+            return "exited" if ctypes.get_last_error() == 87 else "unknown"
+        try:
+            code = wintypes.DWORD()
+            if not kernel.GetExitCodeProcess(handle, ctypes.byref(code)):
+                return "unknown"
+            return "running-or-reused" if code.value == 259 else "exited"
+        finally:
+            kernel.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return "exited"
+    except OSError:
+        return "unknown"
+    return "running-or-reused"
+
+
+def diagnose_manager(*, timeout=2) -> dict:
+    """Read-only status probe; excludes tokens, ports, instance IDs and speech."""
+    try:
+        descriptor = read_descriptor(manager_path())
+    except AgentError as error:
+        return {"ready": False, "code": error.code, "error": str(error),
+                "recoverable": False}
+    process = descriptor_process_state(descriptor["pid"])
+    try:
+        status = call(descriptor, {"action": "status"}, timeout=timeout)
+    except AgentError as error:
+        recoverable = process == "exited" and error.code in {
+            "connection-refused", "connect-timeout", "connect-failed"}
+        return {"ready": False, "code": error.code, "error": str(error),
+                "descriptorProcess": process, "recoverable": recoverable,
+                "nextStep": ("Recorded owner has exited. With recovery permission, run "
+                             "VeronaAgent.cmd recover-manager, then explicitly start Verona.cmd."
+                             if recoverable else
+                             "Retain the descriptor; verify its owner before any restart or recovery.")}
+    except RuntimeError:
+        return {"ready": False, "code": "endpoint-rejected",
+                "error": "Endpoint rejected the status probe; descriptor retained.",
+                "descriptorProcess": process, "recoverable": False}
+    ready = status.get("manager") is True and status.get("ready") is True
+    return {"ready": ready, "code": "ready" if ready else "manager-unverified",
+            "descriptorProcess": process, "recoverable": False}
+
+
+def recover_manager() -> dict:
+    """Explicit dead-owner recovery, serialized separately from descriptor creation."""
+    path = manager_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Keep one byte-locked file: the OS releases its lock even if recovery crashes.
+    with (path.parent / "manager-recovery.lock").open("a+b") as lock:
+        if lock.tell() == 0:
+            lock.write(b"\0")
+            lock.flush()
+        lock.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        original = read_descriptor(path)
+        diagnosis = diagnose_manager()
+        if not diagnosis["recoverable"]:
+            raise AgentError("recovery-refused",
+                             "Manager recovery refused: owner is live/unknown, endpoint responded, "
+                             "or descriptor is invalid. No descriptor was removed.")
+        if (read_descriptor(path) != original
+                or descriptor_process_state(original["pid"]) != "exited"):
+            raise AgentError("recovery-refused",
+                             "Manager ownership changed during recovery; descriptor retained.")
+        path.unlink()
+    return {"state": "recovered", "managerStarted": False,
+            "message": "Removed only the exited owner's manager descriptor. "
+                       "No head was closed and no speech was retried. Start Verona.cmd explicitly."}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list")
+    commands.add_parser("doctor", help="Read-only manager diagnosis; never starts or removes anything.")
+    commands.add_parser("recover-manager", help="Explicitly remove only a verified dead-owner manager descriptor.")
     from .session_config import MODELS, COLOR_KEYS, colors_patch
     for name in ("host", "create", "status", "say", "stop", "configure", "close"):
         command = commands.add_parser(name)
@@ -163,6 +303,15 @@ def main() -> None:
             command.add_argument("--id", required=True, help="Cancel only this request, not another speaker.")
     args = parser.parse_args()
     try:
+        if args.command == "doctor":
+            result = diagnose_manager()
+            print(json.dumps(result), flush=True)
+            if not result["ready"]:
+                raise SystemExit(1)
+            return
+        if args.command == "recover-manager":
+            print(json.dumps(recover_manager()), flush=True)
+            return
         if args.command == "list":
             print(json.dumps(call(read_descriptor(manager_path()), {"action": "list"})), flush=True)
             return
@@ -232,6 +381,7 @@ def main() -> None:
             raise SystemExit(1)
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         print(json.dumps({"error": str(error),
+                          **({"code": error.code} if isinstance(error, AgentError) else {}),
                           **({"id": args.id} if args.command in ("say", "stop") else {})}),
               file=sys.stderr, flush=True)
         raise SystemExit(1) from error

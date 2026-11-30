@@ -12,7 +12,8 @@ import time
 import uuid
 import webbrowser
 
-from .agent import call, manager_path, private_descriptor, read_descriptor, session_path
+from .agent import (AgentError, call, manager_path, private_descriptor, read_descriptor,
+                    descriptor_process_state, recover_manager, session_path)
 from .server import BRANDING_STATIC, Handler, LocalServer, MAX_BODY, State, WEB
 from .session_config import MODELS, appearance, colors_patch
 from .speech import installed_voices
@@ -20,6 +21,26 @@ from .local_voices import choose_session_voice
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def existing_manager():
+    """Explicit startup reuses a live manager or recovers only a proven dead owner."""
+    path = manager_path()
+    if not path.exists():
+        return None
+    descriptor = read_descriptor(path)
+    try:
+        status = call(descriptor, {"action": "status"}, timeout=2)
+    except AgentError as error:
+        if error.code not in {"connection-refused", "connect-timeout", "connect-failed"}:
+            raise
+        recover_manager()
+        print("Recovered an exited owner's manager descriptor during explicit startup. "
+              "Starting a new manager; no speech was retried.", file=sys.stderr, flush=True)
+        return None
+    if status.get("manager") is not True or status.get("ready") is not True:
+        raise RuntimeError("Existing endpoint is not a ready Verona manager; descriptor retained.")
+    return descriptor
 
 
 class SessionManager:
@@ -51,8 +72,20 @@ class SessionManager:
             paths = list(directory.glob("*.json")) if directory.exists() else []
             if len(paths) > 64:
                 raise RuntimeError("Too many session descriptors to verify unused voices.")
+            exited_sessions = []
             for existing in paths:
-                status = call(read_descriptor(existing), {"action": "status"}, timeout=.8)
+                descriptor = read_descriptor(existing)
+                try:
+                    status = call(descriptor, {"action": "status"}, timeout=.8)
+                except AgentError as error:
+                    if (error.code not in {"connection-refused", "connect-timeout", "connect-failed"}
+                            or descriptor_process_state(descriptor["pid"]) != "exited"):
+                        raise
+                    exited_sessions.append(existing.stem)
+                    print(f"Exited session {existing.stem} cannot reserve a voice; "
+                          "its unavailable inventory row and descriptor are retained.",
+                          file=sys.stderr, flush=True)
+                    continue
                 selected = status.get("voice") or next(
                     (c["value"] for c in status.get("controls", []) if c["id"] == "voice"), None)
                 owned = self.children.get(existing.stem)
@@ -100,7 +133,8 @@ class SessionManager:
                 finally:
                     child.stdout.close()
             threading.Thread(target=read_output, daemon=True).start()
-        return {"session": name, "state": "starting", "appearance": config, "voice": voice}
+        return {"session": name, "state": "starting", "appearance": config, "voice": voice,
+                **({"exitedSessions": exited_sessions} if exited_sessions else {})}
 
     def inspect(self, name):
         path = session_path(name)
@@ -238,11 +272,8 @@ def main():
     parser.add_argument("--no-open", action="store_true")
     args = parser.parse_args()
     path = manager_path()
-    if path.exists():
-        descriptor = read_descriptor(path)
-        status = call(descriptor, {"action": "status"})
-        if not status.get("manager"):
-            raise RuntimeError("Existing descriptor is not a Verona manager.")
+    descriptor = existing_manager()
+    if descriptor is not None:
         if not args.no_open and not webbrowser.open(
                 f"http://127.0.0.1:{descriptor['port']}/#{descriptor['token']}"):
             raise RuntimeError("Could not open the existing manager.")

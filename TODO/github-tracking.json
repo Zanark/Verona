@@ -1256,7 +1256,20 @@
       "issueStateReason": "COMPLETED",
       "projectStatus": "Done",
       "verified": true
+    },
+    "vr-98": {
+      "source": "TODO/98_MANAGER_STARTUP_RECOVERY.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABjw9CLA",
+      "number": 97,
+      "url": "https://github.com/Zanark/Verona/issues/97",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhNC_XE",
+      "title": "Recover exited manager owners on explicit launch and diagnose inventory failures",
+      "managedBody": "\n<!-- verona-workstream:vr-98 -->\nWorkstream source: `TODO/98_MANAGER_STARTUP_RECOVERY.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-98\nTitle: Recover exited manager owners on explicit launch and diagnose inventory failures\nStatus: DONE\nMilestone: Reliable explicit startup after an abandoned manager descriptor\nDependencies: vr-97\nPurpose:\n  Stop an exited manager's leftover descriptor from permanently blocking later\n  sessions. Distinguish observed transport failures from proven owner exit.\nTasks:\n  [x] Reproduce inventory failure without speech, restart or descriptor edits.\n  [x] Add safe client error codes and a read-only manager doctor command.\n  [x] Add explicit guarded recovery and use it only during explicit startup.\n  [x] Qualify hard-exit/relaunch, live-owner refusal and descriptor-change guards.\n  [x] Update recovery guide, chapter, journal and all three operating skills.\nAcceptance criteria:\n  list/create/say never implicitly start a manager, remove descriptors or replay.\n  Explicit startup reuses a responding ready manager; an exited owner plus\n  pre-request connection failure permits serialized, rechecked recovery.\n  Running/reused/unknown PIDs, malformed descriptors and responding endpoints\n  remain protected. Never kill another process or remove any head descriptor.\n  doctor is read-only and never prints capabilities or submitted speech.\n  Disposable LOCALAPPDATA and synthetic loopback fixtures protect shared apps.\nCompletion evidence:\n  All 134 Python tests pass, including actual isolated manager hard exit,\n  explicit relaunch, ready inventory, reuse and graceful cleanup. Client\n  cases distinguish connection phases/auth/malformed responses; dead/live/\n  unknown and changed-owner guards prevent unsafe removal or voice stealing.\n  Initial fixture timeout used the Windows venv wrapper PID; corrected fixture\n  targets its own temporary descriptor's actual process, not another runtime.\n  Current prepared checkout doctor is ready and VeronaAgent.cmd list exits 0.\n  One external exited head remains explicitly unavailable; its descriptor is\n  retained. New-head voice selection excludes only conclusively exited owners\n  after pre-request connection failure, reports/logs it and keeps live owners.\n  No head was created and no speech or visual qualification is claimed.\n  Recovery guide/chapter/index/journal/ledger and three skills are current.\n  Exact three-copy skill SHA256:\n  79f48ecf2517eca5ac6d304b2f2ed61e45a7c08678d054061e28898e36261a52.\n  Private test/readiness receipts: .local/qualification/manager-recovery-98.\nCompletion log:\n  2026-11-30: Reproduced exit1; saved owner process has exited and no listener\n  matches the descriptor. A bounded connection times out. Termination and\n  network causes remain unverified; no rendering/voice failure is established.\n  2026-11-30: Fixed explicit-startup recovery and the coupled dead-external-head\n  voice-reservation trap. Reused the initial repair-owned empty manager before\n  switching only that owner to final verified source; no dependent live heads.\n  Confirmed the final manager ready and repeat launch reuses it. Left it\n  available without opening/focusing a browser; no sibling app interruption.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "projectStatus": "Done",
+      "verified": true
     }
   },
-  "verifiedAt": "2026-11-23T12:49:41.282645+00:00"
+  "verifiedAt": "2026-11-30T11:31:50.340535+00:00"
 }

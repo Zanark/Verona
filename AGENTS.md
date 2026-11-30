@@ -193,6 +193,13 @@ requirements introduce media processing.
 
 ## Runtime and delivery
 
+vr-98 explicit manager startup reuses a ready endpoint or safely recovers only
+a confirmed exited owner's descriptor after pre-request connection failure.
+`doctor` is read-only; ordinary inventory/speech never recover or replay.
+Retain live/reused/unknown owners and all head descriptors. Exited external
+heads cannot reserve new-head voices only after the same failure/exit proof;
+log/report that exclusion and preserve their unavailable inventory rows.
+
 `Verona.cmd` starts the local face app and opens its ready capability URL.
 `VeronaDesktop.cmd` owns the native desktop and local server; closing the window
 stops both. `Setup-VeronaDesktop.cmd` explicitly installs pinned Electron locally.

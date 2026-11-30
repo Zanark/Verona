@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Recover verified dead-manager descriptors during explicit launch, retaining
+  live/unknown owners. Add read-only `doctor`, guarded `recover-manager` and
+  phase-specific client diagnostics; never automatically replay speech.
+- Exclude confirmed exited external heads from new-head voice reservation,
+  while retaining their unavailable inventory rows/descriptors and reporting it.
 - Replace the rejected men cuts with Textured curls fade and Swept quiff fade,
   including skin-to-stubble sides. New Mark heads default to textured curls.
 - Use Aster, Rowan, Kestrel, Vale, Linden and Onyx in the model catalog;

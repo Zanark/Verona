@@ -75,8 +75,14 @@ scene. No camera, microphone, admin rights or cloud speech is required.
    This returns active session names, states, model/appearance and the model
    catalog. It does not transfer ownership of existing heads. Never take over
    a matching name merely because it looks convenient.
-4. If there is no manager, distinguish **absent** from a stale/unreachable
-   descriptor. After explicit user opt-in, a genuinely absent manager can be
+4. On an inventory failure, run `& $Agent doctor`. This is a read-only bounded
+   status/process probe; exit 1 means unhealthy, not an empty inventory.
+   `code` distinguishes absent/invalid/unreadable descriptors, connection refusal,
+   connect/response timeout, connection loss and authentication rejection.
+   A descriptor is not a running manager. `descriptorProcess` is `exited`,
+   `running-or-reused` or `unknown`; only an exited owner plus a pre-request
+   connection failure sets `recoverable: true`. Never print descriptor contents.
+   After explicit user opt-in, an absent manager can be
    started through `Verona.cmd` (opens the one GUI), or as this long-lived
    command when the agent does not need to open a browser:
 
@@ -85,10 +91,24 @@ scene. No camera, microphone, admin rights or cloud speech is required.
    & $Python -m verona.manager --no-open
    ```
 
+   An explicit launch safely recovers a verified exited owner's leftover
+   manager descriptor before starting; it reuses a responding ready manager.
+   Live/reused/unknown owners, invalid descriptors, responding wrong endpoints
+   and changed ownership block recovery. No process is killed or head descriptor
+   removed. With explicit recovery permission, `& $Agent recover-manager`
+   performs only that guarded removal without starting anything. Never use it
+   to bypass an unknown owner or hand-delete files. The retained byte-lock file
+   `manager-recovery.lock` is normal; its OS lock releases on exit/crash.
    Use your host's approved long-lived/background process facility and verify
    readiness with `list`. Do not run that blocking server as a short foreground
    probe, detach it contrary to host policy or claim it started without a
-   response. The `create` CLI itself **does not autostart a manager**.
+   response. `list`, `create`, `status` and `say` **do not autostart or recover
+   a manager**. Following a response timeout/lost connection, inspect the current
+   speech request before retrying; an action might already have started.
+   An exited external head stays visibly unavailable; it is not yours to remove.
+   Creation excludes it from voice reservation only after confirmed owner exit
+   and pre-request connection failure, reports `exitedSessions` and retains its
+   descriptor. Live/unknown owners still block uncertain voice reservation.
 5. Session B later reuses the same manager and creates its own differently
    named/color-coded head. Do not launch a manager or cold host for every reply.
    The existing manager/head must not be reloaded, restarted or focused merely

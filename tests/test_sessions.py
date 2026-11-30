@@ -1,22 +1,134 @@
 import json
 import http.client
 import os
+import signal
 import subprocess
 import sys
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import Mock, patch
 
-from verona.agent import private_descriptor
+from verona.agent import AgentError, private_descriptor
 from verona.agent_host import AgentBridge
-from verona.manager import ManagerHandler, SessionManager
+from verona.manager import ManagerHandler, SessionManager, existing_manager
 from verona.server import LocalServer, State
 from verona.session_config import appearance, colors_patch
 
 
 class SessionTests(unittest.TestCase):
+    def test_dead_external_head_cannot_block_new_voice_but_unknown_owner_still_does(self):
+        from verona.agent import session_path
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"LOCALAPPDATA": directory}):
+            stale = session_path("old-external")
+            private_descriptor(stale, {"version": 1, "port": 12345, "token": "a" * 43,
+                                      "pid": 42, "instance": "f" * 32})
+            for process in ("running-or-reused", "unknown", "exited"):
+                with patch("verona.manager.descriptor_process_state", return_value=process), patch(
+                        "verona.manager.call", side_effect=AgentError("connect-timeout", "safe")), patch(
+                        "verona.manager.subprocess.Popen") as spawn, patch("builtins.print"):
+                    spawn.return_value.poll.return_value = None
+                    manager = SessionManager()
+                    manager.voices = [{"name": "Windows", "culture": "en-US"}]
+                    if process == "exited":
+                        result = manager.create("new-head", "claire", {})
+                        self.assertEqual(result["exitedSessions"], ["old-external"])
+                        self.assertEqual(result["voice"], "Windows")
+                        spawn.assert_called_once()
+                    else:
+                        with self.assertRaises(AgentError):
+                            manager.create("new-head", "claire", {})
+                        spawn.assert_not_called()
+                    self.assertTrue(stale.exists())
+
+    def test_isolated_manager_hard_exit_recovers_on_next_explicit_launch(self):
+        from verona.agent import call, manager_path, read_descriptor
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"LOCALAPPDATA": directory}):
+            children, descriptors = [], []
+            with (Path(directory) / "manager-test.log").open("w+b") as output:
+                def start(previous=None):
+                    child = subprocess.Popen(
+                        [sys.executable, "-m", "verona.manager", "--no-open"],
+                        stdin=subprocess.DEVNULL, stdout=output, stderr=output)
+                    children.append(child)
+                    deadline = time.monotonic() + 15
+                    while time.monotonic() < deadline:
+                        if child.poll() is not None:
+                            self.fail(f"Isolated manager exited early: {child.returncode}")
+                        if manager_path().exists():
+                            descriptor = read_descriptor(manager_path())
+                            if descriptor["instance"] != previous:
+                                descriptors.append(descriptor)
+                                try:
+                                    status = call(descriptor, {"action": "status"}, timeout=.2)
+                                except AgentError:
+                                    pass
+                                else:
+                                    if status.get("ready") and status.get("manager"):
+                                        return child, descriptor
+                        time.sleep(.05)
+                    self.fail("Isolated manager did not become ready in 15 seconds.")
+                try:
+                    first, old = start()
+                    os.kill(old["pid"], signal.SIGTERM)
+                    first.wait(timeout=5)
+                    self.assertTrue(manager_path().exists())
+                    second, current = start(old["instance"])
+                    self.assertNotEqual(current["instance"], old["instance"])
+                    self.assertEqual(call(current, {"action": "list"})["sessions"], [])
+                    reuse = subprocess.run(
+                        [sys.executable, "-m", "verona.manager", "--no-open"],
+                        capture_output=True, timeout=5)
+                    self.assertEqual(reuse.returncode, 0)
+                    self.assertEqual(read_descriptor(manager_path()), current)
+                    self.assertIsNone(second.poll())
+                    call(current, {"action": "shutdown"})
+                    second.wait(timeout=5)
+                    self.assertFalse(manager_path().exists())
+                finally:
+                    from verona.agent import descriptor_process_state
+                    for descriptor in {d["pid"]: d for d in descriptors}.values():
+                        if descriptor_process_state(descriptor["pid"]) == "running-or-reused":
+                            os.kill(descriptor["pid"], signal.SIGTERM)
+                    for child in children:
+                        if child.poll() is None:
+                            child.terminate()
+                        child.wait(timeout=5)
+
+    def test_explicit_startup_reuses_ready_manager_and_recovers_only_transport_failure(self):
+        from verona.agent import manager_path
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"LOCALAPPDATA": directory}):
+            descriptor = {"version": 1, "port": 12345, "token": "a" * 43,
+                          "pid": 42, "instance": "f" * 32}
+            self.assertIsNone(existing_manager())
+            private_descriptor(manager_path(), descriptor)
+            with patch("verona.manager.call", return_value={"ready": True, "manager": True}), patch(
+                    "verona.manager.recover_manager") as recover:
+                self.assertEqual(existing_manager(), descriptor)
+                recover.assert_not_called()
+            for result in ({"ready": False, "manager": True}, {"ready": True}, {}):
+                with patch("verona.manager.call", return_value=result), patch(
+                        "verona.manager.recover_manager") as recover:
+                    with self.assertRaises(RuntimeError):
+                        existing_manager()
+                    recover.assert_not_called()
+            for code in ("connection-refused", "connect-timeout", "connect-failed",
+                         "response-timeout", "authentication-rejected", "response-invalid"):
+                with self.subTest(code=code):
+                    with patch("verona.manager.call", side_effect=AgentError(code, "safe")), patch(
+                            "verona.manager.recover_manager",
+                            return_value={"message": "fixture recovery"}) as recover, patch("builtins.print"):
+                        if code.startswith("connect"):
+                            self.assertIsNone(existing_manager())
+                            recover.assert_called_once()
+                        else:
+                            with self.assertRaises(AgentError):
+                                existing_manager()
+                            recover.assert_not_called()
+            self.assertEqual(json.loads(manager_path().read_text()), descriptor)
+
     def test_manager_import_does_not_load_numerical_models_or_adapters(self):
         result = subprocess.run([sys.executable, "-c", """
 import sys

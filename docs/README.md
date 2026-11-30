@@ -1,5 +1,9 @@
 # Verona engineering book
 
+**Manager recovery (vr-98):** [chapter 10](chapters/10-desktop-overlay-and-gaze.md#a-descriptor-is-not-a-live-manager-vr-98)
+and the [recovery guide](prototype-guide.md#when-another-chat-cannot-reach-verona)
+explain read-only diagnostics and guarded recovery during explicit startup.
+
 **First public release:** [v1.0.0 notes](releases/v1.0.0.md) identify the current
 source distribution, setup and qualification boundaries. Earlier v0.x milestones
 remain immutable; this designation does not publish local PDF editions.

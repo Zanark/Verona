@@ -1,0 +1,48 @@
+ID: vr-98
+Title: Recover exited manager owners on explicit launch and diagnose inventory failures
+GitHub issue: https://github.com/Zanark/Verona/issues/97
+Status: DONE
+Milestone: Reliable explicit startup after an abandoned manager descriptor
+Dependencies: vr-97
+Purpose:
+  Stop an exited manager's leftover descriptor from permanently blocking later
+  sessions. Distinguish observed transport failures from proven owner exit.
+Tasks:
+  [x] Reproduce inventory failure without speech, restart or descriptor edits.
+  [x] Add safe client error codes and a read-only manager doctor command.
+  [x] Add explicit guarded recovery and use it only during explicit startup.
+  [x] Qualify hard-exit/relaunch, live-owner refusal and descriptor-change guards.
+  [x] Update recovery guide, chapter, journal and all three operating skills.
+Acceptance criteria:
+  list/create/say never implicitly start a manager, remove descriptors or replay.
+  Explicit startup reuses a responding ready manager; an exited owner plus
+  pre-request connection failure permits serialized, rechecked recovery.
+  Running/reused/unknown PIDs, malformed descriptors and responding endpoints
+  remain protected. Never kill another process or remove any head descriptor.
+  doctor is read-only and never prints capabilities or submitted speech.
+  Disposable LOCALAPPDATA and synthetic loopback fixtures protect shared apps.
+Completion evidence:
+  All 134 Python tests pass, including actual isolated manager hard exit,
+  explicit relaunch, ready inventory, reuse and graceful cleanup. Client
+  cases distinguish connection phases/auth/malformed responses; dead/live/
+  unknown and changed-owner guards prevent unsafe removal or voice stealing.
+  Initial fixture timeout used the Windows venv wrapper PID; corrected fixture
+  targets its own temporary descriptor's actual process, not another runtime.
+  Current prepared checkout doctor is ready and VeronaAgent.cmd list exits 0.
+  One external exited head remains explicitly unavailable; its descriptor is
+  retained. New-head voice selection excludes only conclusively exited owners
+  after pre-request connection failure, reports/logs it and keeps live owners.
+  No head was created and no speech or visual qualification is claimed.
+  Recovery guide/chapter/index/journal/ledger and three skills are current.
+  Exact three-copy skill SHA256:
+  79f48ecf2517eca5ac6d304b2f2ed61e45a7c08678d054061e28898e36261a52.
+  Private test/readiness receipts: .local/qualification/manager-recovery-98.
+Completion log:
+  2026-11-30: Reproduced exit1; saved owner process has exited and no listener
+  matches the descriptor. A bounded connection times out. Termination and
+  network causes remain unverified; no rendering/voice failure is established.
+  2026-11-30: Fixed explicit-startup recovery and the coupled dead-external-head
+  voice-reservation trap. Reused the initial repair-owned empty manager before
+  switching only that owner to final verified source; no dependent live heads.
+  Confirmed the final manager ready and repeat launch reuses it. Left it
+  available without opening/focusing a browser; no sibling app interruption.

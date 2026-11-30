@@ -63,6 +63,63 @@ Closing the browser tab leaves the manager running. Ctrl+C its console also
 requests owned cleanup. A managed head watches its original manager's process
 handle and closes if that manager exits unexpectedly.
 
+### When another chat cannot reach Verona
+
+Inventory is read-only and never starts a manager or retries speech:
+
+```powershell
+& 'C:\devdesk\homedesk\Verona\VeronaAgent.cmd' list
+& 'C:\devdesk\homedesk\Verona\VeronaAgent.cmd' doctor
+```
+
+`doctor` probes only authenticated manager status with a two-second socket
+timeout. Its JSON distinguishes `descriptor-absent`, `descriptor-invalid`,
+`descriptor-unreadable`, `connection-refused`, `connect-timeout`,
+`response-timeout`, `connection-lost` and `authentication-rejected`. A timeout
+alone does **not** prove a stale descriptor. `descriptorProcess: "exited"`
+means the recorded process is gone; `running-or-reused` is deliberately not
+proof that the current process owns Verona. Unknown process access blocks
+recovery. An unhealthy diagnosis exits 1, not a success-shaped empty inventory.
+No token, capability URL or speech is included in these client diagnostics.
+
+After the user has asked to open Verona, explicitly launch `Verona.cmd`.
+Startup reuses a ready manager; if its recorded owner has exited **and**
+the connection fails before a request can be sent, it recovers that abandoned
+manager descriptor and starts normally. This fixes the post-crash leftover
+that previously blocked every later launch. It does not kill a process,
+change any head descriptor, replay a clip or rebuild a user's environment.
+
+For explicitly authorized recovery without starting anything:
+
+```powershell
+& 'C:\devdesk\homedesk\Verona\VeronaAgent.cmd' recover-manager
+```
+
+Recovery serializes competing recoveries with an OS-released byte lock,
+rechecks the descriptor and recorded PID before removal, and refuses live,
+reused or unknown PIDs, malformed descriptors and endpoints that respond.
+It retains the small `manager-recovery.lock` file; a crash releases the OS
+lock, so that file is not a stale-manager signal. Simultaneous new startups
+still use exclusive descriptor creation: only one can publish the manager.
+If any check fails, retain the descriptor and investigate ownership instead
+of hand-editing/deleting capabilities or killing processes by name.
+
+An exited external head remains visibly **unavailable** in inventory; recovery
+does not delete it or claim ownership. New heads do not reserve voices for
+such a descriptor only when its recorded PID has exited and its status
+connection fails before sending. Live/unknown owners and post-connect errors
+still block uncertain voice reservation, rather than silently stealing a voice.
+The manager logs that exclusion and includes `exitedSessions`
+in the create acknowledgement. Reusing the old head's name still requires
+owner-coordinated cleanup; a new name never takes over that descriptor.
+
+`list`, `create`, `status` and `say` do not run recovery. Following a lost
+speech connection, inspect the owned head/request before any explicit retry;
+a post-connect failure cannot establish whether the action started.
+Manager recovery does not claim that external heads, voices, animation or
+rendering have been tested. Application crashes, PID reuse and permission or
+network failures remain possible; unsafe recovery is intentionally refused.
+
 ### Idle performance and head opacity
 
 In **New session**, optionally check **Performance-only head** before creating.

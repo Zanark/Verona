@@ -1,6 +1,24 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-11-30 - vr98 fixes the dead-manager descriptor startup trap
+Cause: cross-session inventory reports only unavailable/stale; a hard-exited
+manager leaves a descriptor that subsequent explicit launch tries to reuse.
+Observed: saved owner exited, no matching listener, bounded connect timeout.
+Termination/network causes unverified; no rendering/voice defect established.
+Action: safe phase-specific client codes, read-only doctor, guarded explicit
+recovery and explicit-startup reuse/recovery. Live/unknown/reused/changed owners
+and responding endpoints are retained. No head descriptors/processes touched.
+Evidence: isolated actual manager crash/relaunch/reuse/cleanup; synthetic
+transport/auth/descriptor/owner-change cases. First fixture timed out because
+Windows venv wrapper PID differs from actual manager; corrected owned-PID test.
+All 134 Python tests pass; actual checkout doctor ready/list exit 0, repeated launch
+reuses the same manager. Exited external head remains unavailable; voice choice
+excludes it only after exited-PID/pre-request-failure proof and logs/reports it.
+Three skill copies match; no live head created or speech submitted.
+Limits: no automatic speech replay, inventory autostart, dependency install,
+head creation, frozen-book rewrite or promise that future failures cannot occur.
+
 2026-11-23 - vr96/97 replace rejected hair and curate the named gallery
 Cause: owner wants reference-guided fades, earlier unique names, inline Akari,
 no README GLB cards, women's styles on Onyx and men's styles on Mark.
