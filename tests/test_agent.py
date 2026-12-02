@@ -1,4 +1,5 @@
 import http.client
+import io
 import json
 import os
 import socket
@@ -11,11 +12,58 @@ import unittest
 from unittest.mock import Mock, patch
 
 from tests.test_local_server import FixtureEngine
-from verona.agent import (AgentError, call, diagnose_manager, main, manager_path,
+from verona.agent import (AgentError, attributed_speech, call, diagnose_manager, main, manager_path,
                           private_descriptor, read_descriptor, recover_manager, session_path)
 from verona.agent_host import AgentBridge
 from verona.server import LocalServer, State
 from verona.speech import Speech, package_pcm
+
+
+class AgentSpeechAttributionTests(unittest.TestCase):
+    def test_readable_name_is_part_of_the_same_bounded_utterance(self):
+        prefix = "From WorkDesk. "
+        self.assertEqual(attributed_speech(" WorkDesk ", b"\xef\xbb\xbfThe build is ready.\r\n"),
+                         prefix + "The build is ready.")
+        self.assertEqual(len(attributed_speech("WorkDesk", b"x" * (280 - len(prefix)))), 280)
+        with self.assertRaisesRegex(ValueError, "attribution"):
+            attributed_speech("WorkDesk", b"x" * (281 - len(prefix)))
+        for raw in (b"", b"\xff", b"x" * 8193):
+            with self.subTest(rawLength=len(raw)), self.assertRaises(ValueError):
+                attributed_speech("WorkDesk", raw)
+
+    def test_invalid_or_machine_identity_never_becomes_a_spoken_label(self):
+        for name in ("", " ", "12345", "a" * 61, "Work\nDesk", "Work\tDesk",
+                     "a" * 32, "01234567-89ab-cdef-0123-456789abcdef",
+                     "Agent-" + "A" * 32, "Chat 01234567-89AB-CDEF-0123-456789ABCDEF"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "readable"):
+                attributed_speech(name, b"An update.")
+
+    def test_both_cli_routes_require_a_label_and_reject_bad_names_before_rpc(self):
+        for command, selector in (("say", "--session"), ("shared-say", "--client")):
+            for label in ([], ["--speaker", "a" * 32]):
+                with (self.subTest(command=command, label=label),
+                      patch("sys.argv", ["agent", command, selector, "b" * 32, *label]),
+                      patch("sys.stdin", io.TextIOWrapper(io.BytesIO(b"An update."), encoding="utf-8")),
+                      patch("verona.agent.read_descriptor") as descriptor,
+                      patch("verona.agent.call") as request,
+                      patch("sys.stderr", new_callable=io.StringIO),
+                      self.assertRaises(SystemExit)):
+                    main()
+                descriptor.assert_not_called()
+                request.assert_not_called()
+
+    def test_dedicated_cli_sends_one_prefixed_request_without_new_protocol_fields(self):
+        with (patch("sys.argv", ["agent", "say", "--session", "Arlo", "--speaker", "BookMaker",
+                                 "--id", "a" * 32]),
+              patch("sys.stdin", io.TextIOWrapper(io.BytesIO(b"The book is ready."), encoding="utf-8")),
+              patch("verona.agent.read_descriptor", return_value={"fixture": True}),
+              patch("verona.agent.call", return_value={"state": "completed"}) as request,
+              patch("builtins.print")):
+            main()
+        self.assertEqual(request.call_count, 1)
+        self.assertEqual(request.call_args.args[1], {
+            "action": "say", "id": "a" * 32, "text": "From BookMaker. The book is ready.",
+            "voice": None, "expression": "neutral", "intensity": .35, "gain": 4, "mode": "face"})
 
 
 class AgentTests(unittest.TestCase):

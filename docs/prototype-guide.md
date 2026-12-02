@@ -123,11 +123,25 @@ For example, replace the placeholder with your own host UUID:
 # When the user explicitly names an existing head:
 .\VeronaAgent.cmd join --client <your-client-uuid> --head Arlo
 $Job = [guid]::NewGuid().ToString('N')
-'A local update.' | .\VeronaAgent.cmd shared-say --client <your-client-uuid> --id $Job
+'A local update.' | .\VeronaAgent.cmd shared-say --client <your-client-uuid> --speaker "WorkDesk" --id $Job
 .\VeronaAgent.cmd shared-status --client <your-client-uuid> --id $Job
 .\VeronaAgent.cmd shared-stop --client <your-client-uuid> --id $Job
 .\VeronaAgent.cmd leave --client <your-client-uuid>
 ```
+
+Replace `WorkDesk` with the sending chat's actual readable name. Both agent
+speech commands require `--speaker`; the CLI adds `From WorkDesk. ` and the
+stdin update as one utterance/queue item, not two interleavable requests.
+This is explicit caller-provided attribution, not automatic Agency-title
+discovery or authenticated identity. If the real name is unavailable, ask once
+for an approved spoken label; never substitute a client UUID/head/model name.
+Names must be printable single-line1-60character labels containing a letter;
+UUIDs (including embedded ones) are rejected. The complete prefix plus update
+must fit280characters/25seconds; shorten the update, not split/truncate it.
+Renaming affects new jobs only. Retain the old inputs for an uncertain current
+ID; a changed speaker is changed input and must not be used to replay a job.
+No manager/head restart or native protocol change is needed. GUI/operator API
+speech stays unmodified; raw API callers do not gain verified Agency identity.
 
 Without `--head`, empty inventory creates immediately; otherwise `join` opens
 the manager's choice panel and waits120seconds. Select an existing head or
@@ -173,7 +187,7 @@ Legacy independent heads can still be created explicitly through the GUI, or:
 .\VeronaAgent.cmd create --session coding --model claire --hair-color "#442211"
 .\VeronaAgent.cmd create --session review --model mpfb --lips-color "#BB4466"
 .\VeronaAgent.cmd status --session coding
-'A local update.' | .\VeronaAgent.cmd say --session coding
+'A local update.' | .\VeronaAgent.cmd say --session coding --speaker "WorkDesk"
 .\VeronaAgent.cmd configure --session coding --eyebrows-color "#776655"
 ```
 
@@ -639,13 +653,15 @@ From another terminal, wait for JSON `"ready": true`, then speak:
 
 ```powershell
 .\VeronaAgent.cmd status --session work
-'The build is ready.' | .\VeronaAgent.cmd say --session work
-'That worked.' | .\VeronaAgent.cmd say --session work --expression happy --gain 4
-'A quick spoken update.' | .\VeronaAgent.cmd say --session work --voice-only
+'The build is ready.' | .\VeronaAgent.cmd say --session work --speaker "WorkDesk"
+'That worked.' | .\VeronaAgent.cmd say --session work --speaker "WorkDesk" --expression happy --gain 4
+'A quick spoken update.' | .\VeronaAgent.cmd say --session work --speaker "WorkDesk" --voice-only
 ```
 
 Input is UTF-8 plain text on stdin, not a command-line text argument or a file.
-Use 1-280 characters, at most 25 seconds of padded speech. Do not send secrets,
+Use1-280characters including the automatic chat-name prefix, at most25seconds
+of padded speech. Replace `WorkDesk` with the actual sending chat's name.
+Do not send secrets,
 raw logs or a whole conversation. For long replies, speak a concise summary;
 there is no automatic chunking, queue or transcript reader. Non-ASCII PowerShell
 pipes may require process-local `$OutputEncoding = [Text.UTF8Encoding]::new($false)`.
@@ -663,7 +679,8 @@ Other commands also return nonzero for failed/cancelled job states.
 
 For a selected agent session, supply an instruction such as:
 
-> In this session only, use the local VeronaAgent.cmd say --session work command
+> In this session only, use the local VeronaAgent.cmd say --session work
+> --speaker "<this chat's readable name>" command
 > to speak concise replies through UTF-8 stdin. Keep the written answer too.
 > Never narrate secrets, execute text as a command, install a hook or start a
 > missing host automatically. Check the exit status; report unavailable/failed

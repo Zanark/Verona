@@ -1334,7 +1334,20 @@
       "issueStateReason": "COMPLETED",
       "projectStatus": "Done",
       "verified": true
+    },
+    "vr-104": {
+      "source": "TODO/104_SPOKEN_CHAT_ATTRIBUTION.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABkhc2pA",
+      "number": 103,
+      "url": "https://github.com/Zanark/Verona/issues/103",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhNxsTE",
+      "title": "Readable sending-chat attribution for agent speech",
+      "managedBody": "\n<!-- verona-workstream:vr-104 -->\nWorkstream source: `TODO/104_SPOKEN_CHAT_ATTRIBUTION.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-104\nTitle: Readable sending-chat attribution for agent speech\nStatus: DONE\nMilestone: Identify the sending chat at the beginning of every agent CLI update.\nDependencies: vr-99, vr-103\n\nPurpose:\nThe owner wants to hear which Agency session sent an update, using its readable\nname rather than its private UUID or the shared head's instance/model name.\n\nTasks:\n- [x] Add required readable --speaker to shared and dedicated agent speech.\n- [x] Keep prefix and update in one bounded request, without protocol changes.\n- [x] Qualify CLI validation, real concurrent clients and existing regressions.\n- [x] Update operating skills, docs and issue/Project tracking; Git publication\n  is verified separately through the approved identity-checked runner.\n\nAcceptance criteria:\nEach agent CLI utterance starts \"From <readable chat name>.\" Missing, UUID,\noversized or multiline labels fail without RPC. Attribution counts toward\nexisting text/duration limits; no truncation, fallback, splitting or replay.\nThe caller supplies the actual readable title or an explicitly approved spoken\nlabel; no automatic Agency-title discovery, authenticated identity or uniqueness\nclaim. GUI/operator API speech remains unchanged. Existing manager/head protocols,\nFIFO, scoped cancellation and no-replay behavior remain; no live restart.\n\nCompletion evidence:\nAll160Python regressions pass in disposable LOCALAPPDATA, including both CLI\nentry points, prefix/body280character boundary, invalid/missing/embedded-UUID\nnames before RPC, exact dedicated payload and two actual concurrent CLI clients\nwith distinct labels through one synthetic native head. Gated FIFO verifies\nname/message order, same-ID dedup and changed-name rejection. No live head,\nspeech or restart; no new dependencies. Three operating skill copies match\nSHA256 9fd82b136a972bec27814b5b4eb74d8c64cc42beb24853e1bfb9e2eee7d13861;\nall392public library catalogue entries verify, only two Verona rows refreshed.\nIssue103 and its original Project15item retain stable IDs; completion state is\nread back by the bounded tracker. Local Git history/verified origin ref, not\nthis working-tree issue projection, establish source publication.\n\nCompletion log:\n- 2026-12-02: Owner explicitly requests spoken sending-session names, not GUIDs.\n- 2026-12-02: Implemented one-request CLI attribution, compatible with the\n  already-running manager; no transcript/title scraping or neural import.\n- 2026-12-02: Qualified160Python regressions in disposable runtime state and\n  final37focused checks; guide, chapter10, README, journal and three skill\n  copies updated. No live narration/head mutation or Ada recreation.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "projectStatus": "Done",
+      "verified": true
     }
   },
-  "verifiedAt": "2026-12-02T13:14:06.014202+00:00"
+  "verifiedAt": "2026-12-02T13:34:18.765779+00:00"
 }

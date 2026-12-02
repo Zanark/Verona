@@ -1,8 +1,9 @@
 # Verona engineering book
 
-**Current checkout (vr-100..103):** [chapter10](chapters/10-desktop-overlay-and-gaze.md)
+**Current checkout (vr-100..104):** [chapter10](chapters/10-desktop-overlay-and-gaze.md)
 explains a temporary native controls popup, single head/audio ownership,
-maintenance and retired-name admission. The [voice listening room](prototype-guide.md#listen-to-every-installed-voice)
+maintenance, retired-name admission and one-utterance readable sending-chat
+attribution (`say`/`shared-say --speaker`). The [voice listening room](prototype-guide.md#listen-to-every-installed-voice)
 exports fixed synthetic samples explicitly. [Selected-window observation research](research/selected-window-observation.md)
 separates structured UI state from pixels, consent and freshness; no capture
 tool is implemented or authorized. These changes do not rewrite frozen editions.

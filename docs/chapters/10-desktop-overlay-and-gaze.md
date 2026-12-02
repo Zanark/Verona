@@ -1,5 +1,39 @@
 # 10 - A transparent desktop without a second speech system
 
+## Attribute the chat, not the shared mouth (vr-104)
+
+The owner asked to hear which Agency session sent each voice update, using
+its session name rather than a GUID. Physical head names, model labels and
+private client UUIDs describe different things: none proves a chat's title.
+The agent CLI now requires `--speaker` on both `say` and `shared-say`.
+`agent.attributed_speech` validates a bounded readable label and builds
+`From WorkDesk. The build is ready.` before admission.
+
+Keeping this identification in the same text payload preserves one synthesis,
+motion clip, cancellation scope and FIFO item. A separate announcement job
+could interleave with another chat. The prefix also becomes part of the existing
+input fingerprint: changing a speaker under the retained current job ID fails,
+while an identical retained request does not replay. Nothing changes the broker
+schema or native protocol, so this works with already-running compatible heads
+without restarting or rewriting their settings.
+
+The caller supplies the actual readable title, or requests an approved spoken
+label when unavailable. Verona does not discover Agency titles, scrape a
+conversation or authenticate that a caller owns its claimed name. Labels are
+single-line printable1-60character names with a letter, excluding UUID-shaped
+content even when embedded. Missing/invalid names fail before any RPC. The
+combined prefix/update must remain within280characters and25padded seconds;
+excess is explicit failure, never chunking, truncation or fallback narration.
+Renaming applies to future jobs, not pending/uncertain speech. GUI/operator
+speech and raw API callers remain unchanged; this is the agent CLI contract,
+not a claim that the head independently identifies every possible caller.
+
+Synthetic fixtures check both CLI entry points, combined bounds and no extra
+protocol fields; two actual concurrent CLI processes send distinct labels
+through one fixture head. A gated FIFO case checks exact name/message order
+and changed-name deduplication. No live head, listening acceptance or automatic
+title-discovery capability is inferred from these checks.
+
 ## Controls are a temporary native surface, not another head (vr-100)
 
 The owner asked for fewer text labels, more icons and restored frosted glass,

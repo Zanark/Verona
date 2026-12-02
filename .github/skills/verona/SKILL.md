@@ -106,7 +106,7 @@ Never recreate merely because it is still starting.
 ```powershell
 $OutputEncoding = [Text.UTF8Encoding]::new($false)
 $JobId = [guid]::NewGuid().ToString('N')
-'The build is ready.' | & $Agent shared-say --client $Client --id $JobId
+'The build is ready.' | & $Agent shared-say --client $Client --speaker $Speaker --id $JobId
 # Inspect a lost/uncertain response; never automatically resubmit:
 & $Agent shared-status --client $Client --id $JobId
 # Cancel only this chat's known request:
@@ -114,6 +114,24 @@ $JobId = [guid]::NewGuid().ToString('N')
 # When this chat no longer needs narration (does not close the head):
 & $Agent leave --client $Client
 ```
+
+Before speaking, set `$Speaker` to **this sending chat's actual readable name**,
+not its client UUID, the head name or model name. Both `say` and `shared-say`
+require `--speaker`. Verona adds `From <name>. ` to the stdin update exactly
+once per CLI call; do not add another announcement yourself. This is one
+utterance/queue item, so another chat cannot slip between its name and update.
+The label is caller-supplied attribution, not authenticated Agency identity.
+Do not scrape transcripts or invent a title-discovery API. If the actual title
+is unavailable, ask the user once for a readable spoken label and retain it
+privately. Never guess a project/persona title or pronounce the UUID instead.
+Labels must be printable single-line names of 1-60 characters with a letter;
+UUID-shaped labels, including embedded UUIDs, fail. If a real title exceeds
+the bound, request an approved shorter spoken label rather than truncate it.
+Attribution counts toward the combined280character/25second speech limits.
+Shorten the update when needed; no splitting or silent truncation.
+A renamed chat uses its new label only for future jobs with new request IDs;
+queued work/current-ID fingerprints are not rewritten. Existing managers/heads
+need no restart for this CLI-side prefix. GUI/operator API speech is unchanged.
 
 Keep the client/job IDs privately before speech. Credentials are generated in
 `%LOCALAPPDATA%\Verona\clients\<client>.json`; never print, publish or hand-edit
@@ -478,7 +496,7 @@ Speech is UTF-8 plain text on **stdin**, not a text command-line argument:
 ```powershell
 $OutputEncoding = [Text.UTF8Encoding]::new($false)
 $JobId = [guid]::NewGuid().ToString('N')
-'The build is ready.' | & $Agent say --session $Name --id $JobId
+'The build is ready.' | & $Agent say --session $Name --speaker $Speaker --id $JobId
 ```
 
 Keep the request ID before submitting. Safely quote text; never evaluate
@@ -585,7 +603,7 @@ to apply the optimization; use the next normally requested owned launch.
   generation where practical. Do not globally tune thread counts or monopolize
   the CPU; manager-owned children already bound BLAS/OMP threads to two.
 - When the user values narration latency over moving lips, explicitly choose
-  voice-only: `'A quick update.' | & $Agent say --session $Name --voice-only`.
+  voice-only: `'A quick update.' | & $Agent say --session $Name --speaker $Speaker --voice-only`.
   It skips neural motion and leaves a static head. Never describe that as
   synchronized animated speech or silently use it when animation is expected.
 - Warm latest-only caches can reuse exact-repeat clips/synthesis; an
@@ -679,8 +697,11 @@ checkout and its source docs/assets still have to be accessible locally.
    > then use Verona for this chat from `C:\devdesk\homedesk\Verona`. I opt in
    > to concise spoken summaries while keeping written answers. Use the head
    > I explicitly name, with this chat's own client UUID and scoped queue.
-   > Preserve an existing head's model, voice, colors and settings. Do not
-   > create a fallback head, interrupt another client, restart the manager or
+   > Preserve an existing head's model, voice, colors and settings.
+   > Speak with --speaker set to this chat's actual readable name, never its
+   > UUID or the head's name. If unavailable, ask me once for a spoken label.
+   > Do not manually prepend it; Verona adds it in the same queued utterance.
+   > Do not create a fallback head, interrupt another client, restart the manager or
    > close a shared head; leave membership when finished. If I name no head,
    > use Verona's two-minute manager choice; create immediately if none exist,
    > otherwise create after an unanswered choice. Use a unique one-word proper

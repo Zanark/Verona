@@ -298,6 +298,23 @@ def recover_manager() -> dict:
                        "No head was closed and no speech was retried. Start Verona.cmd explicitly."}
 
 
+def attributed_speech(speaker: str, raw: bytes) -> str:
+    if (not isinstance(speaker, str) or not 1 <= len(speaker.strip()) <= 60
+            or not speaker.isprintable() or not any(c.isalpha() for c in speaker)
+            or re.search(r"[0-9a-f]{32}|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}",
+                         speaker, re.IGNORECASE)):
+        raise ValueError("Supply --speaker as a readable 1-60 character chat name, not a UUID or control text.")
+    if len(raw) > 8192:
+        raise ValueError("Speech input exceeds 8192 UTF-8 bytes.")
+    text = raw.decode("utf-8-sig").strip()
+    if not text or len(text) > 280:
+        raise ValueError("Pipe 1-280 characters of UTF-8 plain text to speech.")
+    text = f"From {speaker.strip()}. {text}"
+    if len(text) > 280:
+        raise ValueError("Chat attribution and update must fit 280 characters; shorten the update.")
+    return text
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -309,6 +326,8 @@ def main() -> None:
 
     def speech_options(command):
         command.add_argument("--id", default=uuid.uuid4().hex, help="Retain this request ID before submitting.")
+        command.add_argument("--speaker", required=True,
+                             help="Sending chat's readable name, not its UUID or the head name.")
         command.add_argument("--voice")
         command.add_argument("--expression", default="neutral")
         command.add_argument("--intensity", type=float, default=.35)
@@ -357,6 +376,10 @@ def main() -> None:
                                 "shared-stop", "leave", "close"):
             from .maintenance import ensure_available
             ensure_available()
+        if args.command in ("say", "shared-say"):
+            if not 1 <= args.timeout <= 600:
+                raise ValueError("Speech wait budget must be 1-600 seconds.")
+            text = attributed_speech(args.speaker, sys.stdin.buffer.read(8193))
         if args.command == "open-manager":
             import webbrowser
             descriptor = read_descriptor(manager_path())
@@ -403,12 +426,6 @@ def main() -> None:
             elif args.command in ("shared-status", "shared-stop") and args.id:
                 payload["id"] = args.id
             if args.command == "shared-say":
-                if not 1 <= args.timeout <= 600:
-                    raise ValueError("Speech wait budget must be 1-600 seconds.")
-                raw = sys.stdin.buffer.read(8193)
-                text = raw.decode("utf-8-sig").strip()
-                if len(raw) > 8192 or not text or len(text) > 280:
-                    raise ValueError("Pipe 1-280 characters of bounded UTF-8 text to shared-say.")
                 payload.update(id=args.id, speech={
                     "text": text, "voice": args.voice, "expression": args.expression,
                     "intensity": args.intensity, "gain": args.gain,
@@ -481,14 +498,6 @@ def main() -> None:
         elif args.command == "stop":
             result = call(descriptor, {"action": "cancel", "id": args.id})
         else:
-            if not 1 <= args.timeout <= 600:
-                raise ValueError("Timeout must be 1-600 seconds.")
-            raw = sys.stdin.buffer.read(8193)
-            if len(raw) > 8192:
-                raise ValueError("Speech input exceeds 8192 UTF-8 bytes.")
-            text = raw.decode("utf-8-sig").strip()
-            if not text or len(text) > 280:
-                raise ValueError("Pipe 1-280 characters of UTF-8 plain text to say.")
             started = time.monotonic()
             try:
                 result = call(descriptor, {

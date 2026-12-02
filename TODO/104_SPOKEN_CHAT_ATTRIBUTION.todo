@@ -1,0 +1,47 @@
+ID: vr-104
+Title: Readable sending-chat attribution for agent speech
+GitHub issue: https://github.com/Zanark/Verona/issues/103
+Status: DONE
+Milestone: Identify the sending chat at the beginning of every agent CLI update.
+Dependencies: vr-99, vr-103
+
+Purpose:
+The owner wants to hear which Agency session sent an update, using its readable
+name rather than its private UUID or the shared head's instance/model name.
+
+Tasks:
+- [x] Add required readable --speaker to shared and dedicated agent speech.
+- [x] Keep prefix and update in one bounded request, without protocol changes.
+- [x] Qualify CLI validation, real concurrent clients and existing regressions.
+- [x] Update operating skills, docs and issue/Project tracking; Git publication
+  is verified separately through the approved identity-checked runner.
+
+Acceptance criteria:
+Each agent CLI utterance starts "From <readable chat name>." Missing, UUID,
+oversized or multiline labels fail without RPC. Attribution counts toward
+existing text/duration limits; no truncation, fallback, splitting or replay.
+The caller supplies the actual readable title or an explicitly approved spoken
+label; no automatic Agency-title discovery, authenticated identity or uniqueness
+claim. GUI/operator API speech remains unchanged. Existing manager/head protocols,
+FIFO, scoped cancellation and no-replay behavior remain; no live restart.
+
+Completion evidence:
+All160Python regressions pass in disposable LOCALAPPDATA, including both CLI
+entry points, prefix/body280character boundary, invalid/missing/embedded-UUID
+names before RPC, exact dedicated payload and two actual concurrent CLI clients
+with distinct labels through one synthetic native head. Gated FIFO verifies
+name/message order, same-ID dedup and changed-name rejection. No live head,
+speech or restart; no new dependencies. Three operating skill copies match
+SHA256 9fd82b136a972bec27814b5b4eb74d8c64cc42beb24853e1bfb9e2eee7d13861;
+all392public library catalogue entries verify, only two Verona rows refreshed.
+Issue103 and its original Project15item retain stable IDs; completion state is
+read back by the bounded tracker. Local Git history/verified origin ref, not
+this working-tree issue projection, establish source publication.
+
+Completion log:
+- 2026-12-02: Owner explicitly requests spoken sending-session names, not GUIDs.
+- 2026-12-02: Implemented one-request CLI attribution, compatible with the
+  already-running manager; no transcript/title scraping or neural import.
+- 2026-12-02: Qualified160Python regressions in disposable runtime state and
+  final37focused checks; guide, chapter10, README, journal and three skill
+  copies updated. No live narration/head mutation or Ada recreation.

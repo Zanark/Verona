@@ -93,7 +93,8 @@ def main():
             if not any(row["session"]=="qual-cli" for row in cli("list")["sessions"]):
                 raise RuntimeError("CLI list omitted its created session.")
             call(cli_descriptor,{"action":"configure","settings":{"volume":"0"}})
-            spoken = cli("say","--session","qual-cli","--voice-only",text="A quiet CLI check.")
+            spoken = cli("say","--session","qual-cli","--speaker","Qualification",
+                         "--voice-only",text="A quiet CLI check.")
             if spoken["state"] != "completed":
                 raise RuntimeError("CLI did not wait for actual playback completion.")
             cli("close","--session","qual-cli")

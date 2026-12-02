@@ -10,7 +10,8 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-from verona.agent import AgentError, manager_path, private_descriptor, session_path, shared_client
+from verona.agent import (AgentError, attributed_speech, manager_path, private_descriptor,
+                          session_path, shared_client)
 from verona.agent_host import AgentBridge
 from verona.manager import ManagerHandler, SessionManager
 from verona.server import LocalServer, State
@@ -34,6 +35,7 @@ class FixtureHead:
     def __init__(self, *, automatic=False):
         self.lock = threading.Lock()
         self.started = []
+        self.spoken = []
         self.finished = set()
         self.current = None
         self.cancelled = []
@@ -48,6 +50,7 @@ class FixtureHead:
                 if self.current and self.current["state"] not in ("completed", "cancelled"):
                     raise AssertionError("Two fixture speeches overlapped.")
                 self.started.append(request["id"])
+                self.spoken.append(request["text"])
                 self.current = {"id": request["id"], "state": "playing", "version": 1}
             elif action == "cancel":
                 if request["id"] != self.current["id"]:
@@ -83,20 +86,23 @@ class SharedTests(unittest.TestCase):
 
     def test_fifo_current_id_deduplication_and_distinct_native_ids(self):
         identifier = "1" * 32
-        self.submit(self.a, self.ta, identifier)
+        first = {**SPEECH, "text": attributed_speech("WorkDesk", SPEECH["text"].encode())}
+        second = {**SPEECH, "text": attributed_speech("BookMaker", SPEECH["text"].encode())}
+        self.shared.submit(self.a, self.ta, identifier, first)
         until(lambda: len(self.head.started) == 1)
-        self.submit(self.b, self.tb, identifier)
-        self.assertEqual(self.submit(self.a, self.ta, identifier)["state"], "playing")
+        self.shared.submit(self.b, self.tb, identifier, second)
+        self.assertEqual(self.shared.submit(self.a, self.ta, identifier, first)["state"], "playing")
         with self.assertRaises(ValueError):
-            self.shared.submit(self.a, self.ta, identifier, {**SPEECH, "text": "Different."})
+            self.shared.submit(self.a, self.ta, identifier, second)
         self.assertEqual(len(self.head.started), 1)
         self.head.finished.add(self.head.started[0])
         until(lambda: len(self.head.started) == 2)
         self.assertNotEqual(*self.head.started)
         self.head.finished.add(self.head.started[1])
         until(lambda: self.shared.status(self.b, self.tb)["request"]["state"] == "completed")
-        self.assertEqual(self.submit(self.a, self.ta, identifier)["state"], "completed")
+        self.assertEqual(self.shared.submit(self.a, self.ta, identifier, first)["state"], "completed")
         self.assertEqual(len(self.head.started), 2)
+        self.assertEqual(self.head.spoken, [first["text"], second["text"]])
 
     def test_scoped_credentials_cancel_and_leave_never_close_the_head(self):
         self.submit(self.a, self.ta, "1" * 32)
@@ -325,7 +331,8 @@ class SharedTests(unittest.TestCase):
                         if action == "join":
                             args += ["--no-open"] if choose else ["--head", "Ada"]
                         if action == "shared-say":
-                            args += ["--id", "1" * 32, "--timeout", "8"]
+                            args += ["--id", "1" * 32, "--timeout", "8",
+                                     "--speaker", "WorkDesk" if client == self.a else "BookMaker"]
                         result = subprocess.run(args, input="Fixture speech.", capture_output=True,
                                                 text=True, timeout=12)
                         self.assertEqual(result.returncode, 0, result.stderr)
@@ -339,6 +346,8 @@ class SharedTests(unittest.TestCase):
                     self.assertTrue(all(result["state"] == "completed" for result in spoken))
                     self.assertEqual(len(head.started), 2)
                     self.assertNotEqual(*head.started)
+                    self.assertCountEqual(head.spoken, [
+                        "From WorkDesk. Fixture speech.", "From BookMaker. Fixture speech."])
                     self.assertEqual(joined[1]["session"], "Ada")
                     token = shared_client(self.a)["clientToken"]
                     self.assertNotIn(token, json.dumps(spoken + joined))

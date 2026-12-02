@@ -1,6 +1,23 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-02 - vr104 identifies the sending chat before each agent utterance
+Cause: owner wants readable session-name announcements, not dictated GUIDs.
+Action: required --speaker on say/shared-say; validated CLI prefix and message
+are one ordinary payload. No manager/native schema change or live restart.
+Names are explicit caller-provided titles/approved spoken labels, not guessed
+from the head/model/client identity or scraped from conversation.
+Evidence: all160Python regressions pass in disposable LOCALAPPDATA; concurrent
+actual CLI processes send distinct prefixes through one synthetic native head.
+Gated FIFO verifies exact name/message order, dedup and changed-name rejection.
+Limits: combined280character/25second budget; missing/UUID/invalid names fail
+instead of fallback/chunking/truncation. Existing current-ID-only retention,
+backpressure and uncertain-outcome/no-replay rules remain. GUI/operator API
+speech unchanged; no authenticated title/unique-name/listening claim.
+Delivery: current guide/README/chapter/journal and three exact skill copies
+updated;392library public entries verify with only two Verona hash rows changed.
+vr104 maps to issue103/original Project15item; Git publication stays separate.
+
 2026-12-02 - vr100..103 native controls, voice audition, observation research and repair ownership
 Cause: owner wants uncluttered real glass, a manager shortcut, all available
 voices to hear and research into selected-window viewing on another desktop.

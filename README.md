@@ -27,6 +27,12 @@ No camera, microphone or cloud runtime.
 .\Verona.cmd
 ```
 
+**Know which chat is speaking:** agent `say`/`shared-say` now require
+`--speaker "WorkDesk"` (replace with the sending chat's real readable name).
+Verona says "From WorkDesk." before the update in the same queued utterance;
+missing names and UUID labels fail instead of being spoken. Chats supply their
+names explicitly; this does not automatically discover Agency titles.
+
 One manager, individual or shared heads. Six selectable models; Windows voices plus
 an explicitly installed optional 28-style Kokoro pack. A fresh checkout needs
 [setup](docs/prototype-guide.md), not just this command.

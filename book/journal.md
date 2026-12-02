@@ -5,6 +5,27 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-02 - Name the speaker before the update (vr-104)
+
+A shared mouth saves duplicate warm resources but hides which conversation is
+speaking. The owner asked for the sending session's readable name, never its
+GUID. `agent.attributed_speech` now prefixes both agent CLI routes using an
+explicit required `--speaker`. Identification and update travel as one bounded
+utterance, preserving ordering, cancellation and the current-ID fingerprint.
+Separate announcement jobs would create an avoidable interleaving race.
+
+The caller must supply its real readable name or an owner-approved spoken
+label; Verona does not invent an Agency-title API or scrape conversations.
+Missing/UUID/multiline/oversized labels fail, and the prefix consumes part of
+the unchanged280character/25second budget. Existing manager/native schemas
+need no change or restart. GUI/operator speech remains unchanged. This is
+honest attribution, not authenticated identity or subjective pronunciation
+acceptance. Current guide/skills explain new-call naming, uncertainty and
+renaming; frozen editions and published release contents stay historical.
+All160Python regressions pass in disposable runtime state, including two real
+CLI clients over a synthetic head and gated name/message FIFO/dedup checks.
+No live head, speech, restart or independent listening test was required.
+
 ## 2026-12-02 - A quieter control surface, an explicit repair pause (vr-100..103)
 
 The owner wanted icons instead of a crowded text menu and actual frosted glass,
