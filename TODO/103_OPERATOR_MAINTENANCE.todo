@@ -1,8 +1,9 @@
 ID: vr-103
 Title: Operator maintenance and retired heads
-Status: IN_PROGRESS
+Status: DONE
 Milestone: Keep Verona offline during authorized repair and prevent automatic recreation of removed heads.
 Dependencies: vr-99.
+GitHub issue: https://github.com/Zanark/Verona/issues/102
 
 Purpose:
 An operator-deleted head must remain unavailable across manager restarts. A closed
@@ -14,7 +15,7 @@ Tasks:
 - [x] Add an owner-held cooperative maintenance latch and persistent retired names.
 - [x] Guard startup/create/join and exclude retired automatic names.
 - [x] Surface bounded speech/motion failure diagnostics without echoing private exception payloads.
-- [ ] Qualify regression cases, document operation and restart only the manager.
+- [x] Qualify regression cases, document operation and restart only the manager.
 
 Acceptance criteria:
 Normal startup and mutation stop during maintenance; diagnostics/cleanup remain
@@ -23,9 +24,22 @@ selection. Restore requires explicit operator action. No notification-delivery,
 old-error root-cause, replay or hostile same-user security guarantee.
 
 Completion evidence:
-Pending focused tests and runtime checks. Original failed head closed before
-its detailed error could be recovered; that root cause is not established.
+All156Python regressions pass in isolated runtime state, including maintenance,
+foreign-owner release, persistent case-insensitive retirement, automatic-name
+exclusion and sanitized speech/motion failure cases. Actual isolated Mark/
+Kokoro Michael generation passes cold, cached and new warm HTTP requests.
+Source milestone: 8ce80aae2e8bf754a0bd7f97755b640dfba0246a.
+After releasing only the repair owner's latch, the reopened manager reports
+doctor ready and list succeeds with retiredHeads containing ada. An actual
+create --session Ada request fails explicitly as operator-removed, with no
+fallback. Ada's descriptor is absent; its retirement marker remains present.
+The unavailable exited external-head row/file is preserved. No new head or
+speech was submitted. Original failed head closed before its detailed error
+could be recovered; that root cause is not established.
 
 Completion log:
-- 2026-12-02: Operator authorized shutdown and Ada deletion. Implementing explicit
+- 2026-12-02: Operator authorized shutdown and Ada deletion. Implemented explicit
   maintenance and retirement instead of relying on other chats remembering.
+- 2026-12-02: Completed isolated qualification and authorized manager-only
+  restart; verified live readiness and persistent rejection of removed Ada.
+  Three skills match; existing chats are not claimed to receive pushed notice.

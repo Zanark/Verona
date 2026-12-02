@@ -20,6 +20,12 @@ Limits: original failed head closed before detailed error capture, so no RCA
 claim. Safe stage/type/known-worker errors improve future visibility without
 raw exception disclosure. Latch is cooperative, not hostile same-user security.
 No capture implementation, new release or frozen-edition rewrite.
+Delivery: source8ce80aae2e8bf754a0bd7f97755b640dfba0246a committed as Zanark.
+After qualification, only the repair owner's latch was released and the manager
+reopened. Live doctor/list pass; removed-name creation fails explicitly without
+spawn/fallback. Retirement persists and the removed descriptor remains absent.
+Retained unavailable external inventory was not deleted; no new head/speech.
+The private listening report was opened without autoplay.
 
 2026-11-30 - vr99 introduces explicit head choice and scoped shared speech
 Cause: owner wants to avoid duplicate warm heads, then specifies any chosen

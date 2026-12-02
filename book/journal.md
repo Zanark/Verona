@@ -47,6 +47,13 @@ native popup and31-voice browser fixtures pass, with failed earlier receipts
 retained. Existing PDF editions and releases are unchanged; no owner visual,
 phonetic or independent listening acceptance is implied.
 
+Delivery source: `8ce80aae2e8bf754a0bd7f97755b640dfba0246a`. After isolated
+qualification, the authorized manager-only restart reports ready and retains
+the removed name's retirement marker. A real creation attempt is rejected
+explicitly without fallback; no head or speech is recreated. The unrelated
+unavailable external inventory remains visible. The private voice room was
+opened without autoplay.
+
 ## 2026-11-30 - One mouth, several conversations (vr-99)
 
 The owner asked for shared heads to avoid duplicated CPU/memory resources,

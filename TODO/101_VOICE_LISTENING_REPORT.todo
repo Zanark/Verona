@@ -3,6 +3,7 @@ Title: Explicit local all-voice HTML listening room
 Status: DONE
 Milestone: Private fixed-line samples for the installed English voice catalog
 Dependencies: vr-68
+GitHub issue: https://github.com/Zanark/Verona/issues/100
 Purpose:
   Owner wants to hear all voices accessible locally, not only read their names.
 Tasks:
@@ -27,3 +28,4 @@ Completion evidence:
 Completion log:
   2026-12-02: Owner explicitly requests a local HTML voice audition report.
   2026-12-02: Export and browser qualification complete; private media not published.
+  2026-12-02: Opened the completed private listening room without autoplay.

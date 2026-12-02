@@ -3,6 +3,7 @@ Title: Research consented selected-window observation across desktops
 Status: DONE
 Milestone: Primary-source feasibility and privacy boundary, no capture
 Dependencies: None
+GitHub issue: https://github.com/Zanark/Verona/issues/101
 Purpose:
   Owner asks whether an agent could inspect a selected browser/app window on
   another virtual desktop without workspace switching or manual screenshots.

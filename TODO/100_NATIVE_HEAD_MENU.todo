@@ -3,6 +3,7 @@ Title: Compact native frosted head controls and manager shortcut
 Status: DONE
 Milestone: Accessible controls-only Windows acrylic popup
 Dependencies: vr-99
+GitHub issue: https://github.com/Zanark/Verona/issues/99
 Purpose:
   Owner requests more icons, less clutter, genuine frosted glass and one-click
   access to all heads. Explicitly chose a separate native popup on December2.
