@@ -11,3 +11,4 @@
 .managed-head .views{grid-template-columns:1fr}
 .managed-head .views figure:nth-child(2){display:none}
 .managed-head body>header,.managed-head body>section,.managed-head body>.caption{display:none}
+.head-drag-grip{position:absolute;right:calc(50% + 17px);top:0;width:18px;height:24px;padding:0!important;text-align:center;line-height:24px;color:#d9eeeb;background:#3d6c7d40;border:1px solid #d6f5ff55;border-radius:8px 0 0 8px;cursor:move;-webkit-app-region:drag}

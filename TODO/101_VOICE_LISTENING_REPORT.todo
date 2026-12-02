@@ -1,0 +1,29 @@
+ID: vr-101
+Title: Explicit local all-voice HTML listening room
+Status: DONE
+Milestone: Private fixed-line samples for the installed English voice catalog
+Dependencies: vr-68
+Purpose:
+  Owner wants to hear all voices accessible locally, not only read their names.
+Tasks:
+  [x] Implement explicit sequential export using one isolated SpeechWorker.
+  [x] Generate all installed samples and qualify media/browser playback.
+  [x] Document private output, failures, listening limits and reproducible use.
+Acceptance criteria:
+  Current catalog, not invented historical per-chat usage. One fixed synthetic
+  line/neutral settings, Windows first then one lazy Kokoro worker.
+  HTML supports individual listening, only one playing sample and Stop.
+  No autoplay/cloud/download/recordings/user transcript or running-head changes.
+  Failed voices remain visible, export exits unsuccessfully, no substitution.
+  New private output directory never overwrites an earlier report.
+Completion evidence:
+  .local\reports\voices-20261202-01\index.html and manifest.json:31samples,
+  270.913seconds, all PCM16/mono16kHz with verified file hashes.
+  .local\qualification\voice-report-102\voice-report.json: actual Chromium
+  decodes all31; exclusive muted playback, Stop,360/1280px layout and
+  visible missing-media failure pass. Screenshot reviewed. Unit export/
+  failure/no-overwrite regressions included in156passing Python tests.
+  Earlier screenshot-stage failure retained; no independent listening acceptance.
+Completion log:
+  2026-12-02: Owner explicitly requests a local HTML voice audition report.
+  2026-12-02: Export and browser qualification complete; private media not published.

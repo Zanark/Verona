@@ -17,7 +17,7 @@ chat retains private membership and cancellation identity. This avoids
 duplicating those resources, not the inference work for each new sentence.
 If no head is named, the manager asks which existing head to use for120seconds,
 then creates a new one if unanswered. No existing heads means create immediately.
-New automatic names are unique one-word proper names such as Ada or Arlo,
+New automatic names are unique one-word proper names such as Arlo or Cleo,
 never a GUID. Client/job UUIDs stay private machine identifiers, not head names.
 
 It is **not** a built-in assistant, microphone listener, transcription service,
@@ -80,8 +80,8 @@ $Client = '<this-chat-session-uuid-without-hyphens>'
 & $Agent shared-status --client $Client
 ```
 
-If the user names a head, use `join --client $Client --head Ada` with the exact
-inventory name, not `Ada` blindly. Without `--head`, `join` opens the manager's
+If the user names a head, use `join --client $Client --head Arlo` with the exact
+inventory name, not `Arlo` blindly. Without `--head`, `join` opens the manager's
 choice UI when heads exist and waits at most120seconds for the choice.
 Tell the user the manager is awaiting selection; **do not substitute an
 indefinitely blocking chat question for this timed UI**. The user can choose
@@ -141,6 +141,31 @@ A post-dispatch transport/protocol failure marks `uncertain` and halts the queue
 inspect and coordinate operator recovery, never assume nothing was spoken.
 Manager restart loses membership/queue/results: explicitly rejoin, do not
 replay old speech. No automatic fallback, retry or dedicated-head migration.
+
+**An operator's close/removal is not a request to recover.** Other chats do not
+receive a pushed conversational notification. Their next command reports lost
+membership, closure or maintenance; stop narration and report that state.
+Do not run plain `join`, `join --new`, create a substitute, restore a retired
+name or replay the interrupted text without a fresh user request. The updated
+manager lists `retiredHeads`; named creation/join reject those names and
+automatic naming skips them, including after restart. An old running host
+cannot be made aware by merely updating a skill.
+
+During operator maintenance, ordinary startup/join/speech/configuration fail
+explicitly. `list`, `doctor`, status and scoped cleanup remain available where
+their owner is reachable. Never delete or bypass the private maintenance
+latch/retirement records, restart another chat's head or treat unavailable
+inventory as empty. Only the operator's maintenance operation may release its
+own latch or explicitly restore a name.
+
+The head's compact icon menu requests native acrylic on supported Windows11;
+older systems have a labelled solid fallback. Zoom, opacity and pin act on the
+same head; the grid icon opens only a verified existing manager. It never starts
+or repairs one. The separate controls popup owns no speech, audio or face.
+CSS glass alone cannot blur unrelated desktop windows. The optional fixed-line
+HTML/WAV audition export is `python -m verona.voice_report --output <NEW-private-directory>`
+using the prepared Python, not a running head. It is an explicit export, never
+permission to persist conversation. Desktop observation remains research only.
 
 ### Dedicated-head alternative and common manager recovery
 

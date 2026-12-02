@@ -19,6 +19,27 @@ from verona.speech import Speech, package_pcm
 
 
 class AgentTests(unittest.TestCase):
+    def test_open_manager_only_opens_a_verified_existing_endpoint(self):
+        descriptor = {"port": 12345, "token": "private-fixture"}
+        with (patch("sys.argv", ["agent", "open-manager"]),
+              patch("verona.agent.read_descriptor", return_value=descriptor),
+              patch("verona.agent.call", return_value={"manager": True, "ready": True}) as request,
+              patch("webbrowser.open", return_value=True) as browser,
+              patch("builtins.print")):
+            main()
+            request.assert_called_once_with(descriptor, {"action": "status"}, timeout=2)
+            browser.assert_called_once_with("http://127.0.0.1:12345/#private-fixture")
+        for result in ({"manager": False, "ready": True}, {"manager": True, "ready": False}):
+            with (patch("sys.argv", ["agent", "open-manager"]),
+                  patch("verona.agent.read_descriptor", return_value=descriptor),
+                  patch("verona.agent.call", return_value=result),
+                  patch("webbrowser.open") as browser,
+                  patch("verona.agent.recover_manager") as recover,
+                  patch("builtins.print"), self.assertRaises(SystemExit)):
+                main()
+            browser.assert_not_called()
+            recover.assert_not_called()
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.state = State(FixtureEngine(), [{"name": "fixture", "culture": "en-US"}])

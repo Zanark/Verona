@@ -1,0 +1,32 @@
+ID: vr-100
+Title: Compact native frosted head controls and manager shortcut
+Status: DONE
+Milestone: Accessible controls-only Windows acrylic popup
+Dependencies: vr-99
+Purpose:
+  Owner requests more icons, less clutter, genuine frosted glass and one-click
+  access to all heads. Explicitly chose a separate native popup on December2.
+Tasks:
+  [x] Inspect CompilerOTG read-only reference and native glass constraints.
+  [x] Add narrow sandboxed popup and existing-manager-only action.
+  [x] Qualify real isolated popup, failures, control continuity and teardown.
+  [x] Update chapter, skill, README and delivery evidence in the authorized offline repair lane.
+Acceptance criteria:
+  Popup requests native acrylic on Windows11 build22621+; other systems visibly
+  use solid fallback. OS accessibility/power policy may reduce effects.
+  Icon actions have accessible names/tooltips/focus; zoom/opacity/pin preserve
+  actual input ownership. Only selected head remains speech/audio owner.
+  Manager action opens a verified existing manager, never creates/recovers one.
+  No arbitrary URL/file/IPC, capability disclosure, capture, downloads or
+  silent retry. Close is operator-wide; dismiss destroys only controls.
+Completion evidence:
+  .local\qualification\native-menu-04\menu-report.json: four real-Electron
+  checks pass, including actual parent resize, original controls, bounds,
+  failure visibility and popup-only teardown. controls.png reviewed.
+  tests\test_desktop_host.cjs passes; all156Python regressions pass.
+  Three skill copies match. Earlier failed fixtures retained.
+  Native acrylic is requested, not proof of OS effect policy or owner acceptance.
+Completion log:
+  2026-12-02: User selected native frosted popup after CSS/native distinction.
+  2026-12-02: Completed isolated qualification. Later operator shutdown/removal
+  superseded the initial protected-live-head lane; no head was recreated.

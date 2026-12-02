@@ -1,5 +1,69 @@
 # 10 - A transparent desktop without a second speech system
 
+## Controls are a temporary native surface, not another head (vr-100)
+
+The owner asked for fewer text labels, more icons and restored frosted glass,
+then explicitly selected a native frosted popup after hearing the alternative.
+The distinction matters: a transparent head's CSS cannot sample unrelated
+desktop windows behind Electron. `desktop/head-menu.cjs:installHeadMenu`
+creates one temporary sandboxed controls-only BrowserWindow, requesting
+Windows11 build22621+ acrylic or showing a labelled solid fallback. Requesting
+the material is not proof the OS honored it. No desktop image is captured to
+fake glass, and no second face/audio/neural owner is created.
+
+`menuState` accepts only zoom, opacity and pin. The original renderer owns
+those inputs; `session-controls.mjs` snapshots them and confirms correlated
+changes. A bounded five-second timeout reports uncertain confirmation rather
+than replaying a change. Popup move/resize follows the real head: zoom must
+not accidentally destroy its own controls halfway through an acknowledgement.
+Blur/Escape/parent hiding or closure destroys the temporary popup. Closing
+the head remains global to all joined clients.
+
+The grid icon uses a fixed prepared-Python command, `agent.open-manager`, to
+verify and open only an existing ready manager. It does not create, recover or
+guess a URL. Preloads expose narrow IPC; sender/frame/URL validation, denied
+navigation/popups, context isolation and renderer sandboxing stay enabled.
+Missing Python, a dead manager, invalid input and renderer loss remain visible
+errors. The head continues independently if only its controls fail.
+
+An isolated real-Electron fixture changes actual original-renderer inputs,
+resizes the parent on zoom, checks bounded accessible layout and captures the
+owned popup. Earlier disposed-frame/capture failures are retained, not silently
+discarded. This qualifies control continuity/readability on this environment,
+not universal native-blur appearance or owner acceptance.
+
+## Closing a shared resource must revoke reuse, not replay work (vr-103)
+
+The operator requested a complete repair pause and deletion of a named head
+after a generation failure. Merely deleting its descriptor would leave two
+different gaps: another session could start work during repairs, and the
+automatic proper-name pool could later choose the deleted name again.
+
+`maintenance.begin/end` adds an exclusive cooperative operator latch, held by
+one private operation identity and retained on failure/crash. Normal startup,
+manager create/join/mutations and CLI speech reject it; diagnostics and scoped
+cleanup do not need a healthy empty inventory. Existing processes still need
+explicit authorized shutdown and exit verification. This is not a hostile
+same-user security boundary or an automatic termination mechanism.
+
+`retired_path/ensure_head_allowed` persist the removed name separately from
+the manager. `SessionManager.create/_bind` reject named reuse;
+`_new_shared_head` excludes retired names; `list` reports `retiredHeads`.
+An owner-held explicit restore removes only that marker, never starts a head.
+Old memberships and queued speech remain lost on restart. An idle Agency chat
+receives no pushed conversational update: its next command learns of closure,
+lost membership or retirement. A skill can direct future behavior, not rewrite
+another already-running chat's context. Stop instead of choosing a fallback.
+
+`server.generation_failure` distinguishes request/speech/motion stages and
+known worker timeout/exit/Kokoro errors using bounded safe messages. Unknown
+exception content may contain input text, so only its type/stage is exposed
+and logged. Neither errors nor uncertain outcomes cause automatic speech retry.
+The removed head closed before its original detailed exception was recovered:
+its root cause is not established. Separate real Mark/Kokoro Michael HTTP
+qualification passes cold, exact-cache and new warm generation; that result
+does not retroactively diagnose the earlier incident.
+
 ## A recognizable head can serve several chats (vr-99)
 
 The owner asked to avoid one model/voice/window allocation per Agency chat,

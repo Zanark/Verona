@@ -302,6 +302,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list")
+    commands.add_parser("open-manager", help="Open only a responding existing manager; never starts or recovers it.")
     commands.add_parser("doctor", help="Read-only manager diagnosis; never starts or removes anything.")
     commands.add_parser("recover-manager", help="Explicitly remove only a verified dead-owner manager descriptor.")
     from .session_config import MODELS, COLOR_KEYS, colors_patch
@@ -352,6 +353,20 @@ def main() -> None:
             command.add_argument("--id", required=True, help="Cancel only this request, not another speaker.")
     args = parser.parse_args()
     try:
+        if args.command not in ("list", "doctor", "status", "shared-status", "stop",
+                                "shared-stop", "leave", "close"):
+            from .maintenance import ensure_available
+            ensure_available()
+        if args.command == "open-manager":
+            import webbrowser
+            descriptor = read_descriptor(manager_path())
+            status = call(descriptor, {"action": "status"}, timeout=2)
+            if status.get("manager") is not True or status.get("ready") is not True:
+                raise RuntimeError("Existing endpoint is not a ready Verona manager; nothing was restarted.")
+            if not webbrowser.open(f"http://127.0.0.1:{descriptor['port']}/#{descriptor['token']}"):
+                raise RuntimeError("Could not open the existing manager in the default browser.")
+            print(json.dumps({"opened": True}), flush=True)
+            return
         if args.command == "doctor":
             result = diagnose_manager()
             print(json.dumps(result), flush=True)

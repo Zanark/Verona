@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from dataclasses import asdict
 import hashlib
 import json
+import re
 from pathlib import Path
 import secrets
 import sys
@@ -46,6 +47,9 @@ STATIC = {
     "/performance-mode.mjs": ("performance-mode.mjs", "text/javascript; charset=utf-8"),
     "/session-controls.mjs": ("session-controls.mjs", "text/javascript; charset=utf-8"),
     "/session-controls.css": ("session-controls.css", "text/css; charset=utf-8"),
+    "/head-menu.html": ("head-menu.html", "text/html; charset=utf-8"),
+    "/head-menu.mjs": ("head-menu.mjs", "text/javascript; charset=utf-8"),
+    "/head-menu.css": ("head-menu.css", "text/css; charset=utf-8"),
 }
 MAX_BODY = 8192
 CSP = (
@@ -53,6 +57,23 @@ CSP = (
     "connect-src 'self'; media-src blob:; img-src 'self'; "
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
+
+
+def generation_failure(stage: str, error: Exception) -> dict[str, str]:
+    message = str(error)
+    if message == "Speech request was cancelled.":
+        return {"error": message, "code": "cancelled", "stage": stage}
+    for label in ("Local Kokoro", "Windows speech"):
+        if message == f"{label} exceeded 45 seconds; no speech was retried.":
+            return {"error": message, "code": "speech-worker-timeout", "stage": stage}
+        if message == f"{label} worker exited; restart the named agent host.":
+            return {"error": message, "code": "speech-worker-exited", "stage": stage}
+    if re.fullmatch(r"Local Kokoro failed \([A-Za-z]+\)\. Check the voice setup, "
+                    r"use pitch 0/emphasis none and keep speech below 25 seconds; no voice was substituted\.", message):
+        return {"error": message, "code": "local-voice-failed", "stage": stage}
+    return {"error": f"Local {stage} failed ({type(error).__name__}). No speech was retried. "
+                     "Inspect the Verona terminal before requesting another attempt.",
+            "code": f"{stage}-failed", "stage": stage}
 
 
 class State:
@@ -250,6 +271,7 @@ class Handler(BaseHTTPRequestHandler):
         if not state.busy.acquire(blocking=False):
             self.json_reply(409, {"error": "One local clip is already generating; wait for it to finish."})
             return
+        stage = "request"
         try:
             from .engine import expression_condition, validate_expression_gain
 
@@ -289,6 +311,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             speech_hit = state.speech is not None and state.speech_key == speech_key
             if not speech_hit:
+                stage = "speech"
                 speech = (state.synthesizer or synthesize)(text, voice, state.voices, settings)
                 if stop.is_set():
                     raise RuntimeError("Speech request was cancelled.")
@@ -298,6 +321,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/preview":
                 self.reply(200, speech.wav, "audio/wav")
                 return
+            stage = "motion"
             clip = state.engine.generate(
                 speech, request["expression"], request["intensity"], stop=stop, expression_gain=gain
             )
@@ -314,8 +338,9 @@ class Handler(BaseHTTPRequestHandler):
         except TimeoutError:
             self.json_reply(408, {"error": "Local request input timed out."})
         except (OSError, RuntimeError) as error:
-            print(f"Local clip generation failed: {error}", file=sys.stderr, flush=True)
-            self.json_reply(503, {"error": "Local generation failed. See the Verona terminal for details."})
+            failure = generation_failure(stage, error)
+            print(f"Local clip generation failed: {json.dumps(failure)}", file=sys.stderr, flush=True)
+            self.json_reply(503, failure)
         finally:
             state.busy.release()
 

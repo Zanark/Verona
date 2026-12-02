@@ -1,5 +1,24 @@
 # Distinct offline voices: research and decision (vr-68)
 
+## Fixed-line listening room (vr-101, December 2)
+
+`verona.voice_report.export_report` explicitly writes a new private HTML/WAV
+audition directory, independently of running heads. A sequential SpeechWorker
+uses installed Windows voices first, then one lazy Kokoro model across styles.
+The fixed synthetic phrase, neutral settings, per-file hashes/durations and
+visible per-voice failures make it possible to compare the actual installation.
+No runtime conversation or recording is exported. An occupied output directory
+is rejected, failed voices remain failed and the process exits unsuccessfully.
+One worker is not free of CPU/RAM contention; coordinate with active playback.
+
+The current checkout exports31voices/270.913seconds of mono16kHz PCM16.
+All31decode in real Chromium and match manifest durations. Muted actual media
+playback verifies one active voice and Stop resetting players;360/1280px
+layout and visible missing-media failure also pass. This is technical media
+qualification, not independent listening acceptance or proof that all styles
+are perceptually distinct. The earlier failed screenshot receipt remains.
+See the [export guide](../prototype-guide.md#listen-to-every-installed-voice).
+
 21 November 2026. The requirement is recognizable voices for simultaneous
 local sessions, not several pitch settings on Hazel. This comparison selects a
 practical implementation for this Windows CPU checkout; it does not establish

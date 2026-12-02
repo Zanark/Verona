@@ -14,6 +14,75 @@ the source distribution, current gallery, setup and qualification limits.
 The downloadable source ZIP is not a prepared environment or executable installer.
 Earlier prototype/engineering releases remain available unchanged.
 
+## Compact head controls
+
+The small head tab opens an icon-led controls-only native popup: zoom, opacity,
+pin, manager and Close. The grid icon opens the already-running manager; failure
+is visible and never creates or recovers one. Zoom and pin affect the original
+head, not another renderer/audio owner. Escape, blur and dismissal destroy only
+the popup; Close still closes that head for every joined chat.
+
+On Windows11 build22621+ the popup requests native acrylic. Its label says
+**Acrylic requested**, not that the OS honored it; accessibility/power settings
+may reduce effects. Older platforms use **Solid fallback**. This differs from
+CSS `backdrop-filter`, which cannot blur unrelated desktop windows.
+
+## Listen to every installed voice
+
+Use the prepared CPU Python and a **new private directory**:
+
+```powershell
+.\.local\cpu-env\Scripts\python.exe -m verona.voice_report --output .local\reports\my-new-voice-room
+```
+
+Open the printed absolute `index.html` path with its WAVs beside it. Nothing
+autoplays; starting another voice pauses the previous one, and Stop resets all.
+The installed catalog varies by machine. This checkout exported31samples:
+David/Hazel/Zira and28optional Kokoro styles, all using the same fixed synthetic
+line and neutral settings. It is not a history of every voice selected in chats.
+
+Export uses one isolated worker, synthesizing serially with one lazy Kokoro
+model. It does not change head settings, but still consumes CPU/RAM: coordinate
+with active use rather than assuming a separate process avoids contention.
+Failed voices remain visibly failed; the command exits unsuccessfully and
+never substitutes another voice. Existing output directories are not replaced.
+This explicit fixed-line export is separate from RAM-only runtime speech; it
+does not authorize saving conversations, recordings or private transcripts.
+Decoded-media and muted browser checks are not independent listening acceptance.
+
+## Operator maintenance and removed heads
+
+Closing a head disconnects its clients; it does not push a message into idle
+Agency conversations. On the next command they see lost membership/closure.
+Do not silently rejoin, create another head or replay speech after an
+operator removal. A fresh request from the user is required.
+
+For an authorized repair, `python -m verona.maintenance begin --owner <operation-uuid-without-hyphens>`
+creates an exclusive owner-held latch. Use the prepared CPU Python.
+Then explicitly close the affected manager/heads and verify their actual
+processes exit; the latch itself does not terminate running processes.
+Normal launchers/startup, manager admissions and agent speech/configuration
+reject maintenance. Diagnostics and scoped cleanup remain available when the
+endpoint exists. Missing endpoints still report failure, not an empty inventory.
+
+While holding that same operation's latch, `retire-head --head <name> --owner <owner>`
+records an already-removed name persistently. Normal named creation/join reject
+it, and automatic naming excludes it. The manager inventory's `retiredHeads`
+reports these names. An explicit `restore-head` with the same arguments removes
+the tombstone but starts nothing. These are subcommands of
+`python -m verona.maintenance`, not `VeronaAgent.cmd`.
+After repairs, `end --owner <owner>` releases only that operation's latch.
+Restart the manager explicitly; do not resurrect removed heads or old jobs.
+
+The latch and retired names live under `%LOCALAPPDATA%\Verona`, independently of
+manager restart. They are cooperative same-user state, not protection against
+hostile code. A crash does not automatically clear maintenance. A foreign,
+changed or malformed record needs explicit operator review, never automatic
+deletion. Old already-loaded binaries do not gain new guards through a skill
+update. Generation failures now expose a bounded stage/code and safe known
+worker diagnostics; arbitrary exception payloads are not echoed or logged.
+No automatic retry is added.
+
 ## Run the prototype
 
 This checkout is already prepared:
@@ -52,7 +121,7 @@ For example, replace the placeholder with your own host UUID:
 ```powershell
 .\VeronaAgent.cmd join --client <your-client-uuid>
 # When the user explicitly names an existing head:
-.\VeronaAgent.cmd join --client <your-client-uuid> --head Ada
+.\VeronaAgent.cmd join --client <your-client-uuid> --head Arlo
 $Job = [guid]::NewGuid().ToString('N')
 'A local update.' | .\VeronaAgent.cmd shared-say --client <your-client-uuid> --id $Job
 .\VeronaAgent.cmd shared-status --client <your-client-uuid> --id $Job
@@ -63,7 +132,7 @@ $Job = [guid]::NewGuid().ToString('N')
 Without `--head`, empty inventory creates immediately; otherwise `join` opens
 the manager's choice panel and waits120seconds. Select an existing head or
 New head. The requesting CLI creates a new head after an unanswered deadline,
-using the first unoccupied proper name (Ada, Arlo, Cleo...). `--new` explicitly
+using an unoccupied, non-retired proper name (Arlo, Cleo...). `--new` explicitly
 requests a separate head. `--no-open` leaves selection in an already-open GUI.
 Ctrl+C cancels the pending choice/fallback. If the requesting process dies,
 it cannot run the timeout creation; a later explicit same-client join resumes

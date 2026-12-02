@@ -1282,7 +1282,59 @@
       "issueStateReason": "COMPLETED",
       "projectStatus": "Done",
       "verified": true
+    },
+    "vr-100": {
+      "source": "TODO/100_NATIVE_HEAD_MENU.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABkgpvhQ",
+      "number": 99,
+      "url": "https://github.com/Zanark/Verona/issues/99",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhNw7dc",
+      "title": "Compact native frosted head controls and manager shortcut",
+      "managedBody": "\n<!-- verona-workstream:vr-100 -->\nWorkstream source: `TODO/100_NATIVE_HEAD_MENU.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-100\nTitle: Compact native frosted head controls and manager shortcut\nStatus: DONE\nMilestone: Accessible controls-only Windows acrylic popup\nDependencies: vr-99\nPurpose:\n  Owner requests more icons, less clutter, genuine frosted glass and one-click\n  access to all heads. Explicitly chose a separate native popup on December2.\nTasks:\n  [x] Inspect CompilerOTG read-only reference and native glass constraints.\n  [x] Add narrow sandboxed popup and existing-manager-only action.\n  [x] Qualify real isolated popup, failures, control continuity and teardown.\n  [x] Update chapter, skill, README and delivery evidence in the authorized offline repair lane.\nAcceptance criteria:\n  Popup requests native acrylic on Windows11 build22621+; other systems visibly\n  use solid fallback. OS accessibility/power policy may reduce effects.\n  Icon actions have accessible names/tooltips/focus; zoom/opacity/pin preserve\n  actual input ownership. Only selected head remains speech/audio owner.\n  Manager action opens a verified existing manager, never creates/recovers one.\n  No arbitrary URL/file/IPC, capability disclosure, capture, downloads or\n  silent retry. Close is operator-wide; dismiss destroys only controls.\nCompletion evidence:\n  .local\\qualification\\native-menu-04\\menu-report.json: four real-Electron\n  checks pass, including actual parent resize, original controls, bounds,\n  failure visibility and popup-only teardown. controls.png reviewed.\n  tests\\test_desktop_host.cjs passes; all156Python regressions pass.\n  Three skill copies match. Earlier failed fixtures retained.\n  Native acrylic is requested, not proof of OS effect policy or owner acceptance.\nCompletion log:\n  2026-12-02: User selected native frosted popup after CSS/native distinction.\n  2026-12-02: Completed isolated qualification. Later operator shutdown/removal\n  superseded the initial protected-live-head lane; no head was recreated.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "projectStatus": "Done",
+      "verified": true
+    },
+    "vr-101": {
+      "source": "TODO/101_VOICE_LISTENING_REPORT.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABkgp1IQ",
+      "number": 100,
+      "url": "https://github.com/Zanark/Verona/issues/100",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhNw7kw",
+      "title": "Explicit local all-voice HTML listening room",
+      "managedBody": "\n<!-- verona-workstream:vr-101 -->\nWorkstream source: `TODO/101_VOICE_LISTENING_REPORT.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-101\nTitle: Explicit local all-voice HTML listening room\nStatus: DONE\nMilestone: Private fixed-line samples for the installed English voice catalog\nDependencies: vr-68\nPurpose:\n  Owner wants to hear all voices accessible locally, not only read their names.\nTasks:\n  [x] Implement explicit sequential export using one isolated SpeechWorker.\n  [x] Generate all installed samples and qualify media/browser playback.\n  [x] Document private output, failures, listening limits and reproducible use.\nAcceptance criteria:\n  Current catalog, not invented historical per-chat usage. One fixed synthetic\n  line/neutral settings, Windows first then one lazy Kokoro worker.\n  HTML supports individual listening, only one playing sample and Stop.\n  No autoplay/cloud/download/recordings/user transcript or running-head changes.\n  Failed voices remain visible, export exits unsuccessfully, no substitution.\n  New private output directory never overwrites an earlier report.\nCompletion evidence:\n  .local\\reports\\voices-20261202-01\\index.html and manifest.json:31samples,\n  270.913seconds, all PCM16/mono16kHz with verified file hashes.\n  .local\\qualification\\voice-report-102\\voice-report.json: actual Chromium\n  decodes all31; exclusive muted playback, Stop,360/1280px layout and\n  visible missing-media failure pass. Screenshot reviewed. Unit export/\n  failure/no-overwrite regressions included in156passing Python tests.\n  Earlier screenshot-stage failure retained; no independent listening acceptance.\nCompletion log:\n  2026-12-02: Owner explicitly requests a local HTML voice audition report.\n  2026-12-02: Export and browser qualification complete; private media not published.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "projectStatus": "Done",
+      "verified": true
+    },
+    "vr-102": {
+      "source": "TODO/102_WINDOW_OBSERVATION_RESEARCH.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABkgp68g",
+      "number": 101,
+      "url": "https://github.com/Zanark/Verona/issues/101",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhNw7qY",
+      "title": "Research consented selected-window observation across desktops",
+      "managedBody": "\n<!-- verona-workstream:vr-102 -->\nWorkstream source: `TODO/102_WINDOW_OBSERVATION_RESEARCH.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-102\nTitle: Research consented selected-window observation across desktops\nStatus: DONE\nMilestone: Primary-source feasibility and privacy boundary, no capture\nDependencies: None\nPurpose:\n  Owner asks whether an agent could inspect a selected browser/app window on\n  another virtual desktop without workspace switching or manual screenshots.\nTasks:\n  [x] Research WGC, UIA, PrintWindow, DWM, Electron and isolated Playwright.\n  [x] Author recommendation, primary links, freshness limits and future probe.\nAcceptance criteria:\n  Separate occlusion/minimization/inactive desktops, semantics/pixels and\n  source/compositor freshness. No universal cross-desktop live-view claim.\n  Explain explicit per-window/session consent, revocation, protected content,\n  bounded RAM transport and compatible agent-client requirements.\n  Research is not capture permission or implementation; no personal-profile\n  attachment, devices, activation, foregrounding or window moves.\nCompletion evidence:\n  docs\\research\\selected-window-observation.md contains authored recommendation,\n  primary sources, separate semantics/pixels and compositor/source freshness,\n  bounded consented transport, failure/revocation and future synthetic gate.\n  Linked from docs index and README. No runtime probe or capture implementation.\nCompletion log:\n  2026-12-02: Independent bounded research completed without app interaction.\n  2026-12-02: Source-backed synthesis completed; no observation activated.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "projectStatus": "Done",
+      "verified": true
+    },
+    "vr-103": {
+      "source": "TODO/103_OPERATOR_MAINTENANCE.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABkg95wA",
+      "number": 102,
+      "url": "https://github.com/Zanark/Verona/issues/102",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhNxPzw",
+      "title": "Operator maintenance and retired heads",
+      "managedBody": "\n<!-- verona-workstream:vr-103 -->\nWorkstream source: `TODO/103_OPERATOR_MAINTENANCE.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-103\nTitle: Operator maintenance and retired heads\nStatus: IN_PROGRESS\nMilestone: Keep Verona offline during authorized repair and prevent automatic recreation of removed heads.\nDependencies: vr-99.\n\nPurpose:\nAn operator-deleted head must remain unavailable across manager restarts. A closed\nAgency session cannot receive a push notification; its next operation must fail\nexplicitly rather than recreate a head or replay speech.\n\nTasks:\n- [x] Stop the authorized manager/head and verify descriptor removal.\n- [x] Add an owner-held cooperative maintenance latch and persistent retired names.\n- [x] Guard startup/create/join and exclude retired automatic names.\n- [x] Surface bounded speech/motion failure diagnostics without echoing private exception payloads.\n- [ ] Qualify regression cases, document operation and restart only the manager.\n\nAcceptance criteria:\nNormal startup and mutation stop during maintenance; diagnostics/cleanup remain\navailable. Removed names cannot reappear through named create/join or automatic\nselection. Restore requires explicit operator action. No notification-delivery,\nold-error root-cause, replay or hostile same-user security guarantee.\n\nCompletion evidence:\nPending focused tests and runtime checks. Original failed head closed before\nits detailed error could be recovered; that root cause is not established.\n\nCompletion log:\n- 2026-12-02: Operator authorized shutdown and Ada deletion. Implementing explicit\n  maintenance and retirement instead of relying on other chats remembering.\n```\n",
+      "issueState": "OPEN",
+      "issueStateReason": null,
+      "projectStatus": "In Progress",
+      "verified": true
     }
   },
-  "verifiedAt": "2026-11-30T13:34:16.226663+00:00"
+  "verifiedAt": "2026-12-02T13:06:28.161963+00:00"
 }

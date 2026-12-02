@@ -5,6 +5,48 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-02 - A quieter control surface, an explicit repair pause (vr-100..103)
+
+The owner wanted icons instead of a crowded text menu and actual frosted glass,
+then selected a native popup rather than pretending CSS could blur the desktop.
+The face remains the only audio/neural/render owner. A small sandboxed native
+surface controls the original zoom/opacity/pin inputs and opens a verified
+existing manager. Requests and confirmations are bounded; uncertainty is not
+a reason to replay an action. A real resize fixture caught an important
+coupling: changing zoom resized the head and destroyed the popup. Repositioning
+instead preserves the acknowledgement and control surface.
+
+The requested listening room exports31fixed-line local voice WAVs to private
+storage using one sequential worker and one lazy Kokoro model. All decode in
+Chromium, one-at-a-time playback/Stop and narrow layout work, and missing media
+fails visibly. It is the installed catalog, not historical usage or listening
+acceptance. Synthetic audition export is not permission to save conversation.
+
+A separate question about seeing an app on another virtual desktop remains
+research only. Structured UI Automation and selected-window capture have
+different evidence/freshness limits. Neither a newly delivered frame nor an
+image hash proves that an inactive application rendered current content.
+Explicit target/session consent and an independently qualified client transport
+would be required; no capture, device activation or everyday profile attachment
+was performed.
+
+When a live head subsequently failed generation, the owner requested all
+Verona offline for repair and that head deleted. Its original detailed error
+was unavailable after closure: the cause remains unverified. A cooperative
+maintenance latch now blocks admissions, and persistent retired names prevent
+silent recreation after restart. Other chats learn on their next operation;
+there is no pushed update to an idle Agency conversation. Safe staged errors
+replace a generic terminal-only message, without echoing arbitrary exception
+content or adding retries. Actual isolated Mark/Kokoro Michael generation
+passes cold, cached and new warm requests; that is not the lost incident's RCA.
+
+Sources: `desktop/head-menu.cjs`, `verona/web/session-controls.mjs`,
+`verona/voice_report.py`, `verona/maintenance.py`, `server.generation_failure`
+and chapter10. The full156-test Python suite passes in private runtime state;
+native popup and31-voice browser fixtures pass, with failed earlier receipts
+retained. Existing PDF editions and releases are unchanged; no owner visual,
+phonetic or independent listening acceptance is implied.
+
 ## 2026-11-30 - One mouth, several conversations (vr-99)
 
 The owner asked for shared heads to avoid duplicated CPU/memory resources,

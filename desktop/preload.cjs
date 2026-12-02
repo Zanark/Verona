@@ -12,6 +12,10 @@ contextBridge.exposeInMainWorld("veronaDesktop", {
     return () => ipcRenderer.removeListener("verona:agent", handler);
   },
   command: (action, value) => ipcRenderer.invoke("verona:command", action, value),
+  headMenu: (state, anchor) => ipcRenderer.invoke("verona:menu-open", state, anchor),
+  menuState: state => ipcRenderer.invoke("verona:menu-publish", state),
+  menuResult: result => ipcRenderer.invoke("verona:menu-result", result),
+  onMenuAction: callback => ipcRenderer.on("verona:menu-action", (_event, value) => callback(value)),
   onCursor: (callback) => {
     const handler = (_event, position) => callback(position);
     ipcRenderer.on("verona:cursor", handler);

@@ -52,6 +52,8 @@ def stop_desktop(child: subprocess.Popen) -> None:
 
 
 def run_desktop(state=None, agent=None) -> None:
+    from .maintenance import ensure_available
+    ensure_available()
     if not ELECTRON.is_file():
         print("Desktop runtime missing. Run Setup-VeronaDesktop.cmd explicitly, then VeronaDesktop.cmd.",
               file=sys.stderr)
@@ -72,6 +74,7 @@ def run_desktop(state=None, agent=None) -> None:
         with tempfile.TemporaryDirectory(prefix="verona-desktop-") as directory:
             # Only the owned, disposable profile receives GPU/code caches; speech stays in RAM.
             environment["VERONA_LOCAL_URL"] = server.url
+            environment["VERONA_PYTHON"] = sys.executable
             if agent:
                 environment["VERONA_AGENT_MODE"] = "1"
                 environment["VERONA_AGENT_PORT"] = str(agent.listen())

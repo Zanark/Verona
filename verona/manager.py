@@ -63,6 +63,9 @@ class SessionManager:
 
     def create(self, name, model, colors, voice=None, *, performance_mode=False,
                mouth_transparency=False, _shared_key=None):
+        from .maintenance import ensure_available, ensure_head_allowed
+        ensure_available()
+        ensure_head_allowed(name)
         path = session_path(name)
         config = appearance(model, colors, name, performance_mode=performance_mode,
                             mouth_transparency=mouth_transparency)
@@ -157,8 +160,10 @@ class SessionManager:
                     {**request, **({"sharedKey": key} if key else {})}, timeout=timeout)
 
     def _new_shared_head(self, options):
+        from .maintenance import retired_names
         directory = session_path("inventory").parent
         occupied = {path.stem.casefold() for path in directory.glob("*.json")}
+        occupied.update(retired_names())
         with self.lock:
             occupied.update(name.casefold() for name, child in self.children.items()
                             if child["process"].poll() is None)
@@ -179,6 +184,9 @@ class SessionManager:
         return name
 
     def _bind(self, client, token, name, options):
+        from .maintenance import ensure_available, ensure_head_allowed
+        ensure_available()
+        ensure_head_allowed(name)
         session_path(name)
         if self.memberships.get(client) not in (None, name):
             raise ValueError("Leave the current head before choosing another.")
@@ -323,6 +331,9 @@ class SessionManager:
         if not isinstance(value, dict):
             raise ValueError("Supply one manager action.")
         action = value.get("action")
+        if action in ("join", "shared-say", "choose", "create", "configure", "settings", "say"):
+            from .maintenance import ensure_available
+            ensure_available()
         if action in ("join", "shared-status", "shared-say", "shared-stop", "leave"):
             required = {"action", "client", "clientToken"}
             required |= {"options"} if action == "join" else {"id", "speech"} if action == "shared-say" else (
@@ -368,9 +379,11 @@ class SessionManager:
         if action == "status":
             return {"ready": True, "manager": True}
         if action == "list":
+            from .maintenance import retired_names
             with self.shared_lock:
                 choices = [self._choice_snapshot(choice) for choice in self.choices.values()]
-            return {"sessions": self.list(), "models": MODELS, "choices": choices}
+            return {"sessions": self.list(), "models": MODELS, "choices": choices,
+                    "retiredHeads": sorted(retired_names())}
         if action == "choose":
             return self.choose(value["choice"], value["session"])
         if action == "inspect":
@@ -483,6 +496,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-open", action="store_true")
     args = parser.parse_args()
+    from .maintenance import ensure_available
+    ensure_available()
     path = manager_path()
     descriptor = existing_manager()
     if descriptor is not None:

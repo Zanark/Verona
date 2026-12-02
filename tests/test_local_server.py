@@ -254,6 +254,26 @@ class LocalServerTests(unittest.TestCase):
         self.assertFalse(self.state.busy.locked())
         self.assertIsNone(self.state.clip)
 
+    def test_synthesis_timeout_is_actionable_without_retry(self):
+        message = "Local Kokoro exceeded 45 seconds; no speech was retried."
+        with patch("verona.server.synthesize", side_effect=RuntimeError(message)) as synth:
+            status, _, body = self.request("POST", "/api/generate", self.payload())
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body), {
+            "error": message, "code": "speech-worker-timeout", "stage": "speech"})
+        synth.assert_called_once()
+
+    def test_motion_failure_reports_stage_without_echoing_exception_payload(self):
+        sample = Speech(package_pcm(bytes(1600)), bytes(1600), "fixture")
+        with patch("verona.server.synthesize", return_value=sample), patch.object(
+                self.state.engine, "generate", side_effect=RuntimeError("PRIVATE INPUT /private/path")):
+            status, _, body = self.request("POST", "/api/generate", self.payload())
+        result = json.loads(body)
+        self.assertEqual((status, result["code"], result["stage"]), (503, "motion-failed", "motion"))
+        self.assertNotIn(b"PRIVATE", body)
+        self.assertIsNone(self.state.clip)
+        self.assertFalse(self.state.busy.locked())
+
     def test_gain_switch_reuses_speech_but_not_wrong_gain_motion(self):
         pcm = bytes(1600)
         sample = Speech(package_pcm(pcm), pcm, "fixture")

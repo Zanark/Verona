@@ -1,5 +1,12 @@
 # Verona engineering book
 
+**Current checkout (vr-100..103):** [chapter10](chapters/10-desktop-overlay-and-gaze.md)
+explains a temporary native controls popup, single head/audio ownership,
+maintenance and retired-name admission. The [voice listening room](prototype-guide.md#listen-to-every-installed-voice)
+exports fixed synthetic samples explicitly. [Selected-window observation research](research/selected-window-observation.md)
+separates structured UI state from pixels, consent and freshness; no capture
+tool is implemented or authorized. These changes do not rewrite frozen editions.
+
 **Head choice and sharing (vr-99):** [chapter 10](chapters/10-desktop-overlay-and-gaze.md#a-recognizable-head-can-serve-several-chats-vr-99)
 explains named assignment, the120second choice, private membership, bounded FIFO,
 scoped cancellation and uncertain-outcome handling. [v1.1.0 notes](releases/v1.1.0.md)

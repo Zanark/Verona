@@ -1,0 +1,26 @@
+ID: vr-102
+Title: Research consented selected-window observation across desktops
+Status: DONE
+Milestone: Primary-source feasibility and privacy boundary, no capture
+Dependencies: None
+Purpose:
+  Owner asks whether an agent could inspect a selected browser/app window on
+  another virtual desktop without workspace switching or manual screenshots.
+Tasks:
+  [x] Research WGC, UIA, PrintWindow, DWM, Electron and isolated Playwright.
+  [x] Author recommendation, primary links, freshness limits and future probe.
+Acceptance criteria:
+  Separate occlusion/minimization/inactive desktops, semantics/pixels and
+  source/compositor freshness. No universal cross-desktop live-view claim.
+  Explain explicit per-window/session consent, revocation, protected content,
+  bounded RAM transport and compatible agent-client requirements.
+  Research is not capture permission or implementation; no personal-profile
+  attachment, devices, activation, foregrounding or window moves.
+Completion evidence:
+  docs\research\selected-window-observation.md contains authored recommendation,
+  primary sources, separate semantics/pixels and compositor/source freshness,
+  bounded consented transport, failure/revocation and future synthetic gate.
+  Linked from docs index and README. No runtime probe or capture implementation.
+Completion log:
+  2026-12-02: Independent bounded research completed without app interaction.
+  2026-12-02: Source-backed synthesis completed; no observation activated.

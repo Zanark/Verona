@@ -1,0 +1,31 @@
+ID: vr-103
+Title: Operator maintenance and retired heads
+Status: IN_PROGRESS
+Milestone: Keep Verona offline during authorized repair and prevent automatic recreation of removed heads.
+Dependencies: vr-99.
+
+Purpose:
+An operator-deleted head must remain unavailable across manager restarts. A closed
+Agency session cannot receive a push notification; its next operation must fail
+explicitly rather than recreate a head or replay speech.
+
+Tasks:
+- [x] Stop the authorized manager/head and verify descriptor removal.
+- [x] Add an owner-held cooperative maintenance latch and persistent retired names.
+- [x] Guard startup/create/join and exclude retired automatic names.
+- [x] Surface bounded speech/motion failure diagnostics without echoing private exception payloads.
+- [ ] Qualify regression cases, document operation and restart only the manager.
+
+Acceptance criteria:
+Normal startup and mutation stop during maintenance; diagnostics/cleanup remain
+available. Removed names cannot reappear through named create/join or automatic
+selection. Restore requires explicit operator action. No notification-delivery,
+old-error root-cause, replay or hostile same-user security guarantee.
+
+Completion evidence:
+Pending focused tests and runtime checks. Original failed head closed before
+its detailed error could be recovered; that root cause is not established.
+
+Completion log:
+- 2026-12-02: Operator authorized shutdown and Ada deletion. Implementing explicit
+  maintenance and retirement instead of relying on other chats remembering.

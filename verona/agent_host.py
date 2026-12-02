@@ -369,6 +369,9 @@ class AgentBridge:
 
 def host(path, *, model="claire", colors=None, voice=None, performance_mode=False,
          mouth_transparency=False) -> None:
+    from .maintenance import ensure_available, ensure_head_allowed
+    ensure_available()
+    ensure_head_allowed(path.stem)
     from .desktop import run_desktop
     if path.exists():
         raise RuntimeError("Session already exists. Stop its host; remove a stale descriptor explicitly after checking ownership.")

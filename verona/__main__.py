@@ -16,6 +16,8 @@ def main() -> None:
     if not 0 <= args.port <= 65535:
         parser.error("Port must be 0-65535.")
     try:
+        from .maintenance import ensure_available
+        ensure_available()
         state = create_state()
         server = LocalServer(args.port, state)
     except (OSError, RuntimeError, ValueError) as error:

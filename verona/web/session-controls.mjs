@@ -103,5 +103,45 @@ export function attachSessionControls(desktop, failure) {
   label.className = "session-label";
   label.textContent = document.title;
   options.append(label);
+  if (desktop.headMenu && desktop.onMenuAction) {
+    const toggle = document.getElementById("overlay-toggle") || document.querySelector(".session-menu summary");
+    const snapshot = () => ({title: document.title, controls: elements()
+      .filter(element => ["zoom", "head-opacity", "pin-overlay"].includes(element.id))
+      .map(element => ({id: element.id, disabled: element.disabled,
+        value: element.type === "checkbox" ? element.checked : Number(element.value),
+        ...(element.type === "checkbox" ? {} : {min: Number(element.min),
+          max: Number(element.max), step: Number(element.step)})}))});
+    toggle.addEventListener("click", event => {
+      event.preventDefault(); event.stopImmediatePropagation();
+      const {x, y, width, height} = toggle.getBoundingClientRect();
+      desktop.headMenu(snapshot(), {x, y, width, height}).catch(failure);
+    }, true);
+    const grip = document.createElement("span");
+    grip.className = "head-drag-grip drag-handle";
+    grip.textContent = "\u2807";
+    grip.title = "Drag to move this head";
+    grip.setAttribute("aria-label", "Drag to move this head");
+    toggle.before(grip);
+    desktop.onMenuAction(async ({requestId, id, value, error: nativeError, open}) => {
+      if (id === "error") { failure(Error(nativeError)); return; }
+      if (id === "visibility") {
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", `${open ? "Collapse" : "Expand"} floating controls`);
+        return;
+      }
+      try {
+        if (!["zoom", "head-opacity", "pin-overlay"].includes(id)) throw Error("Unknown head menu control.");
+        apply({[id]: id === "pin-overlay" ? value : String(value)});
+        await desktop.menuResult({requestId, state: snapshot()});
+      } catch (error) {
+        failure(error);
+        await desktop.menuResult({requestId, error: error.message}).catch(failure);
+      }
+    });
+    for (const element of elements().filter(element => ["zoom", "head-opacity", "pin-overlay"].includes(element.id))) {
+      element.addEventListener("input", () => desktop.menuState(snapshot()).catch(failure));
+    }
+    desktop.onMode?.(() => desktop.menuState(snapshot()).catch(failure));
+  }
   return {apply, report, describe};
 }

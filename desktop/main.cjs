@@ -18,10 +18,12 @@ const endpoint = process.env.VERONA_LOCAL_URL;
 const agentEnabled = process.env.VERONA_AGENT_MODE === "1";
 const agentPort = Number(process.env.VERONA_AGENT_PORT);
 const headSlot = Number(process.env.VERONA_HEAD_SLOT || 0);
+const python = process.env.VERONA_PYTHON;
 delete process.env.VERONA_LOCAL_URL;
 delete process.env.VERONA_AGENT_MODE;
 delete process.env.VERONA_AGENT_PORT;
 delete process.env.VERONA_HEAD_SLOT;
+delete process.env.VERONA_PYTHON;
 start({ url: endpoint }).catch(fatal);
 
 function fatal(error) {
@@ -97,6 +99,9 @@ async function start(config) {
     if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame
         || new URL(event.senderFrame.url).origin !== url.origin) throw new Error("Untrusted desktop command.");
   }
+  const headMenu = require("./head-menu.cjs").installHeadMenu({
+    BrowserWindow, ipcMain, screen, window, isolated, origin: url.origin, python, trusted,
+  });
   function resizeOverlay(previous) {
     const area = screen.getDisplayMatching(previous || window.getBounds()).workArea;
     const slot = agentEnabled && Number.isInteger(headSlot) && headSlot >= 0 && headSlot < 8 ? headSlot : 0;
@@ -176,6 +181,7 @@ async function start(config) {
   ipcMain.handle("verona:command", (event, action, value) => {
     trusted(event);
     if (action === "overlay" || action === "controls") {
+      headMenu.dismiss();
       const next = action === "overlay";
       if (next !== overlay) {
         overlay = next;

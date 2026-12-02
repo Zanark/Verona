@@ -1,6 +1,26 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-02 - vr100..103 native controls, voice audition, observation research and repair ownership
+Cause: owner wants uncluttered real glass, a manager shortcut, all available
+voices to hear and research into selected-window viewing on another desktop.
+Then authorizes full Verona shutdown, deletion of a failed head and repair.
+Action: temporary sandboxed native acrylic-request popup; original controls
+retain ownership, zoom resize repositions instead of destroying the popup.
+Existing-manager-only shortcut never starts/recovers one. One serial worker
+exports31fixed-line audition WAVs; unrelated window observation stays research.
+Maintenance blocks admissions; persistent retired names reject recreation and
+are excluded from automatic naming. Skills distinguish tool errors from pushed
+chat notifications, require fresh opt-in after removal and prohibit replay.
+Evidence:156Python tests; isolated real Electron popup continuity/layout and
+31decoded voices/exclusive playback/Stop/missing-media checks pass. Actual
+Mark/Kokoro Michael cold, cached and new warm HTTP generation passes. Earlier
+disposed-frame/Viz failures retained; no independent listening acceptance.
+Limits: original failed head closed before detailed error capture, so no RCA
+claim. Safe stage/type/known-worker errors improve future visibility without
+raw exception disclosure. Latch is cooperative, not hostile same-user security.
+No capture implementation, new release or frozen-edition rewrite.
+
 2026-11-30 - vr99 introduces explicit head choice and scoped shared speech
 Cause: owner wants to avoid duplicate warm heads, then specifies any chosen
 head may be shared; otherwise ask120seconds, create on timeout, and create

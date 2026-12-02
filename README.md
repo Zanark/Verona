@@ -33,14 +33,22 @@ an explicitly installed optional 28-style Kokoro pack. A fresh checkout needs
 
 **Multiple chats, one warm head:** name the head you want. Otherwise choose in
 the manager within two minutes; no answer creates a new head. No heads yet?
-One is created immediately, with a unique one-word name such as **Ada**.
+One is created immediately, with a unique one-word name such as **Arlo**.
 Shared speech queues instead of overlapping; each chat can cancel only its own.
 
 ```powershell
-.\VeronaAgent.cmd join --client <your-chat-uuid-without-hyphens> --head Ada
+.\VeronaAgent.cmd join --client <your-chat-uuid-without-hyphens> --head Arlo
 ```
 
-Omit `--head Ada` for timed selection. [Agent workflow and limits](.github/skills/verona/SKILL.md).
+Omit `--head Arlo` for timed selection. [Agent workflow and limits](.github/skills/verona/SKILL.md).
+
+**Current checkout additions:** compact icon-led head controls request Windows11
+native acrylic and open the existing manager; older systems show a solid fallback.
+[Export an offline voice listening room](docs/prototype-guide.md#listen-to-every-installed-voice)
+with one fixed sample per installed voice. Operator maintenance blocks normal
+startup; retired head names cannot be silently recreated.
+[Selected-window observation](docs/research/selected-window-observation.md) is
+research only, not enabled desktop capture. These additions are not in v1.1.0.
 
 ## Meet the heads
 
