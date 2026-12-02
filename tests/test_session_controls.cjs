@@ -15,6 +15,8 @@ app.whenReady().then(async()=>{
   const html=await fs.readFile(path.join(__dirname,"..","verona","web","index.html"),"utf8");
   const toolbar=html.slice(html.indexOf('  <div id="overlay-toolbar"'),html.indexOf('  <p id="overlay-error"'));
   const appSource=await fs.readFile(path.join(__dirname,"..","verona","web","app.js"),"utf8");
+  const voiceSource=appSource.slice(appSource.indexOf("let selectedVoice ="),
+    appSource.indexOf("function syncVoiceControls("));
   const collapse=appSource.slice(appSource.indexOf("function collapseOverlayTools()"),
     appSource.indexOf('$("framing").addEventListener'));
   const window=new BrowserWindow({show:false,webPreferences:{
@@ -33,7 +35,26 @@ app.whenReady().then(async()=>{
       const $=id=>document.getElementById(id);
       if(existing){${collapse}}
       ${source}
+      const voice=document.createElement("select");voice.id="voice";
+      for(const name of ["Kokoro Heart","Kokoro Bella"]){
+        const option=document.createElement("option");option.value=option.textContent=name;voice.append(option);
+      }
+      document.body.append(voice);
+      let finishVoice;
+      window.veronaVoice={select:async value=>{
+        await new Promise(resolve=>finishVoice=resolve);voice.value=value;
+      }};
       const controls=attachSessionControls(desktop,error=>errors.push(error.message));
+      let confirmed=false;
+      const changing=controls.apply({voice:"Kokoro Bella"}).then(()=>confirmed=true);
+      await Promise.resolve();
+      if(confirmed||voice.value!=="Kokoro Heart")throw Error("Voice change acknowledged before ownership.");
+      finishVoice();await changing;
+      if(voice.value!=="Kokoro Bella")throw Error("Confirmed voice not applied.");
+      window.veronaVoice.select=async()=>{throw Error("Voice occupied by another head.");};
+      let rejected=false;
+      try{await controls.apply({voice:"Kokoro Heart"});}catch(error){rejected=error.message.includes("occupied");}
+      if(!rejected||voice.value!=="Kokoro Bella")throw Error("Rejected voice changed selection.");
       const pin=document.getElementById("pin-overlay");
       const label=document.querySelector(".session-label");
       const visible=element=>element.getClientRects().length>0;
@@ -77,6 +98,46 @@ app.whenReady().then(async()=>{
     report.checks.push(original?"Claire: pin/name hidden in collapsed original menu; expand/collapse, direct and hidden-menu manager toggles pass.":
       "MPFB: pin/name hidden in collapsed native details menu; expand/collapse, direct and hidden-menu manager toggles pass.");
   }
+  const voiceResult=await window.webContents.executeJavaScript(`(async()=>{
+    const $=id=>document.getElementById(id);
+    let busy=false,agentLocked=false,serverVoice="Kokoro Heart",mode="ok",posts=0,inspections=0,cleared=0;
+    const clearClip=()=>cleared++,clearPreview=()=>cleared++,syncVoiceControls=()=>{};
+    const request=async(path,options)=>{
+      if(path==="/api/session"){
+        inspections++;
+        if(mode==="unknown")throw Error("Inspection unavailable.");
+        return {json:async()=>({defaultVoice:serverVoice})};
+      }
+      posts++;
+      const {voice}=JSON.parse(options.body);
+      if(mode==="occupied"||mode==="unknown")throw Error("Voice reserved by another head.");
+      serverVoice=voice;
+      if(mode==="lost")throw Error("Response lost.");
+      return {json:async()=>({voice:serverVoice})};
+    };
+    ${voiceSource}
+    selectedVoice=serverVoice;$("voice").value=selectedVoice;
+    await selectVoice("Kokoro Bella");
+    if(selectedVoice!=="Kokoro Bella"||$("voice").value!==selectedVoice)throw Error("Unconfirmed selected voice.");
+    mode="occupied";
+    try{await selectVoice("Kokoro Heart");throw Error("Collision accepted.");}
+    catch(error){if(!error.message.includes("another head"))throw error;}
+    if(selectedVoice!=="Kokoro Bella")throw Error("Collision changed voice.");
+    mode="lost";
+    try{await selectVoice("Kokoro Heart");throw Error("Lost response hidden.");}
+    catch(error){if(!error.message.includes("Response lost"))throw error;}
+    if(selectedVoice!=="Kokoro Heart"||$("voice").value!==selectedVoice)throw Error("Authoritative inspection ignored.");
+    mode="unknown";
+    try{await selectVoice("Kokoro Bella");throw Error("Uncertainty hidden.");}
+    catch(error){if(!error.message.includes("Reload before speech"))throw error;}
+    if(!voiceUncertain||!$("voice").disabled)throw Error("Uncertain selection not blocked.");
+    const before=posts;
+    try{await selectVoice("Kokoro Bella");}catch(error){}
+    if(posts!==before||posts!==4||inspections!==3||cleared!==8)throw Error("Selection mutation retried.");
+    return {posts,inspections,blocked:voiceUncertain};
+  })()`,true);
+  assert.deepEqual(voiceResult,{posts:4,inspections:3,blocked:true});
+  report.checks.push("Voice controls await ownership on both layouts, reject occupied choices, inspect lost responses once and block unresolved state without replay.");
   window.destroy();
   await fs.writeFile(path.join(output,"controls-report.json"),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));app.quit();

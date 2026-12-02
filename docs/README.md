@@ -1,5 +1,10 @@
 # Verona engineering book
 
+**Kokoro-only voices (vr-105):** [chapter07](chapters/07-hazel-claire-and-performance.md#kokoro-only-speech-and-exclusive-voice-ownership-vr-105)
+explains archived Microsoft speech, upstream gender labels, one lazy worker
+and OS-held exclusive voice ownership across physical heads, including live
+settings, overrides, replay caches, legacy owners and uncertain responses.
+
 **Current checkout (vr-100..104):** [chapter10](chapters/10-desktop-overlay-and-gaze.md)
 explains a temporary native controls popup, single head/audio ownership,
 maintenance, retired-name admission and one-utterance readable sending-chat

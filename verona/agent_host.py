@@ -60,8 +60,10 @@ class AgentBridge:
 
     def snapshot(self) -> dict:
         result = {"ready": self.ready and not self.closed, "version": self.version,
-                  "voice": next((c["value"] for c in self.controls if c["id"] == "voice"),
-                                self.state.default_voice),
+                  "voice": self.state.voice_owner.voice if self.state.voice_owner else next(
+                      (c["value"] for c in self.controls if c["id"] == "voice"), self.state.default_voice),
+                  "voiceOwnership": 1 if self.state.voice_owner else None,
+                  "reservedVoices": self.state.voice_owner.voices if self.state.voice_owner else [],
                   "appearance": self.appearance,
                   "appearancePending": self.pending_appearance is not None,
                   "controls": self.controls,
@@ -381,6 +383,8 @@ def host(path, *, model="claire", colors=None, voice=None, performance_mode=Fals
     from .mesh import claire_topology
     from .variants import prepare_variant
     from .lifecycle import parent_lifetime
+    from .voice_ownership import VoiceOwner, ensure_compatible_heads
+    ensure_compatible_heads()
     config = appearance(model, colors, path.stem, performance_mode=performance_mode,
                         mouth_transparency=mouth_transparency)
     with parent_lifetime() as stopping, tempfile.TemporaryDirectory(prefix="verona-agent-owned-") as directory:
@@ -389,13 +393,14 @@ def host(path, *, model="claire", colors=None, voice=None, performance_mode=Fals
                     claire_topology(n,s,owned/"cache",f)),
               patch("verona.speech.ROOT", owned)):
             speech = SpeechWorker()
+            owner = None
             try:
                 print("Preparing the dedicated warm CPU face and native player...", file=sys.stderr, flush=True)
                 if voice is not None and voice not in [row["name"] for row in speech.voices]:
                     raise ValueError("Requested startup voice is not installed; no voice was substituted.")
-                state = State(FaceEngine("mark" if model == "mark" else "claire"), speech.voices)
-                if voice is not None:
-                    state.default_voice = voice
+                owner = VoiceOwner(speech.voices, voice)
+                state = State(FaceEngine("mark" if model == "mark" else "claire"),
+                              speech.voices, voice_owner=owner)
                 state.stop = stopping
                 state.static = prepare_variant(state.engine, model)
                 state.appearance = config
@@ -407,4 +412,8 @@ def host(path, *, model="claire", colors=None, voice=None, performance_mode=Fals
                     raise RuntimeError("Owning manager exited while this head was starting.")
                 run_desktop(state, bridge)
             finally:
-                speech.close()
+                try:
+                    speech.close()
+                finally:
+                    if owner:
+                        owner.close()

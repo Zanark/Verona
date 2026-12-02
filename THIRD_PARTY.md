@@ -22,10 +22,10 @@ sample scene or Windows voice is bundled in this repository.
   as data; Verona does not execute MEL, load Maya plug-ins or resolve references.
 - NumPy 2.3.5: BSD-3-Clause and the notices in its installed distribution.
 - ONNX Runtime 1.23.2: MIT and its installed third-party notices.
-- Windows System.Speech/SAPI and installed voices are existing OS components,
-  governed by their Microsoft terms. Verona escapes plain text into application-
-  owned SSML for bounded local prosody. User SSML, voice cloning and cloud speech
-  are not supported.
+- Archived Windows System.Speech/SAPI support used existing OS components,
+  governed by their Microsoft terms. Its source snapshots under
+  `archive/windows-speech` are inactive. Current speech is Kokoro-only.
+  User SSML, voice cloning and cloud speech are not supported.
 - The browser renderer uses built-in WebGL2 and HTML audio, without a CDN or JS package.
 - The optional desktop shell pins Electron 45.3.1 (MIT) and its transitive setup
   dependencies in `desktop/package-lock.json`. The ignored local distribution
@@ -44,9 +44,9 @@ sample scene or Windows voice is bundled in this repository.
   README screenshots/GIFs show the actual renderer using native-derived Claire
   geometry and a synthetic greeting; the model/sample terms above still apply.
 
-## Optional offline neural voices (vr-68)
+## Offline neural voices (vr-68, required active provider since vr-105)
 
-Explicit optional setup in `requirements-local-voices.txt` and
+Explicit setup in `requirements-local-voices.txt` and
 `scripts/fetch_local_voices.py` adds Kokoro v1.0 INT8 and a shared style bundle,
 not bundled model/native binaries. Runtime synthesis is local and never
 downloads assets. [Research and exact hashes](docs/research/local-voices.md)
@@ -66,7 +66,7 @@ record the source, selected English catalog and qualification boundaries.
   joblib (BSD-3-Clause), attrs (MIT), dlinfo (MIT) and typing-extensions (PSF).
   Existing NumPy/ORT pins remain unchanged.
 
-The optional stack is not wholly Apache/MIT. Local use and a source/setup
+The voice stack is not wholly Apache/MIT. Local use and a source/setup
 repository are not a blanket grant to distribute a combined binary product.
 A child-process boundary is not a legal determination about copyleft.
 Any future bundled installer/model distribution requires its own applicable

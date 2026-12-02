@@ -37,9 +37,10 @@ Use the prepared CPU Python and a **new private directory**:
 
 Open the printed absolute `index.html` path with its WAVs beside it. Nothing
 autoplays; starting another voice pauses the previous one, and Stop resets all.
-The installed catalog varies by machine. This checkout exported31samples:
-David/Hazel/Zira and28optional Kokoro styles, all using the same fixed synthetic
-line and neutral settings. It is not a history of every voice selected in chats.
+New reports contain only the installed28Kokoro styles, including their upstream
+female/male labels, with the same fixed synthetic line and neutral settings.
+The earlier31-sample Windows/Kokoro report remains historical. This is not a
+history of every voice selected in chats.
 
 Export uses one isolated worker, synthesizing serially with one lazy Kokoro
 model. It does not change head settings, but still consumes CPU/RAM: coordinate
@@ -281,10 +282,11 @@ Only the head canvas fades, so its controls remain accessible even at 0%.
 Settings are RAM-only. The model/clip remain warm; close an unused head to
 release its full process memory. [Details](chapters/11-autonomous-idle-life.md#let-a-silent-head-sleep-vr-73).
 
-### Optional 28-voice offline pack
+### Kokoro-only 28-voice offline pack
 
-The prepared checkout exposes 28 Kokoro English styles in addition to its
-three Windows voices. On another machine the Windows count can differ.
+The prepared checkout exposes28Kokoro English styles:15female-labelled and
+13male-labelled by the upstream pack, independent of the face model.
+Microsoft speech is archived, not selectable or an automatic fallback.
 Explicit setup, from this checkout, using its existing CPU environment:
 
 ```powershell
@@ -296,11 +298,13 @@ Explicit setup, from this checkout, using its existing CPU environment:
 Setup fetches about 115 MiB of pinned model/style files into
 `.local\models\kokoro-v1.0`. Runtime never installs packages, downloads assets
 or sends speech text to a service. Restart an owned head normally to refresh
-its voice catalog; do not interrupt somebody else's session. Missing optional
-setup leaves Windows voices available and displays setup guidance.
+its voice catalog; do not interrupt somebody else's session. Missing setup
+fails explicitly with setup guidance; runtime never substitutes Windows speech.
 
-New manager-created heads reserve unused voices, preferring Kokoro. Cards show
-the current voice; a deliberate manually shared choice is marked. Select
+New heads reserve unused Kokoro voices. OS-held per-style locks also reject
+collisions from direct hosts, live settings and speech overrides; this is not
+just a manager inventory preference. Shared chats on the same head intentionally
+share its voice. Cards show the current voice. Select
 **Voice** in that head's controls, or request an unused startup voice:
 
 ```powershell
@@ -309,9 +313,27 @@ the current voice; a deliberate manually shared choice is marked. Select
 
 The CLI's omitted `say --voice` respects the current native selection. All 28
 styles use one lazy CPU model per local-speaking head, not one model per voice.
-One child is reused between styles and released on subsequent Windows synthesis
-or host close. Several warm neural-speaking heads still multiply memory costs.
-Windows remains the lower-setup-cost option; these voices are not instant.
+One child is reused between styles and released on host close. Several warm
+neural-speaking heads still multiply memory costs; these voices are not instant.
+
+A voice change pauses/discards the old clip and preview before reserving the
+new style; occupied choices fail and leave the selected voice unchanged.
+Native controls wait for server confirmation, not just a changed dropdown.
+After a lost response the page inspects the authoritative selection; failed
+inspection blocks speech until inspected/reloaded, never retries the mutation.
+Overrides and cached playback reserve their styles too. A head can retain
+selection plus one clip and preview voice (one additional pending style while
+generating); replacing/clearing those releases unreferenced styles. Failed
+generation releases its pending reservation, not the selected voice.
+Normal close/process exit releases OS locks; retained lock files are normal
+and must not be deleted to bypass occupancy. All cooperating updated heads
+under the same Windows account use the same local registry. This is not a
+security boundary against other code or independently exported audio.
+
+An incompatible live head or uncertain descriptor owner blocks unsafe
+adoption. Coordinate explicit upgrade/close; never restart another chat.
+Already-running managers/heads do not acquire imported Python changes merely
+because source or the skill was updated. Older releases keep their old policy.
 
 Kokoro supports speed, bass and treble; unsupported pitch/emphasis visibly
 reset to 0/none and become unavailable. API attempts to use them fail, rather
@@ -874,14 +896,16 @@ does not rebuild an already-running engine. Speech/clip RAM is discarded on stop
 
 ## Fresh-clone setup
 
-Requires Windows, Python (qualified here on 3.13), an installed English desktop
-System.Speech voice, and a current WebGL2-capable browser (qualified in Edge).
+Requires Windows, Python (qualified here on 3.13), the explicitly installed
+Kokoro pack and a current WebGL2-capable browser (qualified in Edge).
 Review [third-party terms](../THIRD_PARTY.md) before downloading model/sample data.
 
 ```powershell
 python -m venv .local\cpu-env
 .\.local\cpu-env\Scripts\python.exe -m pip install -r requirements-cpu.txt
 .\.local\cpu-env\Scripts\python.exe -m scripts.fetch_claire_model
+.\.local\cpu-env\Scripts\python.exe -m pip install -r requirements-local-voices.txt
+.\.local\cpu-env\Scripts\python.exe scripts\fetch_local_voices.py
 .\.local\cpu-env\Scripts\python.exe -m verona --open
 ```
 
@@ -931,7 +955,7 @@ The research recommends a deformable 3D face with audio-clocked playback.
 The owner selected free/local operation on this AMD machine. The official
 Audio2Face SDK requires NVIDIA hardware, but a custom ONNX CPU experiment now
 first executed the Mark v2.3 network and reconstructed native skin vertices locally.
-Installed Windows voices now produce real local speech and complete learned
+Kokoro voices now produce real local speech and complete learned
 Claire v2.3.1 skin clips using matching native-derived topology. A loopback-only browser
 renders those clips with audio-clocked interpolation. Full SDK postprocessing
 and articulation acceptance remain separate from this functional qualification.
@@ -939,12 +963,12 @@ and articulation acceptance remain separate from this functional qualification.
 ## Generate a text clip
 
 ```powershell
-.\.local\cpu-env\Scripts\python.exe -m verona.generate --text "Hey, how are you?" --pitch 2 --rate 1 --bass 2 --output .local\my-first-clip
+.\.local\cpu-env\Scripts\python.exe -m verona.generate --text "Hey, how are you?" --rate 1 --bass 2 --output .local\my-first-clip
 ```
 
 Use a new output directory. This writes audio, complete motion and mesh data;
-it is an explicit export command, not the browser launcher. No extra TTS model
-or Python package is required.
+it is an explicit export command, not the browser launcher. The same explicit
+Kokoro setup is required; Microsoft speech is not a fallback.
 See [chapter 07](chapters/07-hazel-claire-and-performance.md) and
 [third-party terms](../THIRD_PARTY.md).
 

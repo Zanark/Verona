@@ -108,6 +108,7 @@ class SessionManager:
                         continue
                     raise RuntimeError("An existing head omitted its voice; inspect it before creating another.")
                 used_voices.add(selected)
+                used_voices.update(status.get("reservedVoices", []))
                 if owned and status.get("ready"):
                     owned["voice"] = selected
             used_voices.update(record["voice"] for record in self.children.values()
@@ -198,6 +199,9 @@ class SessionManager:
                 raise RuntimeError("Head belongs to another or lost broker; coordinate its owner, not a takeover.")
             if not status.get("ready") or type(status.get("sharing")) is not bool:
                 raise RuntimeError("Existing head must be ready and support sharing; do not restart it automatically.")
+            if status.get("voiceOwnership") != 1:
+                raise RuntimeError("Existing head predates exclusive Kokoro voices; coordinate its explicit "
+                                   "close/upgrade. No head was restarted or substituted.")
             self.shared_keys.setdefault(name, secrets.token_urlsafe(32))
             result = self._head_call(name, {"action": "share", "brokerKey": self.shared_keys[name]})
             if result.get("state") != "shared":
@@ -377,7 +381,8 @@ class SessionManager:
         if required is None or not required <= set(value) or set(value) - required - optional:
             raise ValueError("Invalid manager action fields.")
         if action == "status":
-            return {"ready": True, "manager": True}
+            return {"ready": True, "manager": True,
+                    "voiceProvider": "kokoro", "voiceOwnership": 1}
         if action == "list":
             from .maintenance import retired_names
             with self.shared_lock:

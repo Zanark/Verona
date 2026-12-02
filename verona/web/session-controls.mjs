@@ -66,7 +66,7 @@ export function attachSessionControls(desktop, failure) {
   const observer = new MutationObserver(changed);
   observer.observe(document.body, {subtree: true, attributes: true,
     attributeFilter: ["disabled", "hidden"]});
-  const apply = settings => {
+  const apply = async settings => {
     const available = new Map(elements().map(element => [element.id, element]));
     const updates = Object.entries(settings).map(([id, value]) => {
       const element = available.get(id);
@@ -92,6 +92,10 @@ export function attachSessionControls(desktop, failure) {
       return [element, value];
     });
     for (const [element, value] of updates) {
+      if (element.id === "voice") {
+        await window.veronaVoice.select(value);
+        continue;
+      }
       if (element.type === "checkbox") element.checked = value;
       else element.value = value;
       element.dispatchEvent(new Event("input", {bubbles: true}));
@@ -131,7 +135,7 @@ export function attachSessionControls(desktop, failure) {
       }
       try {
         if (!["zoom", "head-opacity", "pin-overlay"].includes(id)) throw Error("Unknown head menu control.");
-        apply({[id]: id === "pin-overlay" ? value : String(value)});
+        await apply({[id]: id === "pin-overlay" ? value : String(value)});
         await desktop.menuResult({requestId, state: snapshot()});
       } catch (error) {
         failure(error);

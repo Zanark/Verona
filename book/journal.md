@@ -5,6 +5,36 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-02 - A voice belongs to a head, not an inventory guess (vr-105)
+
+After listening, the owner chose Kokoro-only use, asked to archive Microsoft
+speech and required distinct voices across physical heads. The 28 existing
+English styles retain their upstream 15 female/13 male labels, independent
+of head geometry. The old Windows implementation is preserved as inactive
+source, not a runtime switch or missing-pack fallback. One lazy Kokoro worker
+now serves each native or browser head; changing styles reuses its model.
+
+An inventory preference cannot prevent two processes selecting simultaneously
+or a later dropdown/override collision. `VoiceOwner.reserve` holds an OS lock
+per exact style. Selected, clip, preview and pending references share bounded
+handles, so even cached playback cannot borrow another head's voice. Startup
+reserves before expensive face loading; failed preparation and close release
+ownership. Legacy/unknown owners require explicit coordination, not restart.
+
+The renderer clears old playable audio before requesting a new selection.
+Native acknowledgement awaits the server result rather than the DOM edit.
+Occupied choices preserve selection; lost responses trigger read-only
+inspection, and unresolved state blocks speech instead of mutation replay.
+The isolated 173-test suite covers concurrent claims, cross-process crash
+release, cached/override admission, startup failure and active-request guards.
+Real Chromium checks exercise both native-control layouts and actual selection
+logic with occupied/lost/uninspectable outcomes. A two-style actual-pack probe
+reuses one model and exits its whole interpreter tree within bounded waits,
+without saving audio. Early immediate wrapper-exit assertions and one fixture
+syntax failure remain retained receipts, not erased successes. This is
+technical qualification, not new independent listening acceptance, a universal
+latency promise or a new frozen edition/release.
+
 ## 2026-12-02 - Name the speaker before the update (vr-104)
 
 A shared mouth saves duplicate warm resources but hides which conversation is

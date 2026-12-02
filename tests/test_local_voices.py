@@ -55,31 +55,33 @@ class LocalVoiceTests(unittest.TestCase):
         second = choose_session_voice(voices, used | {first})
         self.assertNotEqual(first, second)
         self.assertTrue(first.startswith("Kokoro "))
-        self.assertEqual(choose_session_voice(voices, set(), "Microsoft Hazel Desktop"),
-                         "Microsoft Hazel Desktop")
-        for requested in (first, "absent", False):
+        for requested in (first, "absent", False, "Microsoft Hazel Desktop"):
             with self.assertRaises(ValueError):
                 choose_session_voice(voices, used | {first}, requested)
         with self.assertRaisesRegex(ValueError, "All installed voices"):
             choose_session_voice(voices, {v["name"] for v in voices})
 
-    def test_unsupported_local_controls_fail_without_affecting_windows_settings(self):
+    def test_unsupported_controls_and_archived_provider_fail(self):
         for settings in (VoiceSettings(pitch=1), VoiceSettings(emphasis="strong")):
             with self.assertRaisesRegex(ValueError, "not pitch/emphasis"):
                 validate_voice_settings("Kokoro Heart", settings)
-            validate_voice_settings("Microsoft Hazel Desktop", settings)
+            with self.assertRaisesRegex(ValueError, "archived"):
+                validate_voice_settings("Microsoft Hazel Desktop", settings)
         validate_voice_settings("Kokoro Heart", VoiceSettings(rate=2, bass=1, treble=-1))
 
-    def test_windows_path_closes_previously_selected_local_worker(self):
+    def test_archived_provider_fails_without_sending_a_worker_request(self):
         from verona.agent_speech import SpeechWorker
         worker = SpeechWorker.__new__(SpeechWorker)
-        worker.local = False
-        worker.local_worker = Mock()
-        child = worker.local_worker
         worker.voices = [{"name": "Windows", "culture": "en-US"}]
         worker._call = Mock(return_value={"pcm": "AAA="})
-        result = worker.synthesize("test", "Windows", worker.voices, VoiceSettings())
-        child.close.assert_called_once()
-        self.assertIsNone(worker.local_worker)
-        self.assertEqual(result.voice, "Windows")
-        self.assertNotIn("text", worker._call.call_args.args[0])
+        with self.assertRaisesRegex(ValueError, "archived"):
+            worker.synthesize("test", "Windows", worker.voices, VoiceSettings())
+        worker._call.assert_not_called()
+
+    def test_missing_pack_fails_before_spawning_any_speech_provider(self):
+        from verona.agent_speech import SpeechWorker
+        with patch("verona.speech.local_voice_catalog", return_value=[]), patch(
+                "verona.agent_speech.subprocess.Popen") as spawn:
+            with self.assertRaisesRegex(RuntimeError, "no fallback"):
+                SpeechWorker()
+        spawn.assert_not_called()

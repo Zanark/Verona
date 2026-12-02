@@ -31,11 +31,11 @@ class SessionTests(unittest.TestCase):
                         "verona.manager.subprocess.Popen") as spawn, patch("builtins.print"):
                     spawn.return_value.poll.return_value = None
                     manager = SessionManager()
-                    manager.voices = [{"name": "Windows", "culture": "en-US"}]
+                    manager.voices = [{"name": "Kokoro Heart", "culture": "en-US"}]
                     if process == "exited":
                         result = manager.create("new-head", "claire", {})
                         self.assertEqual(result["exitedSessions"], ["old-external"])
-                        self.assertEqual(result["voice"], "Windows")
+                        self.assertEqual(result["voice"], "Kokoro Heart")
                         spawn.assert_called_once()
                     else:
                         with self.assertRaises(AgentError):
@@ -159,7 +159,7 @@ assert not any(name in sys.modules for name in (
                 "verona.manager.subprocess.Popen") as spawn:
             spawn.return_value.poll.return_value = None
             manager = SessionManager()
-            manager.voices = [{"name": "Windows", "culture": "en-US"}]
+            manager.voices = [{"name": "Kokoro Heart", "culture": "en-US"}]
             for value in ("true", 1, None):
                 with self.assertRaises(ValueError):
                     manager.command({"action": "create", "session": "bad", "model": "claire",
@@ -207,7 +207,7 @@ assert not any(name in sys.modules for name in (
                 "verona.manager.subprocess.Popen") as spawn:
             spawn.return_value.poll.return_value = None
             manager = SessionManager()
-            manager.voices = [{"name": "Windows", "culture": "en-US"}]
+            manager.voices = [{"name": "Kokoro Heart", "culture": "en-US"}]
             for value in ("true", 1, None):
                 with self.assertRaises(ValueError):
                     manager.command({"action": "create", "session": "bad", "model": "claire",
@@ -384,7 +384,7 @@ assert not any(name in sys.modules for name in (
             private_descriptor(session_path("external"), {
                 "version": 1, "port": 12345, "token": "a" * 43, "pid": 42, "instance": "b" * 32})
             manager = SessionManager()
-            manager.voices = [{"name": "Windows", "culture": "en-US"}]
+            manager.voices = [{"name": "Kokoro Heart", "culture": "en-US"}]
             with patch("verona.manager.call", return_value={"ready": True}):
                 with self.assertRaisesRegex(RuntimeError, "omitted its voice"):
                     manager.create("new", "claire", {})

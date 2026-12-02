@@ -1,5 +1,11 @@
 # 10 - A transparent desktop without a second speech system
 
+**Current voice policy (vr-105):** [chapter07](07-hazel-claire-and-performance.md#kokoro-only-speech-and-exclusive-voice-ownership-vr-105)
+supersedes older Windows/optional-Kokoro and manual-collision descriptions.
+Only Kokoro is active; physical heads hold exclusive style locks. Native
+voice changes await confirmed ownership, and incompatible old heads are not
+silently adopted or restarted. Shared chats still share one head and FIFO.
+
 ## Attribute the chat, not the shared mouth (vr-104)
 
 The owner asked to hear which Agency session sent each voice update, using

@@ -12,9 +12,9 @@ from verona.voice_report import SAMPLE, export_report
 class VoiceReportTests(unittest.TestCase):
     def test_isolated_export_keeps_failures_visible_and_reuses_one_worker(self):
         class Worker:
-            voices = [{"name": "Kokoro Michael", "culture": "en-US"},
-                      {"name": "<Windows & fixture>", "culture": "en-GB"},
-                      {"name": "Broken fixture", "culture": "en-US"}]
+            voices = [{"name": "Kokoro Michael", "culture": "en-US", "style": "male"},
+                      {"name": "<Kokoro & fixture>", "culture": "en-GB", "style": "female"},
+                      {"name": "Broken fixture", "culture": "en-US", "style": "male"}]
             calls = []
             closed = False
 
@@ -42,7 +42,7 @@ class VoiceReportTests(unittest.TestCase):
             self.assertEqual(rows[1]["error"], "Unavailable <fixture>")
             self.assertEqual(json.loads((output / "manifest.json").read_text())["voices"], rows)
             page = (output / "index.html").read_text()
-            self.assertIn("&lt;Windows &amp; fixture&gt;", page)
+            self.assertIn("&lt;Kokoro &amp; fixture&gt;", page)
             self.assertIn("Unavailable &lt;fixture&gt;", page)
             self.assertEqual(page.count("<audio controls"), 2)
             self.assertNotIn("autoplay", page)

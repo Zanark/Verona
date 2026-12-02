@@ -7,7 +7,6 @@ import unittest
 from unittest.mock import patch
 import wave
 import weakref
-import xml.etree.ElementTree as ET
 
 from verona import speech
 from verona.appearance import claire_eyes, claire_hair, native_hair_scale, verona_rest_shape
@@ -280,19 +279,12 @@ class MeshTests(unittest.TestCase):
 
 
 class SpeechTests(unittest.TestCase):
-    def test_settings_validate_ranges_and_markup_escapes_text(self):
+    def test_settings_validate_ranges(self):
         for value in (None, [], {"pitch": True}, {"pitch": 9}, {"rate": -6},
                       {"bass": 6.1}, {"treble": float("nan")}, {"emphasis": "unknown"},
                       {"ssml": "<audio src='https://invalid/'/>"}):
             with self.assertRaises(ValueError):
                 speech.VoiceSettings.parse(value)
-        text = '</emphasis><audio src="https://invalid/"> & hello'
-        settings = speech.VoiceSettings.parse({"pitch": 4, "rate": 2, "emphasis": "strong"})
-        root = ET.fromstring(speech.speech_markup(text, "en-GB", settings))
-        ns = "{http://www.w3.org/2001/10/synthesis}"
-        self.assertEqual(root.find(ns + "prosody").get("pitch"), "+4st")
-        self.assertEqual(root.find(".//" + ns + "emphasis").text, text)
-        self.assertIsNone(root.find(".//" + ns + "audio"))
 
     def test_tone_changes_frequency_balance_without_time_stretch_or_clipping(self):
         t = np.arange(16000) / 16000
@@ -306,10 +298,11 @@ class SpeechTests(unittest.TestCase):
         self.assertLessEqual(np.abs(np.frombuffer(speech.shape_tone(loud, 6, 6), dtype="<i2")).max(), 32113)
         self.assertEqual(speech.shape_tone(raw, 0, 0), raw)
 
-    def test_hazel_is_preferred_without_reordering_the_installed_voices(self):
-        voices = [{"name": "other"}, {"name": "Microsoft Hazel Desktop"}]
-        self.assertEqual(speech.preferred_voice(voices), "Microsoft Hazel Desktop")
-        self.assertEqual(speech.preferred_voice(voices[:1]), "other")
+    def test_kokoro_is_required_without_reordering_the_installed_voices(self):
+        voices = [{"name": "other"}, {"name": "Kokoro Heart"}]
+        self.assertEqual(speech.preferred_voice(voices), "Kokoro Heart")
+        with self.assertRaisesRegex(RuntimeError, "archived"):
+            speech.preferred_voice(voices[:1])
         self.assertEqual(voices[0]["name"], "other")
 
     def test_text_validation_rejects_empty_oversized_and_invalid_unicode(self):
@@ -318,36 +311,22 @@ class SpeechTests(unittest.TestCase):
                 speech.validate_text(value)
         self.assertEqual(speech.validate_text("  Hey!\nHow are you?  "), "Hey!\nHow are you?")
 
-    def test_user_text_is_json_data_not_powershell_code_or_environment(self):
+    def test_user_text_is_plain_json_data_not_ssml_or_powershell_code(self):
+        from verona.agent_speech import SpeechWorker
+        from unittest.mock import Mock
         text = "'; Write-Output HACKED; # <speak>hello</speak>"
-        response = type("Completed", (), {"returncode": 0, "stdout": '{"ok":true}', "stderr": ""})()
-        with (
-            patch.object(Path, "is_file", return_value=True),
-            patch.dict("os.environ", {"GH_TOKEN": "fixture-only-not-a-real-credential"}),
-            patch.object(speech.subprocess, "run", return_value=response) as run,
-        ):
-            speech.speech_command({"text": text})
-        args, kwargs = run.call_args
-        self.assertEqual(args[0][-1], speech.SCRIPT)
-        self.assertNotIn(text, args[0])
-        self.assertEqual(json.loads(kwargs["input"])["text"], text)
-        self.assertNotIn("GH_TOKEN", kwargs["env"])
-        self.assertFalse(kwargs.get("shell", False))
+        worker = SpeechWorker.__new__(SpeechWorker)
+        worker.voices = [{"name": "Kokoro Heart"}]
+        worker._call = Mock(return_value={"pcm": "AAA="})
+        worker.synthesize(text, "Kokoro Heart", worker.voices, speech.VoiceSettings())
+        payload = worker._call.call_args.args[0]
+        self.assertEqual(json.loads(json.dumps(payload))["text"], text)
+        self.assertEqual(set(payload), {"action", "voice", "text", "settings"})
 
     def test_synthesis_preserves_audio_time_and_adds_explicit_silence(self):
         raw = np.array([1000, -1000] * 800, dtype="<i2").tobytes()
 
-        def fake_speech(request):
-            Path(request["output"]).write_bytes(speech.package_pcm(raw))
-            return {"ok": True}
-
-        with (
-            tempfile.TemporaryDirectory() as directory,
-            patch.object(speech, "ROOT", Path(directory)),
-            patch.object(speech, "speech_command", side_effect=fake_speech),
-        ):
-            result = speech.synthesize("hello", "fixture", [{"name": "fixture"}])
-            self.assertEqual(list((Path(directory) / ".local" / "work").iterdir()), [])
+        result = speech.finish_speech(raw, "Kokoro Heart", speech.VoiceSettings())
         start = speech.LEAD_SAMPLES * 2
         self.assertEqual(result.pcm[start:start + len(raw)], raw)
         self.assertEqual(result.pcm[:start], bytes(start))
@@ -357,7 +336,7 @@ class SpeechTests(unittest.TestCase):
             self.assertEqual(wav.readframes(wav.getnframes()), result.pcm)
 
     def test_unknown_voice_is_not_silently_substituted(self):
-        with patch.object(speech, "speech_command") as run:
+        with patch("verona.agent_speech.SpeechWorker") as run:
             with self.assertRaisesRegex(ValueError, "installed"):
                 speech.synthesize("hello", "missing", [{"name": "fixture"}])
         run.assert_not_called()

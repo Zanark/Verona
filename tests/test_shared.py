@@ -190,7 +190,7 @@ class SharedTests(unittest.TestCase):
             private_descriptor(path, descriptor)
             manager = SessionManager()
             with patch("verona.manager.subprocess.Popen") as spawn, patch.object(
-                    manager, "inspect", return_value={"ready": True, "sharing": False}), patch.object(
+                    manager, "inspect", return_value={"ready": True, "sharing": False, "voiceOwnership": 1}), patch.object(
                     manager, "_head_call", return_value={"state": "shared"}) as claim:
                 result = manager.join(self.a, self.ta, {}, name="shared")
                 self.assertEqual(result["session"], "shared")
@@ -250,12 +250,21 @@ class SharedTests(unittest.TestCase):
                 manager.join(self.b, self.tb, {"model": "mark"}, name="Ada")
         manager.brokers["Ada"].close()
 
+    def test_legacy_head_without_exclusive_voices_is_not_adopted_or_restarted(self):
+        manager = SessionManager()
+        with patch.object(manager, "inspect", return_value={"ready": True, "sharing": False}), patch.object(
+                manager, "_head_call") as dispatch:
+            with self.assertRaisesRegex(RuntimeError, "predates exclusive Kokoro"):
+                manager.join(self.a, self.ta, {}, name="Arlo")
+        dispatch.assert_not_called()
+        self.assertEqual(manager.memberships, {})
+
     def test_choice_timeout_empty_inventory_names_and_explicit_reuse(self):
         manager = SessionManager()
         def create(name, *args, **kwargs):
             manager.children[name] = {"voice": "Fixture", "process": Mock(poll=Mock(return_value=None))}
         with patch.object(manager, "create", side_effect=create) as spawn, patch.object(
-                manager, "inspect", return_value={"ready": True, "sharing": False}), patch.object(
+                manager, "inspect", return_value={"ready": True, "sharing": False, "voiceOwnership": 1}), patch.object(
                 manager, "list", return_value=[]) as inventory:
             first = manager.join(self.a, self.ta, {})
             self.assertEqual(first["session"], "Ada")

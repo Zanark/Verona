@@ -31,7 +31,7 @@ def main() -> None:
     try:
         server.serve_forever(poll_interval=0.25)
     except KeyboardInterrupt:
-        print("\nStopping Verona; a current Windows speech step may take up to 45 seconds.", flush=True)
+        print("\nStopping Verona; a current Kokoro speech step may take up to 45 seconds.", flush=True)
     finally:
         state.stop.set()
         server.server_close()

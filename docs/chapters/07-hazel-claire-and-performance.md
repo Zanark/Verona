@@ -1,8 +1,8 @@
 # 07 - Editable Hazel, matching Claire and measured performance
 
-**Current voice contract:** [vr-68 below](#distinct-offline-voices-and-session-allocation-vr-68)
-adds optional local Kokoro styles while retaining Windows speech; older
-Windows-only descriptions remain historical.
+**Current voice contract:** [vr-105 below](#kokoro-only-speech-and-exclusive-voice-ownership-vr-105)
+supersedes vr-68's optional/mixed-provider policy. Older Windows-only and
+Windows-plus-Kokoro descriptions and measurements remain historical.
 **Current resource contract:** [vr-57 below](#selected-head-resource-ownership-vr-57)
 audits the earlier five-head runtime; [vr-65/66 below](#native-model-selection-and-bounded-transfer-batches-vr-6566)
 extend its ownership contract to six choices and four shared views. The vr-08 measurements that
@@ -11,6 +11,62 @@ follow remain historical, not current latency or memory promises.
 **Idle warm sleep (vr-73):** [chapter11](11-autonomous-idle-life.md#let-a-silent-head-sleep-vr-73)
 adds fixed 10% idle / 100% speaking opacity and event-driven suspension.
 The measurements below are new, separate from the older startup/latency probes.
+
+## Kokoro-only speech and exclusive voice ownership (vr-105)
+
+The owner selected Kokoro after listening to the voices, asked to archive
+Microsoft speech for possible later reuse, and required different physical
+heads to use different voices. `local_voices.voice_metadata` preserves the
+upstream15female/13male labels across28English styles. Those labels do not
+select a face model or establish human identity or perceptual uniqueness.
+
+`speech.installed_voices` is metadata-only and advertises only the installed
+Kokoro pack. Missing setup fails, without Windows enumeration, provider
+fallback or runtime downloads. `agent_speech.SpeechWorker` owns one Python
+worker, not a Windows parent plus a second Kokoro worker. Its metadata
+handshake loads no neural stack; `LocalSynthesizer.synthesize` verifies pinned
+assets and lazily loads the same CPU model used across styles. PCM validation,
+EQ, silence padding and the audio-clocked face remain unchanged. EOF is sent
+before bounded teardown so Windows interpreter wrappers can exit gracefully.
+Pitch/emphasis stay reset/disabled; speed/EQ remain supported.
+
+Inventory-then-create alone cannot enforce exclusivity across independent
+processes or live changes. `voice_ownership.VoiceOwner.reserve` therefore
+holds a nonblocking OS byte lock per exact Kokoro style ID, using the existing
+manager-recovery lock pattern. The process owns the handle, not a guessed PID
+or deletable metadata claim. New automatic allocation tries unused styles;
+explicit occupied choices fail. Lock files remain after release and are never
+deleted to recover a voice. Startup reserves before expensive face loading.
+An incompatible live head or uncertain old descriptor owner blocks adoption;
+only confirmed exited owners with pre-request connection failure are excluded
+and reported without deleting descriptors or restarting anything.
+
+`Handler.do_POST` reserves even before a complete-cache hit, including an
+explicit override. Selected voice, one replayable clip, one preview and at
+most one in-flight style are reference slots over the same bounded handles.
+Failures discard the pending slot; replacing/clearing audio releases only
+unreferenced styles. A voice still belonging to a replayable result cannot be
+given to another head. Shared clients are not heads: they intentionally use
+their physical head's selection and existing FIFO.
+
+`app.selectVoice` stops/discards old playable audio before the protected
+selection request. Occupied choices preserve the selected voice; a lost
+response triggers read-only inspection, never another selection. If inspection
+fails, speech is blocked until explicit inspection/reload. Both native
+configuration and menu acknowledgement await the asynchronous control result
+through `session-controls.apply` and `agent-player.startAgent`, rather than
+mistaking a changed dropdown for a successful reservation. A confirmed change
+clears server replay caches and releases the previous unreferenced style.
+Native job admission/cancellation/uncertainty remain independently scoped.
+
+Normal close releases handles after owned audio/server teardown; process exit
+also releases OS locks. This protects cooperating updated heads sharing this
+Windows account's registry, not arbitrary code, old uncooperative runtimes,
+other accounts or exported recordings. Already-running imported modules do
+not update themselves. Archived source snapshots live under
+`archive/windows-speech`, requiring a new explicit restoration decision and
+qualification; no runtime switch activates them. Historical voice reports,
+frozen books and release tags are unchanged.
 
 ## Measured idle performance mode (vr-73)
 

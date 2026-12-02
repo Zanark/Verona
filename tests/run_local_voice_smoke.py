@@ -74,8 +74,7 @@ def main():
     worker = SpeechWorker()
     process_ids = None
     try:
-        assert worker.local_worker is None
-        windows = next(row["name"] for row in worker.voices if row.get("provider") != "kokoro")
+        assert all(row["provider"] == "kokoro" for row in worker.voices)
         selected = [row for row in voice_metadata() if not args.voice or row["name"] in args.voice]
         for voice in selected:
             started = time.perf_counter()
@@ -87,19 +86,19 @@ def main():
             samples = np.frombuffer(speech.pcm, dtype="<i2")
             assert .5 < speech.seconds <= 25
             assert np.max(np.abs(samples.astype(np.int32))) > 300
-            process_ids = owned_process_ids(worker.local_worker.process.pid)
+            process_ids = owned_process_ids(worker.process.pid)
             resources = [{"pid": pid, **process_resources(pid)} for pid in process_ids]
             report["cases"].append({"voice": voice["name"], "culture": voice["culture"],
                                     "seconds": speech.seconds,
                                     "synthesisSeconds": elapsed,
                                     "pcmSha256": hashlib.sha256(speech.pcm).hexdigest(),
-                                    "workerPid": worker.local_worker.process.pid,
+                                    "workerPid": worker.process.pid,
                                     "resources": resources,
                                     "treePrivateBytes": sum(row["privateBytes"] for row in resources)})
             save()
         assert len({row["pcmSha256"] for row in report["cases"]}) == len(selected)
         assert len({row["workerPid"] for row in report["cases"]}) == 1
-        child = worker.local_worker.process
+        child = worker.process
         before = sum(process_resources(pid)["cpuSeconds"] for pid in process_ids)
         time.sleep(1.5)
         after = sum(process_resources(pid)["cpuSeconds"] for pid in process_ids)
@@ -113,15 +112,18 @@ def main():
         try:
             if not all(handles):
                 raise ctypes.WinError(ctypes.get_last_error())
-            speech = worker.synthesize("The Windows voice is still available.", windows, worker.voices, VoiceSettings())
-            assert speech.voice == windows and child.poll() is not None and worker.local_worker is None
-            assert all(kernel.WaitForSingleObject(handle, 0) == 0 for handle in handles)
+            worker.close()
+            assert child.poll() is not None
+            exits = [kernel.WaitForSingleObject(handle, 5000) for handle in handles]
+            report["processExitWaitResults"] = exits
+            save()
+            assert all(result == 0 for result in exits)
         finally:
             for handle in handles:
                 if handle:
                     kernel.CloseHandle(handle)
         report.update(completed=True, newVoiceCount=len(selected),
-                      oneLocalChildReused=True, localChildReleasedOnWindows=True,
+                      oneLocalChildReused=True, localChildReleasedOnClose=True,
                       entireLocalProcessTreeExited=True)
         save()
     finally:

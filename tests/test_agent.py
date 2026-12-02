@@ -90,7 +90,7 @@ class AgentTests(unittest.TestCase):
 
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
-        self.state = State(FixtureEngine(), [{"name": "fixture", "culture": "en-US"}])
+        self.state = State(FixtureEngine(), [{"name": "Kokoro Heart", "culture": "en-US"}])
         self.bridge = AgentBridge(self.state, Path(self.directory.name) / "session.json", Mock())
         self.state.agent = self.bridge
         self.sent = []
@@ -210,12 +210,23 @@ class AgentTests(unittest.TestCase):
         self.state.synthesizer = synthesize
         with patch.object(self.state.engine, "generate") as generate:
             status, _ = self.request({
-                "text": "new", "voice": "fixture", "expression": "neutral",
+                "text": "new", "voice": "Kokoro Heart", "expression": "neutral",
                 "intensity": .35, "agentRequestId": self.identifier}, path="/api/generate")
         self.assertEqual(status, 503)
         self.assertIs(self.state.speech, old)
         generate.assert_not_called()
         self.assertFalse(self.state.busy.locked())
+
+    def test_voice_selection_cannot_interrupt_another_active_native_request(self):
+        self.state.voices.append({"name": "Kokoro Bella", "culture": "en-US"})
+        self.assertEqual(self.request(self.say())[0], 200)
+        status, _ = self.request({"voice": "Kokoro Bella"}, path="/api/voice")
+        self.assertEqual(status, 409)
+        self.assertEqual(self.state.default_voice, "Kokoro Heart")
+        status, _ = self.request({"voice": "Kokoro Bella", "agentRequestId": self.identifier},
+                                 path="/api/voice")
+        self.assertEqual(status, 200)
+        self.assertEqual(self.state.default_voice, "Kokoro Bella")
 
     def test_private_descriptor_is_exclusive_bounded_and_never_accepts_arbitrary_urls(self):
         path = Path(self.directory.name) / "test.json"

@@ -1,5 +1,7 @@
 import http.client
 import json
+import os
+import tempfile
 import threading
 import unittest
 from unittest.mock import patch
@@ -7,6 +9,8 @@ from unittest.mock import patch
 from verona.engine import Clip
 from verona.server import LocalServer, State
 from verona.speech import Speech, package_pcm
+from verona.local_voices import voice_metadata
+from verona.voice_ownership import VoiceOwner
 
 import numpy as np
 
@@ -23,7 +27,7 @@ class FixtureEngine:
 
 class LocalServerTests(unittest.TestCase):
     def setUp(self):
-        self.state = State(FixtureEngine(), [{"name": "fixture", "culture": "en-US"}])
+        self.state = State(FixtureEngine(), [{"name": "Kokoro Heart", "culture": "en-US"}])
         self.server = LocalServer(0, self.state)
         self.thread = threading.Thread(
             target=self.server.serve_forever, kwargs={"poll_interval": .01}
@@ -53,7 +57,7 @@ class LocalServerTests(unittest.TestCase):
         return result
 
     def payload(self, **changes):
-        values = {"text": "hello", "voice": "fixture", "expression": "neutral", "intensity": .35}
+        values = {"text": "hello", "voice": "Kokoro Heart", "expression": "neutral", "intensity": .35}
         values.update(changes)
         return json.dumps(values)
 
@@ -240,7 +244,7 @@ class LocalServerTests(unittest.TestCase):
             self.request("POST", "/api/generate", self.payload(expression="happy"))
             self.assertEqual(generate.call_count, 2)
             self.assertEqual(synth.call_count, 1)
-            self.request("POST", "/api/generate", self.payload(voiceSettings={"pitch": 2}))
+            self.request("POST", "/api/generate", self.payload(voiceSettings={"rate": 2}))
             self.assertEqual(synth.call_count, 2)
             self.request("POST", "/api/generate", self.payload())
             self.assertEqual(synth.call_count, 3)
@@ -288,6 +292,68 @@ class LocalServerTests(unittest.TestCase):
                 self.assertEqual(generate.call_count, calls)
                 self.assertEqual(synth.call_count, 1)
             self.assertEqual(generate.call_args.kwargs["expression_gain"], 2)
+
+    def test_occupied_voice_is_rejected_for_settings_overrides_and_cached_audio(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+                os.environ, {"LOCALAPPDATA": directory}):
+            owner = VoiceOwner(voice_metadata(), "Kokoro Heart")
+            other = VoiceOwner(voice_metadata(), "Kokoro Bella")
+            self.state.voice_owner = owner
+            self.state.voices = voice_metadata()
+            try:
+                with patch("verona.server.synthesize") as synth:
+                    for path, data in (
+                        ("/api/voice", json.dumps({"voice": "Kokoro Bella"})),
+                        ("/api/preview", self.payload(voice="Kokoro Bella")),
+                        ("/api/generate", self.payload(voice="Kokoro Bella")),
+                    ):
+                        status, _, body = self.request("POST", path, data)
+                        self.assertEqual(status, 409, body)
+                        self.assertIn(b"another head", body)
+                    synth.assert_not_called()
+                self.assertEqual(owner.voice, "Kokoro Heart")
+                self.assertEqual(self.state.default_voice, "Kokoro Heart")
+                sample = Speech(package_pcm(bytes(1600)), bytes(1600), "Kokoro Heart")
+                with patch("verona.server.synthesize", return_value=sample):
+                    self.assertEqual(self.request("POST", "/api/generate", self.payload())[0], 200)
+                # Even a retained cache without its lease cannot bypass admission.
+                owner.clear("clip")
+                owner.reserve("selected", "Kokoro Emma")
+                other.reserve("selected", "Kokoro Heart")
+                status, _, _ = self.request("POST", "/api/generate", self.payload())
+                self.assertEqual(status, 409)
+            finally:
+                owner.close()
+                other.close()
+                self.state.voice_owner = None
+
+    def test_voice_change_clears_replayable_cache_and_failed_generation_releases_pending_voice(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+                os.environ, {"LOCALAPPDATA": directory}):
+            owner = VoiceOwner(voice_metadata(), "Kokoro Heart")
+            self.state.voice_owner = owner
+            self.state.voices = voice_metadata()
+            try:
+                with patch("verona.server.synthesize", side_effect=RuntimeError("fixture")):
+                    self.assertEqual(self.request(
+                        "POST", "/api/preview", self.payload(voice="Kokoro Bella"))[0], 503)
+                other = VoiceOwner(voice_metadata(), "Kokoro Bella")
+                other.close()
+                sample = Speech(package_pcm(bytes(1600)), bytes(1600), "Kokoro Heart")
+                with patch("verona.server.synthesize", return_value=sample):
+                    self.assertEqual(self.request("POST", "/api/generate", self.payload())[0], 200)
+                status, _, _ = self.request(
+                    "POST", "/api/voice", json.dumps({"voice": "Kokoro Emma"}))
+                self.assertEqual(status, 200)
+                self.assertEqual(self.state.default_voice, "Kokoro Emma")
+                self.assertEqual(owner.voices, ["Kokoro Emma"])
+                self.assertIsNone(self.state.clip)
+                self.assertIsNone(self.state.speech)
+                other = VoiceOwner(voice_metadata(), "Kokoro Heart")
+                other.close()
+            finally:
+                owner.close()
+                self.state.voice_owner = None
 
 
 if __name__ == "__main__":

@@ -1347,7 +1347,20 @@
       "issueStateReason": "COMPLETED",
       "projectStatus": "Done",
       "verified": true
+    },
+    "vr-105": {
+      "source": "TODO/105_KOKORO_EXCLUSIVE_VOICES.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABkiUs2Q",
+      "number": 104,
+      "url": "https://github.com/Zanark/Verona/issues/104",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhNyezQ",
+      "title": "Kokoro-only speech and exclusive physical-head voices",
+      "managedBody": "\n<!-- verona-workstream:vr-105 -->\nWorkstream source: `TODO/105_KOKORO_EXCLUSIVE_VOICES.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-105\nTitle: Kokoro-only speech and exclusive physical-head voices\nStatus: DONE\nMilestone: Archive Microsoft speech; enforce unique Kokoro styles across heads.\nDependencies: vr-68, vr-98, vr-99, vr-104\n\nPurpose:\nThe owner prefers Kokoro, asks to park Microsoft speech for possible future\nrestoration, preserve voice gender labels and prevent two heads sharing a voice.\n\nTasks:\n- [x] Remove active Windows enumeration/synthesis and archive its source.\n- [x] Keep upstream female/male labels independent of head geometry.\n- [x] Enforce OS-held ownership at startup, selection, overrides and cache hits.\n- [x] Qualify concurrency, failure, cleanup, worker and native-control behavior.\n- [x] Update current docs/skills; issue/Project and source publication are\n  separately read back, never inferred from this working-tree projection.\n\nAcceptance criteria:\nOnly the installed28-style Kokoro English pack is selectable; missing setup\nfails explicitly, with no Windows/cloud fallback, downloads or saved speech.\nOne lazy CPU Kokoro model per requesting head is reused across styles.\nDistinct physical heads cannot reserve the same style, including pending and\nreplayable cached audio. Shared chats on one head share its selection.\nRejected changes retain the selected voice; transport uncertainty is inspected,\nnot replayed. Normal close/crash releases OS locks. Unknown/legacy owners block\nunsafe adoption; no live head is restarted or Ada recreated. Gender is upstream\nvoice-pack metadata, not inferred from face appearance or perceptual acceptance.\n\nCompletion evidence:\nAll 173 Python regressions pass in disposable runtime state. Tests cover\nsimultaneous claims, actual cross-process crash release, rejected selection,\noverride/cache admission, pending cleanup, legacy/unknown-owner guards,\nbrowser worker reuse, startup failure and active native-request protection.\nReal Chromium checks cover both control layouts and actual selection logic:\nwait for ownership, reject collision, inspect lost response, block unresolved\nstate and do not replay mutation. Actual Heart/Michael synthesis reuses one\nlazy CPU model, saves no audio and verifies bounded full interpreter-tree exit.\nTwo failed immediate-exit receipts and a fixture syntax failure are retained;\nthe model process exited before an intermediate wrapper signalled, so the\nprobe now checks bounded whole-tree teardown rather than an instantaneous race.\nThree SKILL copies match SHA256\nd6405160d8fe390bd258bac92c910c9216b05e153e90f2245f70244e5020e794;\n392 library public entries verify, only two Verona catalogue rows refreshed.\nExisting reports/releases remain historical and are not rewritten. Source\npublication and an explicitly authorized idle-manager switch have separate\nidentity/readiness checks; no new head, Ada recreation or listening claim.\n\nCompletion log:\n- 2026-12-02: Owner requests Kokoro-only use, archived Microsoft support,\n  gender-labelled voices and no repeated voice across physical heads.\n- 2026-12-02: Implemented and qualified; current docs/skills updated. Issue104\n  and original Project15item retain stable identities;103older mappings kept.\n- 2026-12-02: Live inventory has no live heads; operator explicitly permits\n  restarting only the idle manager, without head creation/reopening.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "projectStatus": "Done",
+      "verified": true
     }
   },
-  "verifiedAt": "2026-12-02T13:34:18.765779+00:00"
+  "verifiedAt": "2026-12-02T15:01:37.129419+00:00"
 }

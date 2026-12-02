@@ -1,5 +1,27 @@
 # Distinct offline voices: research and decision (vr-68)
 
+## Superseding owner decision: Kokoro only (vr-105, December 2)
+
+The owner liked the Kokoro voices and selected them as the only current
+provider, parking Microsoft speech for possible future reuse. Active catalogs,
+workers and new reports expose only28Kokoro English styles. The existing
+15female/13male labels are upstream pack metadata, independent of face shape.
+Archived Microsoft source is inactive under `archive/windows-speech`; missing
+Kokoro setup fails explicitly, with no Windows/cloud fallback or download.
+
+Hard voice ownership replaces the original manual-sharing allowance:
+`VoiceOwner.reserve` holds an OS lock per style for each physical head's
+selection and replayable audio; creation, settings, overrides and cache hits
+cannot duplicate another head's style. Shared chats on one head share its
+voice. The [current mechanism and limits](../chapters/07-hazel-claire-and-performance.md#kokoro-only-speech-and-exclusive-voice-ownership-vr-105)
+explain startup/legacy guards, asynchronous confirmation, uncertainty, bounded
+cache reservations and close/crash release. One lazy Kokoro worker replaces
+the Windows-parent/neural-child pair, without changing the model/style assets.
+
+**Historical evidence below:** vr-68/101's provider choice,31-voice report,
+Windows-switch teardown and measurements describe their actual earlier source.
+They are retained, not current selectable features or new performance claims.
+
 ## Fixed-line listening room (vr-101, December 2)
 
 `verona.voice_report.export_report` explicitly writes a new private HTML/WAV

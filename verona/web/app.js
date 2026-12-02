@@ -1171,6 +1171,43 @@ function clearClip() {
 
 let installedVoiceMetadata = [];
 let voicePackMessage = "";
+let selectedVoice = null, voiceChanging = false, voiceUncertain = false;
+async function selectVoice(voice, agentRequestId = null) {
+  if (voiceUncertain) throw new Error("Voice ownership is uncertain. Inspect this head or reload it before speech.");
+  if (voiceChanging || busy || agentLocked && !agentRequestId) {
+    $("voice").value = selectedVoice;
+    throw new Error("Wait for this head's current operation before changing voice.");
+  }
+  if (voice === selectedVoice) { $("voice").value = voice; return; }
+  voiceChanging = true;
+  $("voice").disabled = true;
+  // Stop and discard replayable audio before releasing its voice reservation.
+  clearClip();
+  clearPreview();
+  try {
+    const result = await (await request("/api/voice", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({voice, ...(agentRequestId ? {agentRequestId} : {})}),
+    })).json();
+    selectedVoice = result.voice;
+    $("voice").value = selectedVoice;
+  } catch (error) {
+    try {
+      const current = await (await request("/api/session")).json();
+      selectedVoice = current.defaultVoice;
+      $("voice").value = selectedVoice;
+    } catch (inspectionError) {
+      voiceUncertain = true;
+      throw new Error(`${error.message} Voice ownership could not be inspected: ${inspectionError.message}. Reload before speech.`);
+    }
+    throw error;
+  } finally {
+    voiceChanging = false;
+    $("voice").disabled = voiceUncertain || busy || agentLocked;
+    syncVoiceControls();
+  }
+}
+window.veronaVoice = {select: selectVoice};
 function syncVoiceControls(locked = false) {
   const voice = installedVoiceMetadata.find(item => item.name === $("voice").value);
   const local = voice?.provider === "kokoro";
@@ -1183,7 +1220,7 @@ function syncVoiceControls(locked = false) {
   $("emphasis").disabled = locked || busy || local;
   $("voice-notice").textContent = local
     ? `${voice.name}: offline neural voice. Speed, bass and treble work; unsupported pitch/emphasis are reset and disabled.`
-    : `${$("voice").value}: installed Windows voice. ${voicePackMessage}`;
+    : voicePackMessage;
 }
 
 function voiceSettings() {
@@ -1212,6 +1249,7 @@ function refreshSettings() {
 
 async function previewVoice(options = {}) {
   if (busy) return;
+  if (voiceChanging || voiceUncertain) { failure(new Error("Wait for confirmed voice ownership before speech.")); return; }
   if (!options.agentRequestId) agentOutput = false;
   $("error").hidden = true;
   $("overlay-error").hidden = true;
@@ -1248,6 +1286,7 @@ async function previewVoice(options = {}) {
 
 async function generate(options = {}) {
   if (busy) return;
+  if (voiceChanging || voiceUncertain) { failure(new Error("Wait for confirmed voice ownership before speech.")); return; }
   if (!options.agentRequestId) agentOutput = false;
   $("error").hidden = true;
   $("overlay-error").hidden = true;
@@ -1329,16 +1368,20 @@ async function generate(options = {}) {
 
 $("generate").addEventListener("click", () => generate());
 $("preview").addEventListener("click", () => previewVoice());
-$("reset-voice").addEventListener("click", () => {
-  $("voice").value = defaultVoice;
-  for (const name of settingNames) $(name).value = "0";
-  $("emphasis").value = "none";
-  syncVoiceControls();
-  refreshSettings();
+$("reset-voice").addEventListener("click", async () => {
+  try {
+    await selectVoice(defaultVoice);
+    for (const name of settingNames) $(name).value = "0";
+    $("emphasis").value = "none";
+    syncVoiceControls();
+    refreshSettings();
+  } catch (error) { failure(error); }
 });
 for (const name of settingNames) $(name).addEventListener("input", refreshSettings);
 for (const id of ["text", "voice", "emphasis"]) $(id).addEventListener("input", clearPreview);
-$("voice").addEventListener("input", syncVoiceControls.bind(null, false));
+$("voice").addEventListener("input", () => {
+  selectVoice($("voice").value).then(() => syncVoiceControls()).catch(failure);
+});
 preview.addEventListener("play", () => {
   if (!agentLocked) agentOutput = false;
   audio.pause();
@@ -1633,6 +1676,7 @@ try {
     $("voice").append(option);
   }
   defaultVoice = session.defaultVoice;
+  selectedVoice = defaultVoice;
   $("voice").value = defaultVoice;
   syncVoiceControls();
   const binary = await (await request("/api/mesh")).arrayBuffer();
@@ -1721,7 +1765,7 @@ try {
     await startAgent(desktop, async (message) => {
       if (busy) throw new Error("Verona controls are busy; no agent speech was started.");
       $("text").value = message.text;
-      $("voice").value = message.voice;
+      await selectVoice(message.voice, message.id);
       syncVoiceControls();
       $("expression").value = message.expression;
       $("intensity").value = String(message.intensity);

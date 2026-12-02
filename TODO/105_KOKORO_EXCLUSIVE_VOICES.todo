@@ -1,0 +1,56 @@
+ID: vr-105
+Title: Kokoro-only speech and exclusive physical-head voices
+GitHub issue: https://github.com/Zanark/Verona/issues/104
+Status: DONE
+Milestone: Archive Microsoft speech; enforce unique Kokoro styles across heads.
+Dependencies: vr-68, vr-98, vr-99, vr-104
+
+Purpose:
+The owner prefers Kokoro, asks to park Microsoft speech for possible future
+restoration, preserve voice gender labels and prevent two heads sharing a voice.
+
+Tasks:
+- [x] Remove active Windows enumeration/synthesis and archive its source.
+- [x] Keep upstream female/male labels independent of head geometry.
+- [x] Enforce OS-held ownership at startup, selection, overrides and cache hits.
+- [x] Qualify concurrency, failure, cleanup, worker and native-control behavior.
+- [x] Update current docs/skills; issue/Project and source publication are
+  separately read back, never inferred from this working-tree projection.
+
+Acceptance criteria:
+Only the installed28-style Kokoro English pack is selectable; missing setup
+fails explicitly, with no Windows/cloud fallback, downloads or saved speech.
+One lazy CPU Kokoro model per requesting head is reused across styles.
+Distinct physical heads cannot reserve the same style, including pending and
+replayable cached audio. Shared chats on one head share its selection.
+Rejected changes retain the selected voice; transport uncertainty is inspected,
+not replayed. Normal close/crash releases OS locks. Unknown/legacy owners block
+unsafe adoption; no live head is restarted or Ada recreated. Gender is upstream
+voice-pack metadata, not inferred from face appearance or perceptual acceptance.
+
+Completion evidence:
+All 173 Python regressions pass in disposable runtime state. Tests cover
+simultaneous claims, actual cross-process crash release, rejected selection,
+override/cache admission, pending cleanup, legacy/unknown-owner guards,
+browser worker reuse, startup failure and active native-request protection.
+Real Chromium checks cover both control layouts and actual selection logic:
+wait for ownership, reject collision, inspect lost response, block unresolved
+state and do not replay mutation. Actual Heart/Michael synthesis reuses one
+lazy CPU model, saves no audio and verifies bounded full interpreter-tree exit.
+Two failed immediate-exit receipts and a fixture syntax failure are retained;
+the model process exited before an intermediate wrapper signalled, so the
+probe now checks bounded whole-tree teardown rather than an instantaneous race.
+Three SKILL copies match SHA256
+d6405160d8fe390bd258bac92c910c9216b05e153e90f2245f70244e5020e794;
+392 library public entries verify, only two Verona catalogue rows refreshed.
+Existing reports/releases remain historical and are not rewritten. Source
+publication and an explicitly authorized idle-manager switch have separate
+identity/readiness checks; no new head, Ada recreation or listening claim.
+
+Completion log:
+- 2026-12-02: Owner requests Kokoro-only use, archived Microsoft support,
+  gender-labelled voices and no repeated voice across physical heads.
+- 2026-12-02: Implemented and qualified; current docs/skills updated. Issue104
+  and original Project15item retain stable identities;103older mappings kept.
+- 2026-12-02: Live inventory has no live heads; operator explicitly permits
+  restarting only the idle manager, without head creation/reopening.

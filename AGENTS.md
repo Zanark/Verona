@@ -2,6 +2,17 @@
 
 ## Scope and startup
 
+vr-105 supersedes the older optional/mixed-provider speech contract below:
+Kokoro is the only active provider. Microsoft sources are inactive snapshots
+under archive/windows-speech, not a fallback or reactivation flag. Preserve the
+28 upstream female/male style labels, independent of head geometry. Updated
+physical heads own per-style OS locks for their selection and replayable audio;
+overrides/cache hits cannot borrow another head's voice. Live selection waits
+for protected server confirmation and clears old playable audio. Failures keep
+the selection; uncertain responses require inspection, never mutation replay.
+Unknown/live legacy owners block unsafe adoption; never restart them implicitly.
+Shared clients on one physical head intentionally share its selected voice.
+
 vr-99 allows several opted-in chats to share any explicitly chosen compatible,
 idle named head through a bounded per-head FIFO. Without an explicit head,
 `join` opens a120second manager choice; no heads means immediate creation,
@@ -116,12 +127,12 @@ can exceed the native 0..1 rig envelope. Shared sideways cheekiness is a
 reversible shader cue, not another model or anatomical/contact acceptance.
 Chapter07 records measured startup peaks, GPU-buffer bytes and qualification
 limits; do not turn these into whole-app or eight-head performance guarantees.
-vr-68 adds an explicit optional Kokoro v1.0 INT8 English pack:28 styles over
+Historically, vr-68 added an optional Kokoro v1.0 INT8 English pack:28 styles over
 one lazy CPU model per requesting warm head, not28 models or one global broker.
 The metadata-only manager stays independent of neural imports. New managed
 heads reserve unused installed voices; CLI speech without --voice respects the
-current native selection. Manual collisions are visibly marked, not ownership
-locks. Windows synthesis releases an old local child; close releases all.
+current native selection. Its manual-collision/Windows compatibility policy is
+superseded by vr-105's enforced ownership and Kokoro-only active provider.
 Kokoro has speed/EQ but not implemented pitch/emphasis: visibly reset/disable
 those controls and reject unsupported API requests. Setup is explicit/pinned;
 no runtime fetch, cloud TTS, fallback-on-failure or saved audio. Phonemizer/
@@ -214,8 +225,8 @@ log/report that exclusion and preserve their unavailable inventory rows.
 `VeronaDesktop.cmd` owns the native desktop and local server; closing the window
 stops both. `Setup-VeronaDesktop.cmd` explicitly installs pinned Electron locally.
 The owner authorizes autonomous text-prototype work and regular verified
-commits/pushes. Windows System.Speech remains local TTS with no additional
-speech model required; explicit optional Kokoro setup adds more offline voices.
+commits/pushes. Kokoro is the only active local TTS provider and requires explicit
+pinned setup; Microsoft speech is archived, not a missing-pack fallback.
 No cloud speech. Model and native topology assets remain
 ignored/pinned. Never execute the downloaded Maya ASCII scene.
 Runtime binds only 127.0.0.1, requires a per-run API capability and keeps one

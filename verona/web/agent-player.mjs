@@ -27,7 +27,7 @@ export async function startAgent(desktop, prepare, lock, failure) {
     if (message.action === "configure") {
       try {
         if (message.settings) {
-          const value = controls.apply(message.settings);
+          const value = await controls.apply(message.settings);
           await desktop.agentControls({controls: value, revision: message.revision});
         } else {
           const colors = window.veronaAppearance.apply(message.colors);

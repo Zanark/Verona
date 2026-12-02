@@ -1,6 +1,24 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-02 - vr105 makes Kokoro exclusive and physical-head voices race-safe
+Cause: owner likes Kokoro, parks Microsoft speech, requires voice gender
+labels and no duplicate voice across physical heads.
+Action: inactive Windows snapshots; Kokoro-only catalog/default/worker/report,
+upstream15female/13male styles. OS style locks cover startup, live selection,
+overrides and replayable caches. One warm worker also serves browser heads.
+Native controls await ownership; occupied choices retain selection, lost
+responses are inspected and unresolved state blocks speech without replay.
+Evidence:173isolated Python regressions; real Chromium controls/selection,
+two actual styles sharing one lazy model, RAM-only PCM and bounded full worker
+tree exit. Failed immediate-exit/syntax receipts retained and causes corrected.
+Limits: cooperating updated heads under one Windows account; not exported
+recordings, perceptual uniqueness or independent listening acceptance. Old
+live/unknown owners block unsafe adoption; no implicit restart or Ada creation.
+Delivery: current README/guide/chapter07/10, journal, operating skills and
+vr105 issue104/Project15 mapping updated; publication/runtime switch verified
+separately, never inferred from this working-tree issue projection.
+
 2026-12-02 - vr104 identifies the sending chat before each agent utterance
 Cause: owner wants readable session-name announcements, not dictated GUIDs.
 Action: required --speaker on say/shared-say; validated CLI prefix and message

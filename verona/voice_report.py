@@ -9,7 +9,6 @@ from pathlib import Path
 import time
 
 from .agent_speech import SpeechWorker
-from .local_voices import is_local_voice
 from .speech import VoiceSettings
 
 
@@ -28,8 +27,8 @@ def render(rows: list[dict], created: str) -> str:
                       f'aria-label="Listen to {name}"></audio>'
                       f'<small>{row["seconds"]:.1f} seconds &middot; '
                       f'{row["generationSeconds"]:.1f}s preparation</small>')
-        engine = "Kokoro INT8" if is_local_voice(row["name"]) else "Windows System.Speech"
-        cards.append(f'<article><h2>{name}</h2><p>{culture} &middot; {engine}</p>{player}</article>')
+        style = html.escape(row.get("style", "unspecified"))
+        cards.append(f'<article><h2>{name}</h2><p>{culture} &middot; {style} &middot; Kokoro INT8</p>{player}</article>')
     failures = sum("error" in row for row in rows)
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -71,10 +70,9 @@ def export_report(output: Path, worker_factory=SpeechWorker) -> list[dict]:
     created = datetime.now(timezone.utc).isoformat()
     worker = worker_factory()
     try:
-        # Windows first, then one lazy Kokoro model shared by every local style.
-        voices = sorted(worker.voices, key=lambda voice: (is_local_voice(voice["name"]), voice["name"]))
+        voices = sorted(worker.voices, key=lambda voice: voice["name"])
         for index, voice in enumerate(voices, 1):
-            row = {"name": voice["name"], "culture": voice["culture"]}
+            row = {"name": voice["name"], "culture": voice["culture"], "style": voice.get("style", "unspecified")}
             started = time.monotonic()
             try:
                 speech = worker.synthesize(SAMPLE, voice["name"], worker.voices, VoiceSettings())

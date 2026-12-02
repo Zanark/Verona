@@ -7,8 +7,9 @@ description: Use Verona as an explicitly opted-in local speaking face. Multiple 
 
 ## 1. What Verona is and is not
 
-Verona is a Windows-local prototype: text becomes installed Windows
-System.Speech or explicitly installed optional Kokoro audio and an audio-clocked animated 3D face. It uses CPU neural
+Verona is a Windows-local prototype: text becomes explicitly installed offline
+Kokoro audio and an audio-clocked animated 3D face. Microsoft speech is archived,
+not selectable or a fallback. It uses CPU neural
 motion, an Electron/WebGL2 head window and one loopback session-manager GUI.
 An opted-in chat uses the head the user explicitly names. Any explicitly
 chosen head can be shared. Chats on that head share its model, voice worker,
@@ -52,8 +53,8 @@ $Python = Join-Path $VeronaRoot '.local\cpu-env\Scripts\python.exe'
 Shell variables and working directories may not survive between agent tool
 calls. Repeat the preamble in each fresh shell; use absolute launcher paths.
 Use Verona's existing CPU environment, not another project's Python.
-The prepared app also needs its pinned model/native assets, installed Windows
-English voice and local Electron. A skill contains none of those dependencies.
+The prepared app also needs its pinned model/native assets, explicit Kokoro
+pack/dependencies and local Electron. A skill contains none of those dependencies.
 On missing setup, report the exact missing prerequisite and follow the
 checkout's guide only with setup permission. Do not automatically download
 models, run installers, change a global Python environment or execute a Maya
@@ -262,28 +263,44 @@ Avoid this route just to bypass the manager's resource cap or a busy head.
 
 Shared participants preserve their head's voice. For a first shared creation
 or an explicitly dedicated head, inventory voices before selecting one. The manager
-reserves unused startup voices automatically, preferring the optional28-style
-English Kokoro pack. Use `create --voice "Kokoro Michael"` for an explicit unused
-choice; occupied/absent startup choices fail. Windows voices remain available.
-Do not silently revoice another owner's head. Manual later collisions are
-allowed but visibly marked **shared voice** on manager cards; choose another
-unused voice for this session. Omitted CLI `say --voice` respects its current
+reserves unused startup voices automatically from the28-style English Kokoro
+pack. Its15female/13male labels come from upstream voice styles, not head shape.
+Use `create --voice "Kokoro Michael"` for an explicit unused choice;
+occupied/absent startup choices fail. Microsoft speech remains inactive in
+`archive\windows-speech`; do not restore it to bypass missing setup.
+Do not silently revoice another owner's head. OS-held style locks also reject
+collisions from live settings, direct hosts, overrides and cache hits.
+Chats sharing one physical head intentionally share its voice.
+Omitted CLI `say --voice` respects its current
 native selection rather than resetting it to Hazel.
 
 Voice names/options on a ready head are authoritative, not this skill's example.
-The optional pack needs explicit owner-authorized setup documented in the
-prototype guide; a fresh machine may have only Windows voices. Runtime never
+The pack needs explicit owner-authorized setup documented in the
+prototype guide; missing setup fails explicitly, without fallback. Runtime never
 downloads models. One CPU model is loaded lazily per local-speaking head and
-reused across styles, not one model per voice. Windows synthesis releases a
-previous local child; closing the head releases it. Several warm neural heads
+reused across styles, not one model per voice. One Kokoro worker replaces the
+old Windows-parent/neural-child pair; closing the head releases it. Several warm neural heads
 multiply memory. Cold synthesis is noticeable; do not claim instant or realtime
 responses, perceptually unique voices or accepted pronunciation without evidence.
+
+Voice changes stop/discard old playable clips/previews and wait for protected
+server confirmation. A rejected choice leaves the selection unchanged; after
+a lost response inspect, never automatically resubmit. Failed inspection
+blocks speech until inspected/reloaded. Cached audio retains its style until
+replaced/cleared, so an unused-looking style may still belong to that head.
+At most selection/clip/preview plus one pending style are retained.
+Normal close/process exit releases OS locks; never delete retained lock files
+to steal a voice. This protects cooperating updated heads under one Windows
+account, not arbitrary code or exported recordings. An incompatible live head
+or uncertain descriptor owner blocks unsafe adoption; coordinate explicit
+upgrade/close, never restart a peer. Source/skill updates do not refresh
+already-imported manager/head modules automatically.
 
 Kokoro supports speed/bass/treble, not implemented pitch/emphasis. Selecting it
 visibly resets and disables those controls; unsupported API settings fail.
 Facial emotions do not imply expressive vocal synthesis. Cancellation discards
 in-flight output but does not immediately interrupt synchronous inference.
-Optional phonemization includes GPL components; no cloud, cloning or recordings.
+Kokoro phonemization includes GPL components; no cloud, cloning or recordings.
 
 ### Head geometry
 
@@ -595,7 +612,7 @@ latency or eight-head guarantee follows. Never restart an existing head just
 to apply the optimization; use the next normally requested owned launch.
 
 - Reuse the chosen warm head across replies and explicitly assigned chats;
-  reuse its engine and Windows speech
+  reuse its engine and Kokoro speech
   worker. Never cold-start per answer or create several heads for one chat.
   For an explicitly dedicated head, close it when unused. Each extra head costs
   CPU/RAM/Chromium; shared participants leave without closing the pooled head.
@@ -638,7 +655,7 @@ to apply the optimization; use the next normally requested owned launch.
 Cancel only your known request ID. A stop acknowledgement requests cancellation;
 it is not proof cleanup has ended. Wait for terminal state. Native playback
 pauses after delivery; generation reaches its batch checkpoint; synchronous
-Windows synthesis must return (worker timeout45seconds). A busy head remains
+Kokoro synthesis must return (worker timeout45seconds). A busy head remains
 busy until terminal acknowledgement. Ctrl+C/timeout in `say` requests
 cancellation for that same request; it does not close all heads.
 

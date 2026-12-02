@@ -1,4 +1,4 @@
-"""Optional voice metadata and pinned assets; importing this loads no TTS stack."""
+"""Kokoro metadata and pinned assets; importing this loads no TTS stack."""
 
 import hashlib
 import importlib.util
@@ -35,8 +35,8 @@ def voice_pack_status():
                     if importlib.util.find_spec(name) is None]
     ready = not missing and not dependencies
     return {"ready": ready, "voices": len(VOICE_IDS) if ready else 0,
-            "message": "28 optional English Kokoro voices installed locally; synthesis is offline."
-            if ready else "Optional Kokoro voices unavailable. Run explicit setup: "
+            "message": "28 English Kokoro voices installed locally; synthesis is offline."
+            if ready else "Kokoro voices unavailable. Run explicit setup: "
             "python -m pip install -r requirements-local-voices.txt; "
             "python scripts\\fetch_local_voices.py",
             "missingAssets": missing, "missingDependencies": dependencies}
@@ -60,25 +60,25 @@ def verify_assets():
 
 
 def is_local_voice(name):
-    return isinstance(name, str) and name.startswith("Kokoro ")
+    return isinstance(name, str) and any(row["name"] == name for row in voice_metadata())
 
 
 def validate_voice_settings(voice, settings):
-    if is_local_voice(voice) and (settings.pitch != 0 or settings.emphasis != "none"):
+    if not is_local_voice(voice):
+        raise ValueError("Choose an installed Kokoro voice. Microsoft speech is archived; no voice was substituted.")
+    if settings.pitch != 0 or settings.emphasis != "none":
         raise ValueError("Kokoro supports speed, bass and treble, not pitch/emphasis. Reset pitch to 0 and emphasis to none.")
 
 
 def choose_session_voice(voices, used, requested=None):
-    names = [row["name"] for row in voices]
+    names = [row["name"] for row in voices if is_local_voice(row["name"])]
     if requested is not None:
         if not isinstance(requested, str) or requested not in names:
             raise ValueError("Choose an installed voice; no voice was substituted.")
         if requested in used:
             raise ValueError("That voice is already used by another session; choose a different voice.")
         return requested
-    ordered = [name for name in names if is_local_voice(name)] + [
-        name for name in names if not is_local_voice(name)]
-    for name in ordered:
+    for name in names:
         if name not in used:
             return name
     raise ValueError("All installed voices are in use; close an unused head or install more voices.")
