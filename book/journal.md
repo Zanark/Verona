@@ -5,6 +5,22 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-03 - A push is not a release (vr-109)
+
+The source was already published, but there was no workflow to monitor.
+The owner requested a manually triggered publisher for future use rather than
+an automatic release on every push. The new job pins the dispatch commit,
+rejects other actors/branches before checkout, and uses the repository token
+without copying the workstation PAT.
+
+Packaging retains the earlier positive allowlist and canonical Git-byte
+comparison. Publication adds an explicit draft/download/verification boundary:
+only matching uploaded and downloaded source assets permit publishing that
+same draft. Cancellation can leave a partial draft or an uncertain published
+result; reruns refuse an occupied tag instead of silently overwriting history.
+Fourteen isolated Git/mock-publication regressions and actionlint pass. This is
+not yet a hosted run, a new product release or new neural/human qualification.
+
 ## 2026-12-03 - Glass hierarchy must account for button width (vr-108)
 
 The owner rejected Manager's glowing/coloured frame compared with its smaller

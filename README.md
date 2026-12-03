@@ -16,6 +16,9 @@
 
 **[v1.1.0 - Choose a head. Share its voice.](https://github.com/Zanark/Verona/releases/tag/v1.1.0)** · Windows-local source release. [Release notes](docs/releases/v1.1.0.md) · [First public release](https://github.com/Zanark/Verona/releases/tag/v1.0.0)
 
+[Maintainer: manually create a verified source release](docs/releases/README.md).
+Pushing code alone does not publish one.
+
 **Type a sentence. Hear a local voice. Give it a face.**
 
 Windows-local speech, CPU neural motion and an animated WebGL face.

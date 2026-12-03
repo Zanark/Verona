@@ -1399,6 +1399,19 @@
       "issueStateReason": "COMPLETED",
       "projectStatus": "Done",
       "verified": true
+    },
+    "vr-109": {
+      "source": "TODO/109_MANUAL_SOURCE_RELEASE.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABk3jkcA",
+      "number": 108,
+      "url": "https://github.com/Zanark/Verona/issues/108",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhOHJl8",
+      "title": "Manually dispatched verified source releases",
+      "managedBody": "\n<!-- verona-workstream:vr-109 -->\nWorkstream source: `TODO/109_MANUAL_SOURCE_RELEASE.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-109\nTitle: Manually dispatched verified source releases\nStatus: IN_PROGRESS\nMilestone: A reusable main-only Actions workflow creates and verifies new source releases on explicit dispatch.\nDependencies: vr-99\nGitHub: https://github.com/Zanark/Verona/issues/108\n\nPurpose:\nReplace private one-off publishing helpers with a reviewed manual workflow.\nPushing code must not publish a release or start any local Verona runtime.\n\nTasks:\n- [x] Implement exact-commit public-source packaging and guarded publication.\n- [x] Cover exclusions, canonical bytes, collisions, tampering and interrupted publication.\n- [x] Validate the workflow and focused tests; document operations and recovery.\n- [ ] Commit/push the workflow and verify its registered remote definition.\n- [ ] Mirror the workstream to its issue/Project, recording any credential blocker.\n\nAcceptance criteria:\nOnly explicit main-branch dispatch by Zanark can publish a new stable version.\nNo PAT is uploaded; the trusted job uses only contents:write GITHUB_TOKEN.\nAll source ZIP members match Git; manifest/checksums and downloaded uploads match.\nNew drafts publish only after verification; existing tags/releases are refused.\nFailures/cancellation remain explicit and require inspection, never blind replay.\nNo runtime, deployment, installer or neural/human-acceptance claim is introduced.\n\nCompletion evidence:\n14isolated Git/mock-GitHub regressions and actionlint1.7.12pass. Fixtures\ncover exact bytes, exclusions, archive attributes, tampering, occupied tags/\nreleases, version ordering, wrong context, uncertain creates and tag movement.\nActual full-source packaging and remote definition registration remain pending.\nAuthoring/pushing this definition does not dispatch a release.\n\nCompletion log:\n- 2026-12-03: Owner requests a triggerable release workflow for future use.\n  Authenticated inspection found no existing workflow; main8ffd011was already\n  pushed, and the published v1.1.0 predates the current source.\n```\n",
+      "issueState": "OPEN",
+      "issueStateReason": "",
+      "projectStatus": "In Progress",
+      "verified": true
     }
   },
   "verifiedAt": "2026-12-03T10:22:03.314046+00:00"

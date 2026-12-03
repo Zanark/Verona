@@ -1,5 +1,33 @@
 # 02 - Development, evidence and documentation
 
+## A release is an explicit transaction, not a push side effect (vr-109)
+
+`.github/workflows/release.yml` introduces manual source publication, separate
+from TODO synchronization and local runtime ownership. Its first guard rejects
+the wrong repository, actor or branch before checkout; `github.sha` pins the
+dispatch revision. A single concurrency group queues writers without cancelling
+an upload in progress. The ordinary repository token is scoped to contents
+and supplied only to publication, not copied from the workstation's PAT.
+
+`scripts/source_release.py:source_tree` validates the public distribution
+allowlist. `build` compares both archive membership and streamed canonical
+Git-blob hashes, then writes a per-file manifest and checksums. This catches
+archive attributes that would silently remove or rewrite source. It includes
+public previews, not ignored models/environments or a turnkey installer.
+
+`publish` refuses an occupied tag/release and nonincreasing stable versions.
+Its state sequence is **absent -> exact new tag -> draft -> downloaded/verified -> published**.
+The draft is a deliberate staging boundary: only verified downloaded bytes
+permit publication. Post-publication readback checks the tag's exact commit,
+release identity, metadata and latest designation. A cancellation or uncertain
+response is not rollback: inspect the precise remote state before recovery,
+and never replace a historical release to turn a failed run green.
+
+The [operator guide](../releases/README.md) records normal flow, permissions,
+ownership and failure/restart boundaries. `tests/test_source_release.py` uses
+isolated Git repositories and mocked GitHub calls, never the owner's heads.
+These checks do not claim a hosted release or new application qualification.
+
 ## Declare a public release without rewriting earlier milestones (vr-95)
 
 The owner designates the current source as the first public product release,

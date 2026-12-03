@@ -1,5 +1,10 @@
 # Verona engineering book
 
+**Manual source releases (vr-109):** [chapter02](chapters/02-development-workflow.md#a-release-is-an-explicit-transaction-not-a-push-side-effect-vr-109)
+explains exact-commit packaging, staged verification and uncertain publication.
+[Operator guide](releases/README.md) covers the explicit trigger and recovery;
+pushing the workflow does not publish a release or change the current v1.1.0.
+
 **Custom glass controls (vr-106):** [chapter10](chapters/10-desktop-overlay-and-gaze.md#custom-glass-means-authored-optics-not-a-desktop-image-vr-106)
 supersedes the acrylic popup appearance: larger identity, centred vector zoom,
 explicit100%reset and labelled Manager, with bounded content sizing and visible

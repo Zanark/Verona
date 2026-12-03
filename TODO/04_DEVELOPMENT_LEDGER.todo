@@ -1,6 +1,16 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-03 - vr109 makes source publication an explicit reusable workflow
+Cause: owner asks to push/monitor release; authenticated inspection proves
+main is current, no Actions workflows exist and v1.1.0 predates these changes.
+Owner then requests a triggerable release workflow for future use.
+Action: add a manual owner/main guard, pinned checkout, narrow repository-token
+publication and serialized draft/download-verify/publish transitions. Reject
+occupied tags, private/generated source, altered Git archives and blind replay.
+Evidence:14isolated Python regressions and actionlint1.7.12pass. Real source
+packaging and remote registration are pending; no hosted release dispatched.
+
 2026-12-03 - vr108 removes the wide Manager's disproportionate frame
 Cause: owner rejects its glowing/coloured border compared with other buttons.
 Action: suppress only Manager's oversized decorative pseudo-element; retain

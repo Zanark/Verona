@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add a manually dispatched, owner/main-only source-release workflow. Package
+  exact canonical Git bytes, stage a new draft and verify downloaded assets
+  before publication. Refuse existing tags/releases and blind mutation replay.
+  No release is published on push; this is not an installer or app benchmark.
+
 ## v1.1.0 - Named head selection and shared speech
 
 - Explicitly choose any compatible ready/idle head, including an individual

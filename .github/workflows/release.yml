@@ -1,0 +1,48 @@
+name: Source release
+run-name: Source release ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: New stable version, for example v1.2.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Require an owner-dispatched main-branch release
+        run: |
+          if [[ "$GITHUB_REPOSITORY" != "Zanark/Verona" || "$GITHUB_REF" != "refs/heads/main" || "$GITHUB_ACTOR" != "Zanark" ]]; then
+            echo "::error::Only Zanark may dispatch a release from Zanark/Verona main."
+            exit 1
+          fi
+      - name: Check out the exact dispatch revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check packaging and build canonical source assets
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          python3 -m unittest tests.test_source_release -v
+          python3 scripts/source_release.py build \
+            --version "$RELEASE_VERSION" --commit "$RELEASE_SHA" \
+            --output "$RUNNER_TEMP/verona-release"
+      - name: Create, download-verify and publish a new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/source_release.py publish --output "$RUNNER_TEMP/verona-release"

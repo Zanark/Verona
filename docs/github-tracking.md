@@ -45,8 +45,9 @@ retrying creation. Never reset mappings to make duplicates disappear.
 ## Execution boundary
 
 Initial preparation uses an explicit session-scoped maintainer operation.
-There is no installed synchronizer, scheduled job, hook or GitHub Actions
-workflow. On later TODO changes, perform explicit read/compare/update/readback
+There is no installed TODO synchronizer, scheduled tracking job, hook or tracking
+Actions workflow. The separate [manual source-release workflow](releases/README.md)
+does not synchronize issues or Projects. On later TODO changes, perform explicit read/compare/update/readback
 within that task's authority and persist the same IDs and backlinks.
 Remote edits do not automatically rewrite local files; board movement is not
 two-way synchronization. Automation adoption needs a separately tested design.

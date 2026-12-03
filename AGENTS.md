@@ -204,6 +204,11 @@ read-only prior art, not a scaffold to copy.
 
 ## GitHub and identity
 
+Source releases use `.github/workflows/release.yml` only after explicit
+owner-authorized dispatch from main. Read docs/releases/README.md first.
+Pushing its definition does not publish a release. Never replay an uncertain
+dispatch/publication, replace existing assets or move a historical release tag.
+
 Use only the existing manual credential runner and verify authenticated login
 Zanark before GitHub operations. Never inspect, print, search, copy or package
 its credential file/value. Do not use ambient CLI auth, SSH credentials,
