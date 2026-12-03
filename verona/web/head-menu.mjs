@@ -1,16 +1,19 @@
 const bridge = window.veronaMenu;
 const $ = id => document.getElementById(id);
 let state, busy = false;
-function failure(error) { $("error").textContent = error.message; $("error").hidden = false; }
+function failure(error) {
+  $("error").textContent = error.message.replace(/^Error invoking remote method 'verona:menu-[a-z-]+': (?:Error: )?/, "");
+  $("error").hidden = false;
+}
 function draw(value) {
   state = value;
-  $("identity").textContent = value.title;
+  const parts = value.title.split(" | ");
+  const structured = parts.length >= 3 && parts[0] === "Verona";
+  $("head-name").textContent = structured ? parts.slice(1, -1).join(" | ") : value.title;
+  $("model-name").textContent = structured ? parts.at(-1) : "";
+  $("model-name").hidden = !structured;
   $("identity").title = value.title;
-  if (typeof value.acrylic === "boolean") {
-    document.body.classList.toggle("solid", !value.acrylic);
-    $("material").textContent = value.acrylic ? "Acrylic requested" : "Solid fallback";
-    $("material").title = "Windows may reduce effects for accessibility, power or inactive windows.";
-  }
+  $("identity").setAttribute("aria-label", value.title);
   const controls = new Map(value.controls.map(control => [control.id, control]));
   const zoom = controls.get("zoom"), opacity = controls.get("head-opacity"), pin = controls.get("pin-overlay");
   $("zoom-value").textContent = zoom ? `${Math.round(zoom.value * 100)}%` : "-";
@@ -28,8 +31,14 @@ function draw(value) {
 }
 async function action(id, value) {
   busy = true; $("error").hidden = true; draw(state);
-  try { const result = await bridge.action(id, value); if (result) state = result; }
-  catch (error) { failure(error); }
+  $("status").hidden = id !== "manager";
+  $("status").textContent = id === "manager" ? "Opening Manager in your browser..." : "";
+  try {
+    const result = await bridge.action(id, value);
+    if (result) state = result;
+    if (id === "manager") $("status").textContent = "Manager sent to your browser.";
+  }
+  catch (error) { $("status").hidden = true; failure(error); }
   finally { busy = false; draw(state); }
 }
 function zoomBy(delta) {

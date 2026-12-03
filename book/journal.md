@@ -5,6 +5,35 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-03 - Glass should not hide the way out (vr-106)
+
+The owner rejected the native-acrylic palette's appearance and material label,
+asked for a readable identity, aligned zoom icons, a clear reset and actual
+manager access, while keeping the half-circle transparency icon. The revised
+popup uses authored optical layers over native alpha, not another Windows
+material or a captured desktop. Electron cannot make CSS blur unrelated apps;
+more blur declarations would not solve that architectural limit.
+
+The control hierarchy now distinguishes Verona, instance and model. Zoom uses
+centred vectors; a return arrow plus100%explains reset. **Verona Manager**
+is deliberately written beside its icon: reducing clutter must not make a
+resource-management action undiscoverable. The first actual capture also
+showed clipped failure text. Content-based native sizing now follows wrapping
+and errors, bounded by the monitor, with scroll recovery on very small screens.
+Checking over white also exposed weaker unbacked text contrast hidden by dark
+previews; local brand/zoom backings fix it without darkening the whole glass.
+
+Real isolated Electron checks cover original-player control updates, parent
+resize, alpha pixels, keyboard, long/narrow names, forced colors and reduced
+transparency. Child-launch outcomes are controlled fixtures;24Python agent
+regressions separately cover verified endpoint/browser admission. A timeout or
+unexpected success response is uncertain, not a reason to reopen/retry blindly.
+Neither source publication nor the fixture restarts a shared head, proves
+another browser tab became visible or establishes owner visual acceptance.
+The [research record](../docs/research/custom-glass-controls.md) and
+[chapter10](../docs/chapters/10-desktop-overlay-and-gaze.md#custom-glass-means-authored-optics-not-a-desktop-image-vr-106)
+explain mechanisms and limits; frozen editions remain unchanged.
+
 ## 2026-12-02 - A voice belongs to a head, not an inventory guess (vr-105)
 
 After listening, the owner chose Kokoro-only use, asked to archive Microsoft

@@ -2,6 +2,14 @@
 
 ## Scope and startup
 
+vr-106 replaces the native-acrylic controls popup with authored glass over
+native alpha. Preserve the half-circle opacity icon, readable head/model
+identity, centred vector zoom and explicit100%reset/Verona Manager actions.
+No Windows material, material-status label or desktop capture. CSS cannot blur
+other apps. Content sizing stays monitor-bounded; accessibility modes remain
+solid. Manager timeout/unconfirmed response requires inspection, not replay.
+Source/skill updates never authorize a running native-host restart.
+
 vr-105 supersedes the older optional/mixed-provider speech contract below:
 Kokoro is the only active provider. Microsoft sources are inactive snapshots
 under archive/windows-speech, not a fallback or reactivation flag. Preserve the

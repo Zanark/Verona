@@ -1,5 +1,11 @@
 # Verona engineering book
 
+**Custom glass controls (vr-106):** [chapter10](chapters/10-desktop-overlay-and-gaze.md#custom-glass-means-authored-optics-not-a-desktop-image-vr-106)
+supersedes the acrylic popup appearance: larger identity, centred vector zoom,
+explicit100%reset and labelled Manager, with bounded content sizing and visible
+uncertainty. [Research](research/custom-glass-controls.md) explains why CSS
+cannot blur another app and why capture/native acrylic were not chosen.
+
 **Kokoro-only voices (vr-105):** [chapter07](chapters/07-hazel-claire-and-performance.md#kokoro-only-speech-and-exclusive-voice-ownership-vr-105)
 explains archived Microsoft speech, upstream gender labels, one lazy worker
 and OS-held exclusive voice ownership across physical heads, including live

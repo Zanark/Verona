@@ -1,5 +1,4 @@
 const path = require("node:path");
-const os = require("node:os");
 const {execFile} = require("node:child_process");
 
 const CONTROL_IDS = new Set(["zoom", "head-opacity", "pin-overlay"]);
@@ -23,8 +22,8 @@ function menuState(value) {
   return value;
 }
 
-function menuBounds(area, head, anchor) {
-  const width = Math.min(356, area.width), height = Math.min(214, area.height);
+function menuBounds(area, head, anchor, preferredHeight = 304) {
+  const width = Math.min(380, area.width), height = Math.min(preferredHeight, area.height);
   return {width, height,
     x: Math.round(Math.max(area.x, Math.min(head.x + anchor.x + anchor.width / 2 - width / 2,
       area.x + area.width - width))),
@@ -35,7 +34,11 @@ function menuBounds(area, head, anchor) {
 function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, origin, python, trusted}) {
   const menuURL = `${origin}/head-menu.html`;
   let popup = null, state, pending = null, serial = 0, opening = null, openingManager = false, anchor;
-  const supported = process.platform === "win32" && Number(os.release().split(".")[2]) >= 22621;
+  let preferredHeight = 304;
+  function bounds() {
+    return menuBounds(screen.getDisplayMatching(window.getBounds()).workArea,
+      window.getContentBounds(), anchor, preferredHeight);
+  }
   function fromPopup(event) {
     if (!popup || event.sender !== popup.webContents || event.senderFrame !== popup.webContents.mainFrame
         || event.senderFrame.url !== menuURL) throw Error("Untrusted head menu command.");
@@ -62,21 +65,25 @@ function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, orig
     if (!position || !["x", "y", "width", "height"].every(key => Number.isFinite(position[key]))
         || position.width < 0 || position.height < 0) throw Error("Invalid head menu anchor.");
     anchor = position;
-    const bounds = menuBounds(screen.getDisplayMatching(window.getBounds()).workArea,
-      window.getContentBounds(), anchor);
-    const owned = new BrowserWindow({...bounds, parent: window, frame: false,
-      transparent: false, backgroundColor: supported ? "#00000000" : "#182c39",
-      ...(supported ? {backgroundMaterial: "acrylic"} : {}),
+    preferredHeight = 304;
+    const owned = new BrowserWindow({...bounds(), parent: window, frame: false,
+      transparent: true, backgroundColor: "#00000000",
       resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
       skipTaskbar: true, show: false, title: "Verona head controls",
       webPreferences: {preload: path.join(__dirname, "menu-preload.cjs"), session: isolated,
         nodeIntegration: false, contextIsolation: true, sandbox: true,
-        webSecurity: true, devTools: false, spellcheck: false, navigateOnDragDrop: false}});
+        webSecurity: true, devTools: false, spellcheck: false, navigateOnDragDrop: false,
+        enablePreferredSizeMode: true}});
     popup = owned;
     owned.removeMenu();
     owned.webContents.setWindowOpenHandler(() => ({action: "deny"}));
     owned.webContents.on("will-navigate", event => event.preventDefault());
     owned.webContents.on("will-redirect", event => event.preventDefault());
+    owned.webContents.on("preferred-size-changed", (_event, size) => {
+      if (popup !== owned || !Number.isFinite(size.height)) return;
+      preferredHeight = Math.max(160, Math.min(640, Math.ceil(size.height)));
+      owned.setBounds(bounds());
+    });
     owned.webContents.on("render-process-gone", () => {
       window.webContents.send("verona:menu-action", {id: "error", error: "Head controls renderer stopped. The speaking head was not restarted."});
       dismiss();
@@ -95,7 +102,7 @@ function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, orig
     finally { opening = null; }
   });
   ipcMain.handle("verona:menu-publish", (event, value) => { trusted(event); publish(value); });
-  ipcMain.handle("verona:menu-read", event => { fromPopup(event); return {...state, acrylic: supported}; });
+  ipcMain.handle("verona:menu-read", event => { fromPopup(event); return state; });
   ipcMain.handle("verona:menu-dismiss", event => { fromPopup(event); dismiss(); });
   ipcMain.handle("verona:menu-result", (event, result) => {
     trusted(event);
@@ -115,13 +122,24 @@ function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, orig
       openingManager = true;
       try { await new Promise((resolve, reject) => execFile(python, ["-m", "verona.agent", "open-manager"],
         {cwd: path.join(__dirname, ".."), windowsHide: true, timeout: 8000, maxBuffer: 4096},
-        (error, _stdout, stderr) => {
+        (error, stdout, stderr) => {
           if (error) {
+            if (error.killed || error.code === "ETIMEDOUT") {
+              reject(Error("Manager opening timed out and is not confirmed. Inspect your browser and VeronaAgent.cmd doctor; do not retry automatically."));
+              return;
+            }
             let message = "Manager could not open; inspect VeronaAgent.cmd doctor. Nothing was restarted.";
             try { message = JSON.parse(stderr.trim()).error || message; }
             catch { /* A failed child may have no structured diagnostic. */ }
             reject(Error(message));
-          } else resolve();
+          } else {
+            try {
+              if (JSON.parse(stdout.trim()).opened !== true) throw Error("Missing browser confirmation.");
+              resolve();
+            } catch {
+              reject(Error("Manager opening was not confirmed. Inspect your browser and VeronaAgent.cmd doctor; do not retry automatically."));
+            }
+          }
         })); }
       finally { openingManager = false; }
       return state;
@@ -141,8 +159,7 @@ function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, orig
     });
   });
   for (const event of ["move", "resize"]) window.on(event, () => {
-    if (popup) popup.setBounds(menuBounds(screen.getDisplayMatching(window.getBounds()).workArea,
-      window.getContentBounds(), anchor));
+    if (popup) popup.setBounds(bounds());
   });
   for (const event of ["hide", "minimize", "closed"]) window.on(event, dismiss);
   return {dismiss};

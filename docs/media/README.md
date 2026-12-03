@@ -1,5 +1,18 @@
 # Prototype media receipt
 
+## Custom glass controls (vr-106)
+
+`head-controls-vr106.png` is an actual380px-wide alpha-preserving capture of
+the production HTML/CSS/renderer in the isolated Electron controls fixture.
+The synthetic head has no face/audio/model, private identity or desktop image.
+Source: `tests/test_head_menu.cjs`; retained local receipt:
+`.local/qualification/glass106-04/menu-report.json`. The fixture's original
+player owns zoom/opacity/pin; a controlled child-launch seam exercises Manager
+outcomes without opening a user's browser. The PNG documents authored optical
+layers, not Windows acrylic, cross-app blur, human approval or a released build.
+README and chapter10 use this same reviewed image. Earlier gallery counts
+below remain historical inventories.
+
 ## Curated named-head front page (vr-97)
 
 [Current provenance](gallery-vr97-provenance.json) inventories five new GIFs:

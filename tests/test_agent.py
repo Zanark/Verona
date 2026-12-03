@@ -87,6 +87,15 @@ class AgentTests(unittest.TestCase):
                 main()
             browser.assert_not_called()
             recover.assert_not_called()
+        with (patch("sys.argv", ["agent", "open-manager"]),
+              patch("verona.agent.read_descriptor", return_value=descriptor),
+              patch("verona.agent.call", return_value={"manager": True, "ready": True}),
+              patch("webbrowser.open", return_value=False) as browser,
+              patch("verona.agent.recover_manager") as recover,
+              patch("builtins.print"), self.assertRaises(SystemExit)):
+            main()
+        browser.assert_called_once()
+        recover.assert_not_called()
 
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()

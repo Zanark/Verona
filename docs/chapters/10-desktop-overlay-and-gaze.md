@@ -42,6 +42,9 @@ title-discovery capability is inferred from these checks.
 
 ## Controls are a temporary native surface, not another head (vr-100)
 
+**Historical material, superseded by vr-106 below:** this section records the
+original native-acrylic decision and its qualification, not today's appearance.
+
 The owner asked for fewer text labels, more icons and restored frosted glass,
 then explicitly selected a native frosted popup after hearing the alternative.
 The distinction matters: a transparent head's CSS cannot sample unrelated
@@ -71,6 +74,72 @@ resizes the parent on zoom, checks bounded accessible layout and captures the
 owned popup. Earlier disposed-frame/capture failures are retained, not silently
 discarded. This qualifies control continuity/readability on this environment,
 not universal native-blur appearance or owner acceptance.
+
+## Custom glass means authored optics, not a desktop image (vr-106)
+
+The owner subsequently rejected the Windows-material appearance, the
+**Acrylic requested** text, tiny pipe-separated identity, misaligned zoom
+glyphs, ambiguous reset and undiscoverable manager action. The half-circle
+opacity icon was explicitly liked and remains unchanged. This supersedes
+vr-100's material choice, not its temporary-popup ownership and security.
+
+<p align="center"><img src="../media/head-controls-vr106.png" width="380" alt="Verona's custom glass head-controls popup"></p>
+
+*Actual Electron capture from the synthetic controls fixture: large instance
+name, separate model badge, aligned vector zoom, visible100%reset and labelled
+Verona Manager. This is technical visual review, not owner acceptance.*
+
+The [research record](../research/custom-glass-controls.md) compares OS acrylic,
+captured-image displacement and authored optics against primary Electron/MDN
+documentation. CSS cannot sample unrelated desktop applications. Capturing a
+desktop merely to decorate controls would add consent, staleness and privacy
+costs. `installHeadMenu` instead creates a transparent native window without
+`backgroundMaterial`. CSS radial/linear tint layers, upper-left reflections,
+double inset rims and stable control wells create the glass appearance with no
+new framework, font download, noise animation or GPU scene. It is not genuine
+cross-application blur or physically accurate refraction.
+
+`head-menu.mjs:draw` separates the existing product/instance/model title using
+textContent, preserving the complete title for assistive access. The head name
+wraps; it is not truncated to make the icon row fit. Matching SVG viewboxes
+centre plus/minus, while a return arrow plus100%states reset's actual target.
+The manager keeps its grid icon but gains a written name and external-window
+cue: icon-led does not mean every action must be a guessing game.
+
+Electron's preferred-size event follows content changes, so pending/diagnostic
+messages and wrapped names resize only the temporary popup. `menuBounds` clamps
+it to the active monitor and640logical pixels; exceptionally small screens
+scroll instead of clipping the only recovery message. Zoom-driven parent
+resize still reanchors without destroying the pending confirmation. CSS uses
+solid reduced-transparency and system-color forced-color treatments; focus and
+hit targets remain above decorative layers.
+
+Review against black alone concealed weaker contrast over a white desktop.
+The product and zoom readout therefore have their own bounded backing, not
+just a text shadow. The fixture composites an owned white root and samples
+empty backing pixels: final brand/zoom/model text ratios are6.44/7.96/12.33.
+This catches that regression without capturing a desktop; selected samples
+are not a complete WCAG audit or a promise for every platform/font rendering.
+
+The unchanged fixed prepared-Python command calls `agent.open-manager`, which
+authenticates and checks readiness before asking the browser to open the
+manager. The host now also requires its exact JSON `opened:true` result.
+Failure is visible; a killed/timed-out child or unexpected response is
+unconfirmed, not proof nothing opened. Inspect the browser/doctor and never
+replay automatically. Browser acceptance is not evidence that a specific tab
+became visible. The original reported user-side launch failure was not
+reproduced; source existence alone did not establish discoverability.
+
+The real-Electron fixture exercises plus/minus/reset, opacity, pin, parent
+resize, narrow/long identity, keyboard traversal, Escape/reopen/blur, actual PNG
+alpha, reduced transparency and forced colors. Controlled child-launch fixtures
+cover success, diagnostic failure, timeout and unconfirmed response without
+opening the user's browser; Python tests cover verified-ready admission,
+non-ready rejection and browser-declined failure. The first fixed-height render
+showed clipped error feedback; content sizing corrected it, with both receipts
+retained. No live head/model, desktop capture or listening qualification was
+used. Source/skill publication does not reload an existing native host; an
+operator-coordinated restart remains a separate action.
 
 ## Closing a shared resource must revoke reuse, not replay work (vr-103)
 

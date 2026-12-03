@@ -1,0 +1,59 @@
+ID: vr-106
+Title: Custom glass head controls and discoverable manager
+GitHub issue: https://github.com/Zanark/Verona/issues/105
+Status: DONE
+Milestone: Replace native acrylic with authored glass and usable quick actions.
+Dependencies: vr-100
+
+Purpose:
+Address the owner's six menu corrections without another face/audio owner,
+native Windows materials, desktop capture or interruption of other heads.
+
+Tasks:
+- [x] Research compositor limits, custom optical layers and accessible controls.
+- [x] Implement custom glass, identity hierarchy, aligned zoom/reset and Manager.
+- [x] Exercise real isolated Electron interactions, errors and rendered pixels.
+- [x] Update chapter, guide, README, journal and all operating skill copies.
+- [x] Reconcile the stable issue/Project item; source publication is separate.
+
+Acceptance criteria:
+No Acrylic requested label or native acrylic dependency. Preserve the liked
+half-circle opacity icon. Vector plus/minus align; reset explicitly means100%.
+Verona, head and model are legible, with complete identity accessible.
+A labelled Verona Manager action opens only a verified existing manager or
+shows a useful error; never starts/repairs one. Zoom, pin and opacity preserve
+the original player. Popup-only dismissal, keyboard and bounded layout work.
+No new dependency, background animation, capture, speech change or live restart.
+Custom glass is an authored appearance, not cross-application blur/refraction.
+
+Completion evidence:
+Public primary references and decisions: docs/research/custom-glass-controls.md.
+Real Electron receipts: .local/qualification/glass106-01/02/03/04 and
+glass106-missing-python. Final main and missing-launcher reports pass.
+The first render clipped errors; content-based bounded sizing corrects it.
+Final receipt checks initial values, original head survival, plus/minus/reset,
+opacity/pin, aligned SVG centres, real transparent PNG pixels, named Manager,
+controlled child success/failure/timeout/unconfirmed with no replay, long/narrow
+identity, keyboard, Escape/reopen/blur, reduced transparency and forced colors.
+24isolated agent regressions and desktop startup/ownership checks pass.
+Final white-backdrop samples give brand6.44, zoom7.96 and model12.33 text
+contrast ratios after adding local backings. These are bounded samples, not
+universal accessibility certification; no package was added for measurement.
+The browser-launch child seam is controlled, not the user's default browser.
+No live head/model/capture/restart or owner visual acceptance is claimed.
+README, guide, research, chapter10, media receipt and living journal updated;
+frozen editions untouched. Three operating SKILL copies match SHA256
+82d0b10d512ec40683a035c1e14e1fffd32c83326fd9cd8e9271d7a32cb0d116.
+Only the two Verona portable catalogue rows were refreshed; the library's
+396public files verify without rebuilding unrelated catalogue entries.
+Issue105/original Project item is reconciled independently. Source
+commit/push requires its own identity, staged-scope and remote-ref readback.
+
+Completion log:
+- 2026-12-03: Owner rejects native-acrylic appearance and six usability details.
+  Read-only inventory finds no live head; retained unavailable descriptor and
+  Ada retirement remain untouched. Existing shortcut is an ambiguous grid;
+  the original user's specific launch failure has not been reproduced.
+- 2026-12-03: Implemented and environment-qualified, including unclipped
+  diagnostics after the first capture exposed fixed-height clipping.
+  Source docs/skills are current; no live head was restarted or created.

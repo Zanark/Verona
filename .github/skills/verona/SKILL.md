@@ -177,11 +177,15 @@ latch/retirement records, restart another chat's head or treat unavailable
 inventory as empty. Only the operator's maintenance operation may release its
 own latch or explicitly restore a name.
 
-The head's compact icon menu requests native acrylic on supported Windows11;
-older systems have a labelled solid fallback. Zoom, opacity and pin act on the
-same head; the grid icon opens only a verified existing manager. It never starts
-or repairs one. The separate controls popup owns no speech, audio or face.
-CSS glass alone cannot blur unrelated desktop windows. The optional fixed-line
+The head's compact menu uses custom translucent glass, not Windows acrylic.
+Readable head/model identity, centered zoom icons and a labelled100%reset sit
+above opacity/pin and the explicit Verona Manager action. It opens only a
+verified existing manager, never starts or repairs one. Pending/errors remain
+visible; timeout/unconfirmed opening requires browser/doctor inspection, not
+automatic replay. Source updates do not replace already-running native hosts;
+coordinate any restart explicitly. The controls popup owns no speech/audio/face.
+CSS cannot blur unrelated desktop windows; no capture fakes the material.
+Reduced transparency/forced colors have solid treatments. The optional fixed-line
 HTML/WAV audition export is `python -m verona.voice_report --output <NEW-private-directory>`
 using the prepared Python, not a running head. It is an explicit export, never
 permission to persist conversation. Desktop observation remains research only.

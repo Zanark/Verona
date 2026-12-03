@@ -50,8 +50,16 @@ Shared speech queues instead of overlapping; each chat can cancel only its own.
 
 Omit `--head Arlo` for timed selection. [Agent workflow and limits](.github/skills/verona/SKILL.md).
 
-**Current checkout additions:** compact icon-led head controls request Windows11
-native acrylic and open the existing manager; older systems show a solid fallback.
+**Current checkout additions:** custom glass head controls use translucent
+layers and sculpted highlights, not Windows acrylic. Larger head/model identity,
+aligned zoom icons, a clear100%reset and a labelled **Verona Manager** action
+keep the compact menu usable. [Design and limits](docs/research/custom-glass-controls.md).
+
+<p align="center"><img src="docs/media/head-controls-vr106.png" width="380" alt="Custom glass controls with readable head identity, zoom, opacity, pin and labelled Verona Manager action"></p>
+
+*Real isolated Electron capture with a synthetic head; no second face/audio
+owner, desktop capture or cross-application blur claim.*
+
 [Export an offline voice listening room](docs/prototype-guide.md#listen-to-every-installed-voice)
 with one fixed sample per installed voice. Operator maintenance blocks normal
 startup; retired head names cannot be silently recreated.

@@ -1,6 +1,7 @@
 Verona workstream index
 
 Stable ID | File | Status | Outcome
+vr-106 | 106_CUSTOM_GLASS_CONTROLS.todo | DONE | Authored glass, readable identity, aligned zoom/reset and explicit Manager; actual Electron/24agent checks, matching skills
 vr-105 | 105_KOKORO_EXCLUSIVE_VOICES.todo | DONE | Kokoro-only,15female/13male styles, exclusive OS locks;173tests and actual neural/Chromium qualification
 vr-104 | 104_SPOKEN_CHAT_ATTRIBUTION.todo | DONE | Required readable sender prefix, one FIFO utterance;160tests, three matching skills
 vr-103 | 103_OPERATOR_MAINTENANCE.todo | DONE | Maintenance/retirement qualified; manager reopened, removed name rejected without fallback

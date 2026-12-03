@@ -16,16 +16,27 @@ Earlier prototype/engineering releases remain available unchanged.
 
 ## Compact head controls
 
-The small head tab opens an icon-led controls-only native popup: zoom, opacity,
-pin, manager and Close. The grid icon opens the already-running manager; failure
+The small head tab opens custom glass controls: aligned zoom icons, a labelled
+100%reset, the half-circle opacity slider, pin, **Verona Manager** and Close.
+The labelled Manager action opens the already-running manager; pending/failure
 is visible and never creates or recovers one. Zoom and pin affect the original
 head, not another renderer/audio owner. Escape, blur and dismissal destroy only
 the popup; Close still closes that head for every joined chat.
 
-On Windows11 build22621+ the popup requests native acrylic. Its label says
-**Acrylic requested**, not that the OS honored it; accessibility/power settings
-may reduce effects. Older platforms use **Solid fallback**. This differs from
-CSS `backdrop-filter`, which cannot blur unrelated desktop windows.
+The popup uses authored translucent layers, reflections and inset highlights,
+not native acrylic or a material-status label. Larger product/head/model
+typography keeps identity readable. Content determines height up to the monitor
+boundary; small screens scroll. Reduced transparency and forced colors have
+solid/high-contrast treatments. CSS cannot blur unrelated desktop windows;
+no desktop image is captured to imitate that effect.
+[Research and limits](research/custom-glass-controls.md).
+
+Manager verifies the existing endpoint and asks the browser to open it. This
+confirmation does not prove which browser tab became visible. A timeout or
+unexpected launcher response is uncertain: inspect your browser and run
+`VeronaAgent.cmd doctor`, never automatically replay or start another manager.
+Existing native heads keep their loaded host until an explicitly coordinated
+restart; source/skill updates do not refresh their running processes.
 
 ## Listen to every installed voice
 
