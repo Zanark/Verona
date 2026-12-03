@@ -1,7 +1,7 @@
 Verona workstream index
 
 Stable ID | File | Status | Outcome
-vr-109 | 109_MANUAL_SOURCE_RELEASE.todo | IN_PROGRESS | Explicit main-only source-release workflow; canonical package and verified draft publication
+vr-109 | 109_MANUAL_SOURCE_RELEASE.todo | DONE | Manual owner/main release workflow registered;14regressions, lint and492-member canonical package qualified; no dispatch
 vr-108 | 108_TRANSLUCENT_LENS_CONTROLS.todo | DONE | Single glass capsule, restrained Manager edge, circular slider and cursor-follow label; Electron qualification and authorised Arlo replacement
 vr-107 | 107_SHARED_HEAD_PROFILES.todo | DONE | Per-chat FIFO visual patches, explicit logical-head replacement, keyed CLI edits;184isolated regressions
 vr-106 | 106_CUSTOM_GLASS_CONTROLS.todo | DONE | Authored glass, readable identity, aligned zoom/reset and explicit Manager; actual Electron/24agent checks, matching skills

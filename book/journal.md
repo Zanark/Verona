@@ -18,8 +18,11 @@ comparison. Publication adds an explicit draft/download/verification boundary:
 only matching uploaded and downloaded source assets permit publishing that
 same draft. Cancellation can leave a partial draft or an uncertain published
 result; reruns refuse an occupied tag instead of silently overwriting history.
-Fourteen isolated Git/mock-publication regressions and actionlint pass. This is
-not yet a hosted run, a new product release or new neural/human qualification.
+Fourteen isolated Git/mock-publication regressions and actionlint pass. Actual
+source4a9b272produces492canonical members in a498,215,653-byte ZIP; manifest
+and checksums verify before removal of that temporary archive. The pushed
+workflow is registered with its exact source blob verified, without dispatch.
+This is not a hosted run, a new product release or new neural/human qualification.
 
 ## 2026-12-03 - Glass hierarchy must account for button width (vr-108)
 

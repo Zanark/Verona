@@ -8,8 +8,12 @@ Owner then requests a triggerable release workflow for future use.
 Action: add a manual owner/main guard, pinned checkout, narrow repository-token
 publication and serialized draft/download-verify/publish transitions. Reject
 occupied tags, private/generated source, altered Git archives and blind replay.
-Evidence:14isolated Python regressions and actionlint1.7.12pass. Real source
-packaging and remote registration are pending; no hosted release dispatched.
+Evidence:14isolated Python regressions/actionlint1.7.12pass; actual492-member,
+498,215,653-byte archive matches Git/manifest/checksums. Receipt retained and
+only the temporary ZIP removed. Commit4a9b272is pushed; workflow439634471is
+active with exact remote source verified. No hosted release dispatched; latest
+remains v1.1.0. Issue108/original Project item readbacks work with current
+credentials; this does not retroactively verify previously blocked workstreams.
 
 2026-12-03 - vr108 removes the wide Manager's disproportionate frame
 Cause: owner rejects its glowing/coloured border compared with other buttons.
