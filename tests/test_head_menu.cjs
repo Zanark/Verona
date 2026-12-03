@@ -121,6 +121,8 @@ app.whenReady().then(async () => {
   assert.match(await read('document.getElementById("manager").innerText'), /Verona Manager/);
   assert.equal(await read('document.body.innerText.includes("Acrylic")'), false);
   assert.match(await read('document.getElementById("fit").getAttribute("aria-label")'), /100%/);
+  assert.equal(await read('getComputedStyle(document.getElementById("manager"),"::before").display'), "none",
+    "The wide Manager action must not inherit the oversized decorative hover/focus frame.");
   if (missingPython) {
     await read('document.getElementById("manager").click()');
     await waitFor(() => read('!document.getElementById("error").hidden'));
@@ -283,19 +285,26 @@ app.whenReady().then(async () => {
   assert.match(await read('getComputedStyle(document.getElementById("menu-drag")).backgroundImage'), /radial-gradient/);
   report.checks.push("Glass-thumb native opacity slider preserves repeated keyboard changes/focus and confirmed fill. Renderer pointer drag moves only the owned original head; controls follow without replacement.");
   await popup.webContents.debugger.sendCommand("Input.dispatchMouseEvent", {type:"mouseMoved",...managerRect});
-  await waitFor(() => read('getComputedStyle(document.getElementById("manager"),"::before").opacity==="1"'));
+  await waitFor(() => read('document.getElementById("manager").matches(":hover")'));
+  assert.equal(await read('getComputedStyle(document.getElementById("manager"),"::before").display'), "none");
   assert.equal(await read('JSON.stringify(document.getElementById("manager").getBoundingClientRect().toJSON())'), beforeHover);
   assert.equal(await read('getComputedStyle(document.getElementById("manager"),"::before").pointerEvents'), "none");
   await capture("hover-lens.png");
   await read('document.documentElement.style.backgroundImage="repeating-linear-gradient(45deg,#d9e7ff 0 32px,#34486b 32px 64px)"');
   await capture("hover-owned-backdrop.png");
   await read('document.documentElement.style.backgroundImage=""');
+  await read('document.getElementById("manager").focus()');
+  assert.equal(await read('document.getElementById("manager").matches(":focus-visible")'), true);
+  assert.equal(await read('getComputedStyle(document.getElementById("manager")).outlineWidth'), "2px");
+  assert.equal(await read('getComputedStyle(document.getElementById("manager"),"::before").display'), "none");
+  await capture("manager-keyboard-focus.png");
   await read('document.getElementById("smaller").focus()');
   await waitFor(() => read('getComputedStyle(document.getElementById("smaller"),"::before").opacity==="1"'));
   assert.equal(await read('document.getElementById("smaller").matches(":focus-visible")'), true);
   assert.deepEqual(popup.getSize(), compact, "Lens cannot enlarge the native popup.");
   report.compactSize = compact;
   report.checks.push("Low-alpha panel transmits background; native hover and keyboard focus raise a non-intercepting lens without moving hit targets or enlarging the compact window.");
+  report.checks.push("Wide Manager keeps the shared glass button surface without the oversized decorative frame on initial focus, hover or keyboard focus; its keyboard outline and neighbouring small-button lens remain intact.");
   report.checks.push("Real popup Manager clicks exercise controlled child-launch success, explicit failure and unconfirmed response; pending feedback and no replay. Default browser is not launched by this fixture.");
   const sizes = await read(`(()=>{const r=document.body.getBoundingClientRect();return {
     overflow:document.documentElement.scrollWidth>innerWidth,

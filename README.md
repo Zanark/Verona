@@ -59,11 +59,13 @@ layers and raised hover/focus lenses, not Windows acrylic. Compact head/model
 details, duotone vector icons, a clear100%reset and a labelled **Verona Manager**
 action keep the menu usable. Overlapping windows toggle Always on top; the
 red trash button closes the head for every joined chat.
+The wider Manager action keeps the shared glass edge without an oversized
+glowing frame; its keyboard focus outline remains visible.
 X dismisses only the panel; its dotted grip moves the head and panel together.
 The opacity slider has a translucent glass thumb without replacing native input.
 [Design and limits](docs/research/custom-glass-controls.md).
 
-<p align="center"><img src="docs/media/head-controls-vr108.png" width="380" alt="Compact translucent glass controls with head/model details, raised hover lens, layered-window Always on top and red trash action"></p>
+<p align="center"><img src="docs/media/head-controls-vr108.png" width="380" alt="Compact translucent glass controls with a restrained Manager edge, layered-window Always on top and red trash action"></p>
 
 *Real isolated Electron capture with a synthetic head; no second face/audio
 owner, desktop capture or cross-application blur claim.*

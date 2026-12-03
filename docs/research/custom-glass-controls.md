@@ -5,6 +5,16 @@ not the manager workspace, face renderer or desktop observation.
 
 ## Superseding appearance feedback (vr-108)
 
+The owner then rejected the wide Manager action's glowing/coloured border.
+The shared oversized `button::before` lens is visually disproportionate on a
+wide action and also activates on its initial renderer focus. Suppress only
+Manager's decorative frame; retain the shared glass face, native action,
+hover feedback and keyboard outline. Other small-button lenses stay unchanged.
+`manager-rim-108-before` rejects the old CSS; actual isolated
+`manager-rim-108-01` passes and its hover/focus captures were inspected.
+This scoped correction supersedes the earlier large Manager lens shown in
+historical captures, not the entire material system or focus accessibility.
+
 The latest collapsed-entry correction is about hierarchy, not stronger effects:
 vertical grip dots plus horizontal menu dots looked like two competing buttons.
 Use one50x28shell with a subdued native drag ridge and a distinct sliders

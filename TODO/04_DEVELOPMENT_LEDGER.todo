@@ -1,6 +1,15 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-03 - vr108 removes the wide Manager's disproportionate frame
+Cause: owner rejects its glowing/coloured border compared with other buttons.
+Action: suppress only Manager's oversized decorative pseudo-element; retain
+shared glass background/border, hover feedback and keyboard focus outline.
+Evidence: old CSS fails manager-rim-108-before; isolated manager-rim-108-01
+passes initial/hover/keyboard states, adjacent lenses and existing interactions.
+Inspected updated captures; unchanged380x243panel and circular slider.
+Reopening only the temporary controls loads CSS; speaking head not restarted.
+
 2026-12-03 - vr108 unifies the compact entry and clarifies cursor enablement
 Cause: owner rejects adjacent vertical/horizontal dots as competing buttons;
 Head cursor mode also appears ineffective after selection in the manager.

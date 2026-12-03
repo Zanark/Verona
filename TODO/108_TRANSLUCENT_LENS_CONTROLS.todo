@@ -18,6 +18,7 @@ Tasks:
 - [x] Reconcile the existing issue/Project item; source publication is separate.
 - [x] Replace competing collapsed dot controls with one small glass capsule.
 - [x] Clarify the cursor-follow master label and apply the requested live mode.
+- [x] Remove the rejected oversized Manager frame without removing keyboard focus.
 
 Acceptance criteria:
 Real interior pixels transmit substantially more background than vr-106.
@@ -28,6 +29,13 @@ No native acrylic, desktop sampling, dependency or decorative animation loop.
 Do not claim real cross-application blur/refraction or owner acceptance.
 
 Completion evidence:
+Manager-edge follow-up: manager-rim-108-before rejects the old CSS;
+.local/qualification/manager-rim-108-01/menu-report.json passes initial
+focus/hover/keyboard focus without Manager's oversized decorative frame.
+Shared glass background, keyboard outline, adjacent lenses, actions and
+380x243layout remain. Inspected hover/keyboard captures; current public popup
+image refreshed. Reopen only controls to load it; no head restart performed.
+
 Follow-up receipts: .local/qualification/compact-tab-108-01/controls-report.json
 and compact-menu-108-01/menu-report.json. Claire/MPFB each have one50x28shell,
 32x26settings action and native drag ridge; real visibility/schema checks pass.
@@ -53,6 +61,10 @@ Reviewed capture: docs/media/head-controls-vr108.png. Earlier failed
 receipts retained. No live head, native-focus or owner acceptance claim.
 
 Completion log:
+- 2026-12-03: Owner rejects Manager's glowing/coloured border compared with
+  neighbouring buttons. Suppress only its oversized pseudo-element; keep
+  shared button glass and visible keyboard focus. Isolated regression rejects
+  old CSS and qualifies the new CSS before promotion. No live head restart.
 - 2026-12-03: Owner rejects competing vertical/horizontal dot affordances.
   Qualify one compact capsule with a subdued drag ridge and sliders icon in
   an isolated copied lane before the explicitly authorised Arlo replacement.

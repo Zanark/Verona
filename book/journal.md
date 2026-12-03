@@ -5,6 +5,18 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-03 - Glass hierarchy must account for button width (vr-108)
+
+The owner rejected Manager's glowing/coloured frame compared with its smaller
+neighbours. Reusing the same oversized lens did not produce the same perceived
+weight: the wide button stretched it across a much longer edge, and initial
+renderer focus exposed it even without hover. Suppress only that decorative
+pseudo-element, not the shared glass face or keyboard outline.
+The old stylesheet fails the focused regression; manager-rim-108-01passes
+initial, hover and keyboard states with neighbouring lenses/actions intact.
+Inspected captures retain the380x243panel. Reopen only the controls popup;
+the original warm speaking head needs no restart.
+
 ## 2026-12-03 - One small entry point; mode is not enablement (vr-108)
 
 The collapsed vertical grip and horizontal ellipsis looked like two competing

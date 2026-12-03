@@ -1,7 +1,7 @@
 Verona workstream index
 
 Stable ID | File | Status | Outcome
-vr-108 | 108_TRANSLUCENT_LENS_CONTROLS.todo | DONE | Single compact glass capsule, circular slider, explicit actions and cursor-follow label; Electron qualification and authorised Arlo replacement
+vr-108 | 108_TRANSLUCENT_LENS_CONTROLS.todo | DONE | Single glass capsule, restrained Manager edge, circular slider and cursor-follow label; Electron qualification and authorised Arlo replacement
 vr-107 | 107_SHARED_HEAD_PROFILES.todo | DONE | Per-chat FIFO visual patches, explicit logical-head replacement, keyed CLI edits;184isolated regressions
 vr-106 | 106_CUSTOM_GLASS_CONTROLS.todo | DONE | Authored glass, readable identity, aligned zoom/reset and explicit Manager; actual Electron/24agent checks, matching skills
 vr-105 | 105_KOKORO_EXCLUSIVE_VOICES.todo | DONE | Kokoro-only,15female/13male styles, exclusive OS locks;173tests and actual neural/Chromium qualification

@@ -198,7 +198,7 @@ the visual metaphor, not copied icon assets. Original inline SVG shapes share
 24-unit viewboxes, centred strokes and restrained filled planes; no icon
 font, external request or new dependency is required.
 
-<p align="center"><img src="../media/head-controls-vr108.png" width="380" alt="Compact translucent controls over an owned checkerboard with a raised Manager hover lens"></p>
+<p align="center"><img src="../media/head-controls-vr108.png" width="380" alt="Compact translucent controls over an owned backdrop with a restrained Manager edge"></p>
 
 *Actual380x243Electron fixture capture over an owned backdrop. The layered-window
 icon is off. This is not a desktop capture or owner-approved production screenshot.*
@@ -210,6 +210,21 @@ glints and soft depth; hover and `:focus-visible` change only its opacity.
 No transform, hit-target growth, animation loop or new native window is added.
 Reduced motion removes transitions; reduced transparency/forced colors retain
 solid/system surfaces. The normal footprint is smaller, not a larger glass card.
+
+The owner subsequently rejected the Manager button's glowing/coloured frame.
+The shared lens extends outside a button, and its optical layers become a
+large frame across this unusually wide action. The popup also initially
+focuses Manager, so the focus treatment can expose it without pointer hover.
+`#manager::before` is now suppressed, preserving the shared glass background,
+border, hover feedback and standard keyboard focus outline. Small buttons
+retain their existing lenses; no other material, layout or action changes.
+The actual regression rejects the old stylesheet and passes in the isolated
+`manager-rim-108-01` fixture for initial focus, hover and keyboard focus.
+Both updated hover and keyboard captures were inspected; the popup remains
+380x243. Dismissing and reopening only controls loads the new stylesheet;
+`installHeadMenu:dismiss` destroys that popup, not the speaking head.
+The head was not restarted; this is not independent OS-focus qualification
+or owner visual acceptance.
 
 The two old X symbols had different meanings. The header X only dismisses
 controls, whereas the action-row X closed the original head. The latter is now

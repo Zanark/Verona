@@ -28,6 +28,8 @@ and sliders button, not adjacent vertical/horizontal dot controls. Preserve
 non-native details/summary semantics. The legacy follow-eyes input is the
 master for both cursor modes; describe it as Follow cursor (eyes or head).
 Choosing a mode alone must not silently enable tracking.
+The wide Manager action omits the oversized decorative hover/focus frame;
+retain its shared glass face and keyboard outline, and other buttons' lenses.
 
 vr-106 replaces the native-acrylic controls popup with authored glass over
 native alpha. Preserve the half-circle opacity icon, readable head/model
