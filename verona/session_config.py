@@ -12,6 +12,12 @@ MODELS = {
     "male-sharp": "Onyx / sharp-jaw Claire",
 }
 COLOR_KEYS = ("mesh", "eyes", "hair", "lips", "eyebrows")
+PROFILE_CONTROLS = frozenset({
+    "presentation", "appearance", "colors", "framing", "mesh-detail", "eye-glow",
+    "pattern-density", "pattern-gap", "neck-depth", "edges", "points", "hair",
+    "hairstyle", "tilt", "yaw", "roll", "zoom", "head-opacity", "follow-eyes",
+    "cursor-mode", "natural-blink", "idle-life", "sideways-cheekiness", "cheekiness-pull",
+})
 EXPRESSIONS = {
     "neutral": None, "happy": 6, "sad": 9, "surprised": 0, "angry": 1,
     "cheekiness": 2, "disgust": 3, "fear": 4, "grief": 5, "outofbreath": 7, "pain": 8,
@@ -33,6 +39,17 @@ def colors_patch(value):
             color = "".join(c * 2 for c in color)
         result[key] = "#" + color.upper()
     return result
+
+
+def cosmetic_profile(value):
+    if not isinstance(value, dict) or set(value) - {"colors", "settings"}:
+        raise ValueError("A cosmetic profile contains colors and live visual settings only.")
+    settings = value.get("settings", {})
+    if (not isinstance(settings, dict) or set(settings) - PROFILE_CONTROLS
+            or any(not isinstance(item, (bool, str)) or
+                   (isinstance(item, str) and len(item) > 200) for item in settings.values())):
+        raise ValueError("Unsupported cosmetic setting; discover the head's profile controls first.")
+    return {"colors": colors_patch(value.get("colors", {})), "settings": dict(settings)}
 
 
 def appearance(model="claire", colors=None, session=None, *, performance_mode=False,

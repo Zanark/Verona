@@ -3,24 +3,25 @@
 <title>Verona head controls</title><link rel="stylesheet" href="/head-menu.css">
 <script type="module" src="/head-menu.mjs"></script></head><body>
 <div class="glass">
-<header><div id="identity"><span class="brand">Verona</span><div class="identity-line"><strong id="head-name">Head controls</strong><span id="model-name" hidden></span></div></div>
+<header><div id="identity"><div class="identity-line"><strong id="head-name">Head controls</strong><span id="model-name" hidden></span></div></div>
+<div id="menu-drag" title="Drag head and controls together" aria-label="Drag head and controls together" role="img"></div>
 <button id="dismiss" title="Dismiss controls (Escape)" aria-label="Dismiss controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
 <main>
-<div class="row zoom"><span class="symbol" title="Head zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></span>
+<div class="row zoom"><span class="symbol" title="Head zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="icon-fill" cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></span>
 <button id="smaller" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
 <output id="zoom-value" aria-label="Head zoom">100%</output>
 <button id="larger" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
-<button id="fit" title="Reset zoom to 100%" aria-label="Reset zoom to 100%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg><span>100%</span></button></div>
+<button id="fit" title="Reset zoom to 100%" aria-label="Reset zoom to 100%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="icon-fill" cx="12" cy="12" r="8"/><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg><span>100%</span></button></div>
 <label class="row opacity" title="Normal head opacity; performance heads override while idle/speaking">
-<span class="symbol" aria-hidden="true">&#x25D0;</span><span class="sr-only">Normal head opacity</span>
+<span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="icon-solid" d="M12 3a9 9 0 0 0 0 18Z"/><circle cx="12" cy="12" r="9"/></svg></span><span class="sr-only">Normal head opacity</span>
 <input id="opacity" type="range" min="0" max="100" step="5"><output id="opacity-value">100%</output></label>
 <nav aria-label="Head actions">
 <button id="pin" title="Always on top" aria-label="Always on top" aria-pressed="true">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 7 3 3v2H6v-2l3-3-1-7Zm4 12v6"/></svg></button>
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="window-back" x="3" y="3" width="14" height="13" rx="3"/><rect class="window-front" x="10" y="11" width="11" height="10" rx="2.5"/></svg></button>
 <button id="manager" title="Open Verona manager - all heads" aria-label="Open Verona manager">
-<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Verona Manager</span><svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 5H5v14h14v-5"/></svg></button>
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="icon-fill" x="3" y="3" width="7" height="7" rx="2"/><rect class="icon-fill" x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Verona Manager</span><svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 5H5v14h14v-5"/></svg></button>
 <button id="close" title="Close this head for every joined chat" aria-label="Close head for all joined chats">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+<svg class="trash-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon-fill" d="m6 7 1 13h10l1-13Z"/><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
  </nav>
 <p id="status" role="status" hidden></p>
 <p id="error" role="alert" hidden></p>

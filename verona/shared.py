@@ -11,11 +11,44 @@ import time
 import uuid
 
 from .agent import AgentError
-from .session_config import EXPRESSIONS
+from .session_config import EXPRESSIONS, cosmetic_profile
 from .speech import validate_text
 
 
 TERMINAL = {"completed", "failed", "cancelled", "uncertain"}
+
+
+def apply_profile(dispatch, profile):
+    settings = dict(profile["settings"])
+    hair = None
+    if "hairstyle" in settings:
+        hair = settings.pop("hair") if "hair" in settings else next(
+            (c["value"] for c in dispatch({"action": "status"}).get("controls", [])
+             if c["id"] == "hair"), None)
+        if type(hair) is not bool:
+            raise RuntimeError("Cannot confirm hair visibility before changing hairstyle.")
+        settings["hair"] = True
+    order = ("presentation", "appearance", "colors", "hair", "hairstyle", "framing", "neck-depth")
+    keys = [key for key in order if key in settings]
+    keys.extend(key for key in settings if key not in order)
+    for key in keys:
+        value = settings[key]
+        result = dispatch({"action": "configure", "settings": {key: value}})
+        confirmed = next((c for c in result.get("controls", []) if c["id"] == key), None)
+        numeric = confirmed and confirmed.get("type") in {"range", "number"}
+        matches = confirmed and (float(confirmed["value"]) == float(value)
+                                 if numeric else confirmed["value"] == value)
+        if not matches:
+            raise RuntimeError(f"Native player did not confirm profile control {key}; inspect before continuing.")
+    if hair is False:
+        result = dispatch({"action": "configure", "settings": {"hair": False}})
+        if not any(c["id"] == "hair" and c["value"] is False for c in result.get("controls", [])):
+            raise RuntimeError("Native player did not confirm restored hair visibility.")
+    if profile["colors"]:
+        result = dispatch({"action": "configure", "colors": profile["colors"]})
+        actual = result.get("appearance", {}).get("colors", {})
+        if any(actual.get(key) != value for key, value in profile["colors"].items()):
+            raise RuntimeError("Native player did not confirm profile colors; inspect before continuing.")
 
 
 class SharedHead:
@@ -33,6 +66,8 @@ class SharedHead:
         self.worker = None
         self.closed = False
         self.fault = None
+        self.editing = False
+        self.replacement = None
 
     @staticmethod
     def validate_client(client, token):
@@ -58,7 +93,8 @@ class SharedHead:
             else:
                 if len(self.clients) >= self.MAX_CLIENTS:
                     raise BlockingIOError("Shared head already has 32 clients; unused clients must leave.")
-                self.clients[client] = {"token": token, "job": None, "leaving": False}
+                self.clients[client] = {"token": token, "job": None, "leaving": False,
+                                        "profile": cosmetic_profile({}), "profileVersion": 0}
             if self.clients[client]["leaving"]:
                 raise RuntimeError("This client is leaving; inspect completion before joining again.")
             return self._summary()
@@ -66,16 +102,75 @@ class SharedHead:
     def _summary(self):
         return {"shared": True, "clients": len(self.clients),
                 "queued": len(self.queue), "active": self.active is not None,
-                "closed": self.closed, "error": self.fault}
+                "closed": self.closed, "error": self.fault,
+                "replacement": self._replacement_snapshot()}
+
+    def _replacement_snapshot(self):
+        return ({key: value for key, value in self.replacement.items()
+                 if key in {"id", "state", "error"}} if self.replacement else None)
+
+    def profile(self, client, token, value=None):
+        normalized = cosmetic_profile(value) if value is not None else None
+        with self.condition:
+            member = self._client(client, token)
+            if normalized is not None:
+                if self.closed or self.fault or member["leaving"]:
+                    raise RuntimeError(self.fault or "Shared head/client is closing; no profile saved.")
+                member["profile"] = normalized
+                member["profileVersion"] += 1
+            return {"profile": json.loads(json.dumps(member["profile"])),
+                    "profileVersion": member["profileVersion"], "applies": "next-new-request"}
+
+    def edit(self, callback):
+        with self.condition:
+            if (self.closed or self.fault or self.active or self.queue or self.editing
+                    or (self.replacement and self.replacement["state"] not in TERMINAL)):
+                raise BlockingIOError("Shared head is busy; save a client profile for its next FIFO turn.")
+            self.editing = True
+        try:
+            return callback()
+        finally:
+            with self.condition:
+                self.editing = False
+                self.condition.notify_all()
+
+    def replace(self, client, token, identifier, options, callback):
+        if not isinstance(identifier, str) or not re.fullmatch(r"[0-9a-f]{32}", identifier):
+            raise ValueError("Replacement ID must contain 32 lowercase hexadecimal characters.")
+        fingerprint = json.dumps(options, sort_keys=True)
+        with self.condition:
+            self._client(client, token)
+            previous = self.replacement
+            if previous and previous["id"] == identifier:
+                if previous["fingerprint"] != fingerprint:
+                    raise ValueError("Replacement ID already belongs to different options.")
+                return self._replacement_snapshot()
+            if self.closed or self.fault or (previous and previous["state"] not in TERMINAL):
+                raise RuntimeError(self.fault or "Head is closing or already being replaced; inspect it.")
+            self.replacement = {"id": identifier, "state": "waiting", "fingerprint": fingerprint,
+                                "callback": callback}
+            self._start_worker()
+            self.condition.notify_all()
+            return self._replacement_snapshot()
+
+    def _start_worker(self):
+        if self.worker is None:
+            self.worker = threading.Thread(target=self._work, daemon=True, name="verona-shared-speech")
+            self.worker.start()
 
     def summary(self):
         with self.condition:
             return self._summary()
 
     def _snapshot(self, job):
-        return {key: value for key, value in job.items()
-                if key in {"id", "state", "error", "secondsToPlayback", "secondsTotal",
-                           "cacheHit", "speechCacheHit"}}
+        result = {key: value for key, value in job.items()
+                  if key in {"id", "state", "error", "secondsToPlayback", "secondsTotal",
+                             "cacheHit", "speechCacheHit", "profileVersion", "profileWarnings"}}
+        pause = job.get("replacementPauseSeconds", 0)
+        if job["state"] == "queued" and self.replacement and self.replacement["state"] == "replacing":
+            pause += max(0, time.monotonic() - max(self.replacement["started"], job["accepted"]))
+        result["replacementPauseSeconds"] = round(pause, 3)
+        return result
 
     def status(self, client, token, identifier=None, seconds=0):
         if (isinstance(seconds, bool) or not isinstance(seconds, (float, int))
@@ -127,13 +222,12 @@ class SharedHead:
                 raise BlockingIOError("Shared speech queue is full (eight waiting); nothing was queued.")
             job = {"id": identifier, "nativeId": uuid.uuid4().hex, "client": client,
                    "state": "queued", "payload": dict(payload), "fingerprint": fingerprint,
-                   "accepted": time.monotonic(), "cancel": False}
+                   "accepted": time.monotonic(), "cancel": False,
+                   "profile": json.loads(json.dumps(member["profile"])),
+                   "profileVersion": member["profileVersion"]}
             member["job"] = job
             self.queue.append(job)
-            if self.worker is None:
-                self.worker = threading.Thread(target=self._work, daemon=True,
-                                               name="verona-shared-speech")
-                self.worker.start()
+            self._start_worker()
             self.condition.notify_all()
             return self._snapshot(job)
 
@@ -167,6 +261,7 @@ class SharedHead:
     def _finish(self, job, state, error=None):
         job["state"] = state
         job.pop("payload", None)
+        job.pop("profile", None)
         if error:
             job["error"] = error
         member = self.clients.get(job["client"])
@@ -183,9 +278,42 @@ class SharedHead:
     def _work(self):
         while True:
             with self.condition:
-                self.condition.wait_for(lambda: self.queue or self.closed or self.fault)
+                self.condition.wait_for(lambda: self.closed or self.fault or (not self.editing and (
+                    self.queue or (self.replacement and self.replacement["state"] == "waiting"))))
                 if self.closed or self.fault:
                     return
+                operation = self.replacement if (
+                    self.replacement and self.replacement["state"] == "waiting") else None
+                if operation:
+                    operation["state"] = "replacing"
+                    operation["started"] = time.monotonic()
+            if operation:
+                started = operation["started"]
+                try:
+                    operation["callback"]()
+                    with self.condition:
+                        operation["state"] = "completed"
+                        finished = time.monotonic()
+                        for waiting in self.queue:
+                            pause = finished - max(started, waiting["accepted"])
+                            waiting["accepted"] += pause
+                            waiting["replacementPauseSeconds"] = waiting.get("replacementPauseSeconds", 0) + pause
+                except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+                    with self.condition:
+                        operation.update(state="uncertain" if isinstance(error, AgentError) else "failed",
+                                         error=str(error))
+                        self._halt("Head replacement did not complete; inspect it. No speech was replayed.")
+                finally:
+                    with self.condition:
+                        operation.pop("callback", None)
+                        self.condition.notify_all()
+                continue
+            with self.condition:
+                if self.closed or self.fault:
+                    return
+                if not self.queue or self.editing or (
+                        self.replacement and self.replacement["state"] == "waiting"):
+                    continue
                 job = self.queue.popleft()
                 self.active = job
                 job["state"] = "preparing"
@@ -199,8 +327,8 @@ class SharedHead:
                     self._halt(message)
             except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
                 with self.condition:
-                    if job.get("dispatched"):
-                        message = "Shared speech outcome is uncertain; inspect before retry. " + str(error)
+                    if job.get("dispatched") or job.get("profileStarted"):
+                        message = "Shared speech/profile outcome is uncertain; inspect before retry. " + str(error)
                         self._finish(job, "uncertain", message)
                         self._halt(message)
                     else:
@@ -230,6 +358,18 @@ class SharedHead:
             if time.monotonic() >= deadline:
                 self._finish(job, "failed", "Shared request expired in the queue; no speech started.")
                 return
+            if self.closed or job["cancel"]:
+                self._finish(job, "cancelled")
+                return
+            profile = job["profile"]
+            if status.get("appearance", {}).get("performanceMode") and "head-opacity" in profile["settings"]:
+                profile = {**profile, "settings": {key: value for key, value in profile["settings"].items()
+                                                 if key != "head-opacity"}}
+                job["profileWarnings"] = ["Creation-time performance policy overrides profile opacity."]
+            job["profileStarted"] = bool(profile["settings"] or profile["colors"])
+        if job["profileStarted"]:
+            apply_profile(self.dispatch, profile)
+        with self.condition:
             if self.closed or job["cancel"]:
                 self._finish(job, "cancelled")
                 return
@@ -264,6 +404,8 @@ class SharedHead:
 
     def close(self):
         with self.condition:
+            if self.replacement and self.replacement["state"] not in TERMINAL:
+                raise BlockingIOError("Head replacement is in progress; inspect it before closing.")
             self.closed = True
             while self.queue:
                 self._finish(self.queue.popleft(), "cancelled", "Shared head is closing.")

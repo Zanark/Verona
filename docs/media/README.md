@@ -1,5 +1,26 @@
 # Prototype media receipt
 
+## Translucent compact controls (vr-108)
+
+`head-controls-vr108.png` is the actual380x243Electron popup over a synthetic,
+owned checkerboard, captured as `hover-owned-backdrop.png` by
+`tests/test_head_menu.cjs`. No desktop image, live face/audio, private head name
+or external icon/font asset is included. The visible backdrop demonstrates
+transmission, not desktop blur. The Always on top icon is shown off.
+
+Local receipt: `.local/qualification/glass108-11/menu-report.json`.
+Normal header contains only14pxhead name/model; original duotone vectors,
+layered windows, glass slider, red trash and a raised non-intercepting hover lens retain
+their accessible names. Actual trash closes the synthetic original window;
+X/Escape/blur only dismiss the popup. The dotted strip moves the owned head
+and panel together. Sampled panel alpha is0.1490; selected
+white-backing text ratios are5.83/5.79/13.01, not a complete contrast audit.
+The owner's rejected milky thumb is superseded by a clear-centre treatment:
+selected interior alpha0.3333versus0.3294adjacent backing, without fill/blur.
+Earlier failures remain retained, including contrast and unsettled preferred-
+size assertions. This supersedes vr106's current presentation, not its
+historical receipt or a claim of owner approval/release.
+
 ## Custom glass controls (vr-106)
 
 `head-controls-vr106.png` is an actual380px-wide alpha-preserving capture of
@@ -10,7 +31,7 @@ Source: `tests/test_head_menu.cjs`; retained local receipt:
 player owns zoom/opacity/pin; a controlled child-launch seam exercises Manager
 outcomes without opening a user's browser. The PNG documents authored optical
 layers, not Windows acrylic, cross-app blur, human approval or a released build.
-README and chapter10 use this same reviewed image. Earlier gallery counts
+Chapter10 retains this historical image; README now uses vr108. Earlier gallery counts
 below remain historical inventories.
 
 ## Curated named-head front page (vr-97)

@@ -1,0 +1,56 @@
+ID: vr-107
+Title: Shared-head cosmetic profiles and authorised replacement
+Status: DONE
+Milestone: Keep one logical head while agents apply their own queued appearance.
+Dependencies: vr-99, vr-105
+GitHub: https://github.com/Zanark/Verona/issues/106
+
+Purpose:
+Allow user-directed live customisation by joined chats. Bind each agent's
+cosmetic profile to its FIFO utterance and keep the last applied appearance.
+Creation-only changes need explicit permission and must preserve membership.
+
+Tasks:
+- [x] Trace current broker, native configuration and child lifecycle.
+- [x] Implement bounded per-client profiles and atomic queued application.
+- [x] Add inspectable authorised logical-head replacement without speech replay.
+- [x] Qualify concurrency, cancellation, failure, replacement and ownership.
+- [x] Update documentation and all operating skill copies.
+- [x] Reconcile the existing issue/Project item; source publication is separate.
+
+Acceptance criteria:
+No independent profile RPC may race another chat's speech. Queued profiles
+are immutable snapshots and last-used settings remain. Expose actual live
+controls, rejecting unsupported settings. Creation-only replacement requires
+explicit permission, preserves the logical name, clients and waiting work,
+and reports its unavoidable pause. Uncertain actions require inspection.
+Manual closure, retirement, scoped cancellation and voice ownership remain.
+
+Completion evidence:
+184isolated Python regressions pass with disposable LOCALAPPDATA, including
+actual CLI subprocesses. Focused cases prove FIFO profile snapshots/current-ID
+dedup, sticky omitted fields, idle edit exclusion, scoped cancellation,
+configuration loss/no speech replay, explicit replacement permission/identity,
+active-turn completion, queue pause accounting, actual owner-exit requirements,
+unknown external refusal and exact voice/key/client retention.
+The owner-exit case also removes the descriptor during the actual read:
+expected removal is not confused with an unreadable/replaced owner's record.
+Sources: verona/shared.py:SharedHead/apply_profile,
+verona/manager.py:SessionManager._profile/_replace_head/command,
+verona/agent.py:main and verona/session_config.py:cosmetic_profile.
+Profiles are sparse visual patches, not complete per-view/window snapshots.
+Creation-time performance policy overrides opacity with explicit job warning.
+Clips, placement and inactive per-view caches do not survive replacement.
+No live model replacement/listening/zero-pause acceptance claim.
+README, guide, chapter10, journal and contributor contract updated.
+Project/library/personal SKILL copies share SHA256
+ad355d2bb9d34a1c4e9d032b00f2265cefb9d92345225a50290bb29ef57f29fe.
+Only the two Verona library catalogue rows change; unrelated edits remain.
+
+Completion log:
+- 2026-12-03: Owner requests shared live profiles and explicitly authorised
+  creation-only replacement. Existing skill overrestricts user-directed edits;
+  direct CLI configuration also bypasses the manager's shared broker key.
+- 2026-12-03: Implemented and synthetically qualified with184isolated
+  regressions. Real heads stay offline during maintenance; no Ada recreation
+  or neural/model startup was needed for this protocol qualification.

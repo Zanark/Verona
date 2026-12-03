@@ -150,8 +150,10 @@ selection; participants should not override it without the user's direction.
 
 `shared-stop` and `leave` cancel only your request; active leave completes
 unregistration after terminal cleanup. Leaving never closes the shared head.
-Global colors/settings and Close are operator-wide; participants never
-reconfigure or close it independently. Generic manager Speak/Stop are disabled
+Global colors/settings and Close are operator-wide; use them only when the
+user explicitly directs that change, not merely because this chat joined.
+User-directed per-chat visual profiles and authorised replacement are
+available as described in section7. Generic manager Speak/Stop are disabled
 for this head. Ordinary direct/manager speech/cancel cannot bypass the broker.
 
 Only the latest result/input fingerprint per client survives in RAM. Lost or
@@ -178,8 +180,15 @@ inventory as empty. Only the operator's maintenance operation may release its
 own latch or explicitly restore a name.
 
 The head's compact menu uses custom translucent glass, not Windows acrylic.
-Readable head/model identity, centered zoom icons and a labelled100%reset sit
-above opacity/pin and the explicit Verona Manager action. It opens only a
+Only compact head/model details remain in its header, without duplicate product
+branding. Cohesive duotone vector icons, centered zoom and a labelled100%reset
+sit above opacity/Always on top and the explicit Verona Manager action.
+Overlapping windows toggle topmost (blue on, muted off); red trash closes the
+head for all joined chats. The top-right X/Escape/blur/the toggle dismiss only
+controls. The dotted grip moves the head and panel together, not just the
+popup. The opacity input keeps native range/keyboard behavior beneath a glass
+thumb/filled track, with confirmed focus retention. A raised hover/keyboard-focus
+lens must not enlarge the window or move targets. Manager opens only a
 verified existing manager, never starts or repairs one. Pending/errors remain
 visible; timeout/unconfirmed opening requires browser/doctor inspection, not
 automatic replay. Source updates do not replace already-running native hosts;
@@ -361,15 +370,17 @@ Claire heads never load Mark. Sideways cheekiness adds a procedural asymmetric
 lip pull only on cheekiness clips. Its live checkbox/strength slider can disable
 the cue or restore it without inference/uploads; Stop clears it.
 Do not invent a Female/Male selector or gender-dependent voice policy.
-The session name, head variant, mouth-transparency and performance-only policy are fixed at creation;
-create a new owned head to change them. Normal heads are the default. Do not
+The head variant, mouth-transparency and performance-only policy are fixed in
+each physical host. For a shared head, change them only through the explicitly
+authorised logical-head replacement in section7, never ordinary close/create.
+The logical name stays unchanged. Normal heads are the default. Do not
 enable performance sleep automatically: only an explicit user choice at
 creation permits `create --performance-mode` or `host --performance-mode`.
 The New session checkbox starts unchecked. Opted-in heads become10%opaque
 while silent and100%while playing; cursor/blink/idle work sleeps. There is no
 live performance toggle or settings mutation. Normal opacity remains a quick
-setting, overridden by an opted-in head's10%/100%policy. Do not close somebody
-else's head to switch models or policy.
+setting, overridden by an opted-in head's10%/100%policy. Do not close somebody else's head to switch models or policy without the
+user's explicit permission for that operation.
 
 Idle life now owns thirty local actions, including five eye-focused actions
 and ten multi-feature composites. The tool chooses/times them, never the chat.
@@ -531,7 +542,77 @@ not just accepted/generated/playing. It is not proof the user heard or liked
 it. Failed/cancelled jobs return nonzero. Keep the written answer and report
 failed/unavailable narration honestly; do not silently substitute cloud TTS.
 
-## 7. Customize without rebuilding the head
+## 7. User-directed live changes, profiles and authorised replacement
+
+User-directed customisation may target **any explicitly selected shared head**,
+not only a head this chat created. Joining alone does not authorise changing
+another participant's look/voice or closing it. Never weaken the native broker
+key guard. Check the current manager supports `sharedProfiles` and
+`sharedReplacement` in its protected status; on mismatch, report the old runtime
+and coordinate an authorised idle-manager upgrade, not a fallback head.
+
+Discover live controls, including visual eligibility, before constructing a
+profile. These are CLI commands, not a generic `--settings` flag:
+
+```powershell
+& $Agent controls --session $Name
+'{"zoom":"0.8"}' | & $Agent settings --session $Name --set
+'{"settings":{"presentation":"facemesh","zoom":"0.8","hair":false},"colors":{"mesh":"#EE7733"}}' |
+  & $Agent shared-profile --client $Client --set
+& $Agent shared-profile --client $Client
+```
+
+Replace example values with the user's choices and actual schema. `settings`
+changes one live input globally; `configure` changes feature colors globally.
+For shared heads both route through the manager's private-key lane and require
+an idle broker. Busy is backpressure, not permission to interrupt/retry a
+mutation or restart. Save a per-client profile instead for the next FIFO turn.
+Profiles accept only eligible visual settings and five feature colors; voice,
+audio, pinning and creation-only fields are excluded. Physical voice ownership
+does not become per-agent. Checkboxes use booleans; ranges/selects use strings.
+
+`shared-profile --set` replaces this client's RAM-only **sparse patch**.
+It does not immediately change the head. Each new speech ID snapshots the
+current profile/version; a later profile edit never rewrites pending/current-ID
+work. The worker applies confirmed visual changes just before that utterance.
+The last-used appearance stays. Omitted fields intentionally remain sticky/
+shared, not isolated baselines: include every desired visual field and all five
+colors when the user's profile requires them. `{}` clears future overrides,
+not current appearance. Leave/manager restart discards the profile.
+Creation-time performance mode wins over profile opacity; `profileWarnings`
+reports that exception without deleting the preference.
+
+Conditional view/hair/style/framing controls apply in dependency order. Native
+confirmation remains authoritative. Partial/lost configuration halts the queue
+for inspection; never replay/roll back blindly or announce that nothing changed.
+
+Only when the user explicitly authorises a **creation-only** change:
+
+```powershell
+$Operation = [guid]::NewGuid().ToString('N')
+& $Agent shared-recreate --client $Client --id $Operation --confirm --model mark
+& $Agent shared-status --client $Client
+```
+
+`--performance-mode`/`--no-performance-mode` and
+`--mouth-transparency`/`--no-mouth-transparency` are also supported.
+Retain the operation ID privately before submitting. `--confirm` records
+caller-declared user permission, never infer it from joining or a failed
+cosmetic edit. The response acknowledges an operation, not completed startup.
+Inspect `replacement.state` until `completed`; a lost reply requires inspection,
+not resubmission. Only the latest operation ID/fingerprint is retained in RAM.
+
+The broker finishes current speech and pauses its bounded FIFO, proves the
+original descriptor/actual owner exit, creates the same logical name with its
+key/selected voice, and restores current available controls/colors. Joined
+chats, captured profiles and waiting jobs remain in place; no manual rejoin.
+There is an unavoidable startup pause, not uninterrupted sound. Queue expiry
+excludes that actual barrier; the CLI adds at most150seconds reported pause
+to its wait budget. No voice fallback, descriptor deletion, process kill or
+unsafe adoption of unknown/live owners. A failed/uncertain replacement halts
+for inspection and never replays speech. Current clips, placement and inactive
+per-view UI caches are not restored. Ordinary trash/Close remains terminal,
+and manager restart still loses RAM state; do not treat either as replacement.
 
 The single manager GUI discovers sessions and exposes five color pickers/hex
 fields, speech controls and each selected model's actual native controls.
@@ -567,9 +648,9 @@ Expressions are `neutral`, `surprised`, `angry`, `cheekiness`, `disgust`, `fear`
 `grief`, `happy`, `outofbreath`, `pain`, `sad`. Do not invent emotion combinations.
 Expression conditioning changes the face, not the voice's emotion.
 
-The CLI has **no generic `--settings` flag**. For volume, pitch/rate/bass/
-treble/emphasis, orientation/zoom, supported presentation or pinning, use the
-GUI or the existing protected manager API through Verona's client. Discover
+For volume, supported rate/bass/treble, orientation/zoom, presentation or pinning,
+use `settings --session ... --set`, the GUI or the protected manager API. Kokoro
+pitch/emphasis remain unsupported. Discover
 the exact current control ID/type/range/options first; change one setting.
 
 ```powershell
@@ -577,8 +658,8 @@ Set-Location $VeronaRoot
 @'
 import json
 from verona.agent import call, manager_path, read_descriptor
-# Replace with YOUR owned head name. Never print the descriptor.
-name = "YOUR_OWN_SESSION"
+# Replace with the head the user explicitly asked to customise. Never print the descriptor.
+name = "USER_SELECTED_HEAD"
 manager = read_descriptor(manager_path())
 head = call(manager, {"action": "inspect", "session": name})
 if not head.get("ready"):
@@ -592,11 +673,13 @@ print(json.dumps(head["controls"]))
 
 Checkbox settings are booleans; select/range settings use the schema's string
 values. Do not force disabled controls or infer their bounds. Check confirmed
-metadata and errors after applying. Apply only to your owned head.
+metadata and errors after applying. Apply only the user-directed changes.
 New heads default Always on top on; pin checkbox and session/model name live
 inside the collapsed **...** menu. This is ordinary Windows topmost behavior,
 not precedence over secure desktops/fullscreen or every other topmost app.
-Controls/colors are not persistent preferences across head recreation.
+Manual close/recreation does not preserve preferences. The authorised shared
+replacement restores only current available controls/colors, not hidden-view
+caches or desktop placement; profiles themselves remain with the broker.
 
 ## 8. Best performance without pretending the face is real-time inference
 

@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from verona.agent import (AgentError, attributed_speech, manager_path, private_descriptor,
-                          session_path, shared_client)
+                          read_descriptor, session_path, shared_client)
 from verona.agent_host import AgentBridge
 from verona.manager import ManagerHandler, SessionManager
 from verona.server import LocalServer, State
@@ -40,17 +40,38 @@ class FixtureHead:
         self.current = None
         self.cancelled = []
         self.automatic = automatic
+        self.settings = {"presentation": "claire", "hair": False, "hairstyle": "claire",
+                         "zoom": "1"}
+        self.colors = {"mesh": None, "eyes": None, "hair": None, "lips": None, "eyebrows": None}
+        self.applied = []
+        self.speaking_profiles = []
+
+    def snapshot(self):
+        return {"ready": True, "state": "idle", "appearance": {"colors": dict(self.colors)},
+                "controls": [{"id": key, "value": value,
+                              "type": "checkbox" if isinstance(value, bool) else
+                              "range" if key == "zoom" else "select-one",
+                              "min": ".35", "max": "2.3", "step": ".05",
+                              "options": [{"value": option} for option in
+                                          (["claire", "facemesh"] if key == "presentation" else ["claire", "curly-fade"])]}
+                             for key, value in self.settings.items()]}
 
     def __call__(self, request):
         action = request["action"]
         with self.lock:
             if action == "status":
-                return {"ready": True, "state": "idle"}
+                return self.snapshot()
+            if action == "configure":
+                self.applied.append(request)
+                self.settings.update(request.get("settings", {}))
+                self.colors.update(request.get("colors", {}))
+                return self.snapshot()
             if action == "say":
                 if self.current and self.current["state"] not in ("completed", "cancelled"):
                     raise AssertionError("Two fixture speeches overlapped.")
                 self.started.append(request["id"])
                 self.spoken.append(request["text"])
+                self.speaking_profiles.append((dict(self.settings), dict(self.colors)))
                 self.current = {"id": request["id"], "state": "playing", "version": 1}
             elif action == "cancel":
                 if request["id"] != self.current["id"]:
@@ -103,6 +124,249 @@ class SharedTests(unittest.TestCase):
         self.assertEqual(self.shared.submit(self.a, self.ta, identifier, first)["state"], "completed")
         self.assertEqual(len(self.head.started), 2)
         self.assertEqual(self.head.spoken, [first["text"], second["text"]])
+
+    def test_profile_snapshot_fifo_stickiness_dedup_and_scoped_cancel(self):
+        self.shared.profile(self.a, self.ta, {"settings": {"presentation": "facemesh"},
+                                             "colors": {"mesh": "#123"}})
+        self.submit(self.a, self.ta, "1" * 32)
+        until(lambda: len(self.head.started) == 1)
+        self.shared.profile(self.b, self.tb, {"settings": {"presentation": "claire"}})
+        self.submit(self.b, self.tb, "2" * 32)
+        self.shared.profile(self.b, self.tb, {"settings": {"presentation": "facemesh"}})
+        self.assertEqual(self.submit(self.b, self.tb, "2" * 32)["profileVersion"], 1)
+        with self.assertRaises(BlockingIOError):
+            self.shared.edit(lambda: self.fail("An operator mutation raced speech."))
+        self.head.finished.add(self.head.started[0])
+        until(lambda: len(self.head.started) == 2)
+        self.assertEqual(self.head.speaking_profiles[0][0]["presentation"], "facemesh")
+        self.assertEqual(self.head.speaking_profiles[1][0]["presentation"], "claire")
+        self.assertEqual(self.head.speaking_profiles[1][1]["mesh"], "#112233")
+        self.head.finished.add(self.head.started[1])
+        until(lambda: not self.shared.summary()["active"])
+        self.assertEqual(self.head.settings["presentation"], "claire")
+        self.shared.profile(self.a, self.ta, {"settings": {"zoom": ".8"}})
+        self.submit(self.a, self.ta, "3" * 32)
+        until(lambda: len(self.head.started) == 3)
+        self.submit(self.b, self.tb, "4" * 32)
+        self.shared.cancel(self.b, self.tb, "4" * 32)
+        self.head.finished.add(self.head.started[2])
+        until(lambda: not self.shared.summary()["active"])
+        self.assertEqual(self.head.settings["presentation"], "claire")
+        self.assertEqual(len(self.head.started), 3)
+
+    def test_idle_edit_holds_new_jobs_and_profiles_exclude_voice_and_creation_settings(self):
+        entered, release = threading.Event(), threading.Event()
+        def editing():
+            return self.shared.edit(lambda: (entered.set(), release.wait(4)))
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            result = pool.submit(editing)
+            self.assertTrue(entered.wait(4))
+            self.submit(self.a, self.ta, "1" * 32)
+            self.assertFalse(self.head.started)
+            release.set()
+            result.result(4)
+        until(lambda: len(self.head.started) == 1)
+        for value in ({"settings": {"voice": "Kokoro Heart"}},
+                      {"settings": {"performance-mode": True}},
+                      {"settings": {"pin-overlay": True}}, {"model": "mark"}):
+            with self.assertRaises(ValueError):
+                self.shared.profile(self.a, self.ta, value)
+        self.assertEqual(self.shared.profile(self.a, self.ta)["profileVersion"], 0)
+
+    def test_profile_confirmation_loss_halts_without_speaking_or_replaying(self):
+        original = self.head
+        def dispatch(request):
+            if request["action"] == "configure":
+                original(request)
+                raise AgentError("response-timeout", "Applied but reply lost.")
+            return original(request)
+        self.shared.dispatch = dispatch
+        self.shared.profile(self.a, self.ta, {"settings": {"zoom": "0.8"}})
+        self.submit(self.a, self.ta, "1" * 32)
+        until(lambda: bool(self.shared.summary()["error"]))
+        self.assertEqual(self.submit(self.a, self.ta, "1" * 32)["state"], "uncertain")
+        self.assertEqual(len(self.head.applied), 1)
+        self.assertFalse(self.head.started)
+
+    def test_replacement_waits_for_active_preserves_clients_queue_and_operation_identity(self):
+        self.submit(self.a, self.ta, "1" * 32)
+        until(lambda: len(self.head.started) == 1)
+        self.shared.profile(self.b, self.tb, {"settings": {"zoom": ".8"}})
+        self.submit(self.b, self.tb, "2" * 32)
+        entered, release = threading.Event(), threading.Event()
+        def replace():
+            entered.set()
+            if not release.wait(4):
+                raise RuntimeError("Fixture replacement timed out.")
+        operation = "f" * 32
+        self.shared.replace(self.a, self.ta, operation, {"model": "mark"}, replace)
+        self.assertFalse(entered.is_set())
+        self.head.finished.add(self.head.started[0])
+        self.assertTrue(entered.wait(4))
+        try:
+            self.assertEqual(self.shared.summary()["queued"], 1)
+            self.assertEqual(self.shared.summary()["clients"], 2)
+            with self.assertRaises(BlockingIOError):
+                self.shared.close()
+            with self.assertRaises(ValueError):
+                self.shared.replace(self.a, self.ta, operation, {}, replace)
+            current = self.shared.replace(self.b, self.tb, operation, {"model": "mark"}, replace)
+            self.assertEqual(current["state"], "replacing")
+            with self.shared.condition:
+                self.shared.queue[0]["accepted"] -= 200
+            # Only actual replacement time is forgiven, not already-expired waiting time.
+        finally:
+            release.set()
+        until(lambda: self.shared.summary()["replacement"]["state"] == "completed")
+        until(lambda: self.shared.status(self.b, self.tb)["request"]["state"] == "failed")
+        self.assertEqual(len(self.head.started), 1)
+        self.submit(self.b, self.tb, "3" * 32)
+        until(lambda: len(self.head.started) == 2)
+        self.assertEqual(self.head.speaking_profiles[-1][0]["zoom"], ".8")
+
+    def test_failed_replacement_is_inspectable_and_never_automatically_restarted(self):
+        def fail():
+            raise AgentError("response-timeout", "Close response lost.")
+        self.shared.replace(self.a, self.ta, "f" * 32, {"model": "mark"}, fail)
+        until(lambda: bool(self.shared.summary()["error"]))
+        result = self.shared.replace(self.a, self.ta, "f" * 32, {"model": "mark"},
+                                     lambda: self.fail("Replacement was replayed."))
+        self.assertEqual(result["state"], "uncertain")
+        self.assertEqual(self.shared.status(self.b, self.tb)["clients"], 2)
+        self.assertFalse(self.head.started)
+
+    def test_manager_replacement_proves_exit_then_restores_selection_voice_and_controls(self):
+        manager = SessionManager()
+        name = "Arlo"
+        manager.brokers[name] = self.shared
+        manager.shared_keys[name] = self.ta
+        manager.memberships[self.a] = name
+        path = session_path(name)
+        descriptor = {"version": 1, "port": 12345, "token": self.ta,
+                      "pid": os.getpid(), "instance": "f" * 32}
+        private_descriptor(path, descriptor)
+        process = Mock(poll=Mock(return_value=None))
+        manager.children[name] = {"process": process}
+        config = {"model": "claire", "performanceMode": False, "mouthTransparency": False,
+                  "colors": dict(self.head.colors)}
+        status = {**self.head.snapshot(), "appearance": config, "voice": "Kokoro Heart",
+                  "voiceOwnership": 1, "sharing": True}
+        calls = []
+        def native(target, request, **kwargs):
+            self.assertEqual(target, descriptor)
+            calls.append(request["action"])
+            if request["action"] == "status":
+                return status
+            self.assertEqual(request["sharedKey"], self.ta)
+            process.poll.return_value = 0
+            return {"state": "closing"}
+        reads = []
+        def descriptor_read(target):
+            reads.append(target)
+            if len(reads) == 3:
+                path.unlink()
+            return read_descriptor(target)
+        def create(*args, **kwargs):
+            self.assertFalse(path.exists())
+            self.assertEqual(process.poll(), 0)
+            self.assertEqual(args[:2], (name, "mark"))
+            self.assertEqual(args[3], "Kokoro Heart")
+            self.assertEqual(kwargs["_shared_key"], self.ta)
+        with patch("verona.manager.read_descriptor", side_effect=descriptor_read), patch(
+                "verona.manager.call", side_effect=native), patch(
+                "verona.manager.descriptor_process_state", return_value="exited"), patch.object(
+                manager, "create", side_effect=create) as spawned, patch.object(
+                manager, "inspect", return_value=self.head.snapshot()), patch.object(
+                manager, "_head_call", side_effect=lambda name, request, **kwargs: self.head(request)):
+            manager._replace_head(name, {"model": "mark"})
+        spawned.assert_called_once()
+        self.assertEqual(len(reads), 3)
+        self.assertEqual(calls, ["status", "close"])
+        self.assertIs(manager.brokers[name], self.shared)
+        self.assertEqual(manager.memberships[self.a], name)
+        self.assertEqual(self.head.settings["presentation"], "claire")
+        self.assertFalse(self.head.settings["hair"])
+
+    def test_replacement_does_not_remove_or_restart_unknown_external_owner(self):
+        manager = SessionManager()
+        name = "Arlo"
+        manager.shared_keys[name] = self.ta
+        path = session_path(name)
+        descriptor = {"version": 1, "port": 12345, "token": self.ta,
+                      "pid": os.getpid(), "instance": "f" * 32}
+        private_descriptor(path, descriptor)
+        status = {"ready": True, "state": "idle", "sharing": True, "voiceOwnership": 1,
+                  "voice": "Kokoro Heart", "controls": [],
+                  "appearance": {"model": "claire", "colors": dict(self.head.colors),
+                                 "performanceMode": False, "mouthTransparency": False}}
+        with patch("verona.manager.call", side_effect=[status, {"state": "closing"}]), patch(
+                "verona.manager.descriptor_process_state", return_value="unknown"), patch(
+                "verona.manager.time.monotonic", side_effect=[0, 31]), patch.object(
+                manager, "create") as create:
+            with self.assertRaisesRegex(RuntimeError, "exit/removal is not confirmed"):
+                manager._replace_head(name, {"model": "mark"})
+        self.assertEqual(json.loads(path.read_text()), descriptor)
+        create.assert_not_called()
+
+    def test_replacement_pause_is_reported_and_does_not_expire_waiting_speech(self):
+        entered, release = threading.Event(), threading.Event()
+        def replace():
+            entered.set()
+            if not release.wait(4):
+                raise RuntimeError("Fixture replacement timed out.")
+        self.shared.replace(self.a, self.ta, "f" * 32, {"model": "mark"}, replace)
+        self.assertTrue(entered.wait(4))
+        try:
+            self.shared.QUEUE_SECONDS = .03
+            self.submit(self.b, self.tb, "1" * 32)
+            time.sleep(.06)
+            self.assertGreater(self.shared.status(self.b, self.tb)["request"]["replacementPauseSeconds"], .03)
+        finally:
+            release.set()
+        until(lambda: len(self.head.started) == 1)
+        result = self.shared.status(self.b, self.tb)["request"]
+        self.assertEqual(result["state"], "playing")
+        self.assertGreater(result["replacementPauseSeconds"], .03)
+
+    def test_performance_replacement_retains_profile_but_reports_physical_opacity_policy(self):
+        original = self.head
+        def dispatch(request):
+            result = original(request)
+            if request["action"] == "status":
+                result["appearance"]["performanceMode"] = True
+            return result
+        self.shared.dispatch = dispatch
+        self.shared.profile(self.a, self.ta, {"settings": {"head-opacity": "60"}})
+        self.submit(self.a, self.ta, "1" * 32)
+        until(lambda: len(self.head.started) == 1)
+        self.assertFalse(self.head.applied)
+        self.assertIn("performance policy", self.shared.status(self.a, self.ta)["request"]["profileWarnings"][0])
+        self.assertEqual(self.shared.profile(self.a, self.ta)["profile"]["settings"]["head-opacity"], "60")
+
+    def test_manager_profile_schema_validation_and_explicit_replacement_permission(self):
+        manager = SessionManager()
+        manager.brokers["Arlo"] = self.shared
+        manager.memberships[self.a] = "Arlo"
+        identity = {"client": self.a, "clientToken": self.ta}
+        with patch.object(manager, "inspect", side_effect=lambda name: self.head.snapshot()):
+            result = manager.command({"action": "shared-profile", **identity,
+                                      "profile": {"settings": {"zoom": ".8", "hair": True}}})
+            self.assertEqual(result["profileVersion"], 1)
+            for value in ("nan", "4", ".81", True):
+                with self.assertRaises(ValueError):
+                    manager.command({"action": "shared-profile", **identity,
+                                     "profile": {"settings": {"zoom": value}}})
+            self.assertEqual(manager.command({"action": "shared-profile", **identity})["profileVersion"], 1)
+        with patch.object(manager, "_replace_head") as replacement:
+            for confirmed in (False, "yes", 1):
+                with self.assertRaises(ValueError):
+                    manager.command({"action": "shared-recreate", **identity, "id": "f" * 32,
+                                     "options": {"model": "mark"}, "confirmed": confirmed})
+            replacement.assert_not_called()
+            manager.command({"action": "shared-recreate", **identity, "id": "f" * 32,
+                             "options": {"model": "mark"}, "confirmed": True})
+            until(lambda: self.shared.summary()["replacement"]["state"] == "completed")
+            replacement.assert_called_once_with("Arlo", {"model": "mark"})
 
     def test_scoped_credentials_cancel_and_leave_never_close_the_head(self):
         self.submit(self.a, self.ta, "1" * 32)
@@ -333,8 +597,8 @@ class SharedTests(unittest.TestCase):
             private_descriptor(manager_path(), descriptor)
             try:
                 with patch.object(manager, "create", side_effect=create), patch.object(
-                        manager, "inspect", return_value={"ready": True}), patch.object(
-                        manager, "_head_call", side_effect=lambda name, request: head(request)):
+                        manager, "inspect", side_effect=lambda name: head.snapshot()), patch.object(
+                        manager, "_head_call", side_effect=lambda name, request, **kwargs: head(request)):
                     def cli(client, action, choose=False):
                         args = [sys.executable, "-m", "verona.agent", action, "--client", client]
                         if action == "join":
@@ -342,7 +606,10 @@ class SharedTests(unittest.TestCase):
                         if action == "shared-say":
                             args += ["--id", "1" * 32, "--timeout", "8",
                                      "--speaker", "WorkDesk" if client == self.a else "BookMaker"]
-                        result = subprocess.run(args, input="Fixture speech.", capture_output=True,
+                        if action == "shared-profile":
+                            args += ["--set"]
+                        data = '{"settings":{"zoom":"0.8"}}' if action == "shared-profile" else "Fixture speech."
+                        result = subprocess.run(args, input=data, capture_output=True,
                                                 text=True, timeout=12)
                         self.assertEqual(result.returncode, 0, result.stderr)
                         self.assertNotIn("clientToken", result.stdout)
@@ -351,10 +618,13 @@ class SharedTests(unittest.TestCase):
                     with ThreadPoolExecutor(max_workers=2) as pool:
                         joined = list(pool.map(lambda c: cli(c, "join"), (self.a, self.b)))
                         self.assertEqual(len(creations), 1)
+                        for client in (self.a, self.b):
+                            self.assertEqual(cli(client, "shared-profile")["profileVersion"], 1)
                         spoken = list(pool.map(lambda c: cli(c, "shared-say"), (self.a, self.b)))
                     self.assertTrue(all(result["state"] == "completed" for result in spoken))
                     self.assertEqual(len(head.started), 2)
                     self.assertNotEqual(*head.started)
+                    self.assertTrue(all(profile[0]["zoom"] == "0.8" for profile in head.speaking_profiles))
                     self.assertCountEqual(head.spoken, [
                         "From WorkDesk. Fixture speech.", "From BookMaker. Fixture speech."])
                     self.assertEqual(joined[1]["session"], "Ada")

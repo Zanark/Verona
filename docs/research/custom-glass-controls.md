@@ -3,6 +3,36 @@
 Research date: December 3, 2026. Scope: the temporary head-controls popup,
 not the manager workspace, face renderer or desktop observation.
 
+## Superseding appearance feedback (vr-108)
+
+The first authored treatment was still too grey for the owner. More opaque
+control plates everywhere would defeat the requested translucency; current
+CSS instead reduces broad tint and confines stronger backing to small text/
+readout regions. A pointer-inert pseudo-element supplies the raised hover/
+keyboard-focus lens without changing layout or native window size.
+
+Subsequent explicit choices remove duplicate Verona header branding, reduce
+the head name to14pxand use cohesive Material-inspired duotone vectors.
+Always on top uses overlapping rounded windows, blue while active and muted
+otherwise. The red trash action closes the head for everyone; the owner explicitly keeps the separate dismiss-only X.
+The dotted header grip moves the head and panel together through narrow,
+owned-window IPC. The native range input gains an authored translucent thumb/
+filled track without replacing keyboard/range behavior. All glyphs are original inline SVG, not an external
+font/CDN or a copy of supplied art. The liked half-circle opacity metaphor stays.
+
+Actual final receipt: `.local/qualification/glass108-11/menu-report.json`.
+The normal popup measures380x243; selected panel alpha is0.1490, compared
+with the owner's rejected grey-heavy treatment. Sampled name/zoom/model text
+ratios over white are5.83/5.79/13.01. Hover/focus does not enlarge the native
+window. The owner rejected the first milky thumb; removing broad fill/blur
+leaves only edge glints. Actual interior/backing alpha0.3333/0.3294checks
+transmission outside the track, not just a transparent file's existence.
+These are bounded technical observations, not universal transparency/
+contrast guarantees, OS-focus qualification or owner acceptance.
+
+The remaining sections explain the original material decision. Their earlier
+larger product/instance/model hierarchy is historical, not the current layout.
+
 ## What the references can actually become
 
 The owner rejects the previous acrylic-dependent appearance and its visible

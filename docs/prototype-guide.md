@@ -17,15 +17,23 @@ Earlier prototype/engineering releases remain available unchanged.
 ## Compact head controls
 
 The small head tab opens custom glass controls: aligned zoom icons, a labelled
-100%reset, the half-circle opacity slider, pin, **Verona Manager** and Close.
+100%reset, the half-circle opacity slider, overlapping-window **Always on top**,
+**Verona Manager** and a red trash control.
 The labelled Manager action opens the already-running manager; pending/failure
 is visible and never creates or recovers one. Zoom and pin affect the original
 head, not another renderer/audio owner. Escape, blur and dismissal destroy only
-the popup; Close still closes that head for every joined chat.
+the popup; trash closes that head for every joined chat, not just this panel.
+The top-right X dismisses only controls; the dotted header strip moves the
+head and panel together. The window icon is blue while on and
+muted while off; tooltips, accessible names and pressed state retain meaning.
 
 The popup uses authored translucent layers, reflections and inset highlights,
-not native acrylic or a material-status label. Larger product/head/model
-typography keeps identity readable. Content determines height up to the monitor
+not native acrylic or a material-status label. The compact header contains
+only the head name and model, without repeated Verona branding. Material-inspired
+duotone vectors share one grid; hover/keyboard focus raises a decorative glass
+lens without moving hit targets or enlarging the window. The opacity slider
+keeps its native range behavior under an authored glass thumb/filled track;
+keyboard focus survives confirmed changes. Content determines height up to the monitor
 boundary; small screens scroll. Reduced transparency and forced colors have
 solid/high-contrast treatments. CSS cannot blur unrelated desktop windows;
 no desktop image is captured to imitate that effect.
@@ -140,6 +148,95 @@ $Job = [guid]::NewGuid().ToString('N')
 .\VeronaAgent.cmd shared-stop --client <your-client-uuid> --id $Job
 .\VeronaAgent.cmd leave --client <your-client-uuid>
 ```
+
+### User-directed live changes and per-chat profiles (vr-107)
+
+Inspect the actual head schema before changing it:
+
+```powershell
+.\VeronaAgent.cmd controls --session Arlo
+'{"zoom":"0.8"}' | .\VeronaAgent.cmd settings --session Arlo --set
+```
+
+Replace Arlo with the selected head. The existing `configure --FEATURE-color`
+command also works on shared heads: it now routes through the keyed manager
+instead of being rejected by the native shared guard. These operator changes
+affect everyone and require an idle broker; busy returns explicit backpressure,
+not an interrupted utterance or an unconfirmed deferred change.
+
+For a chat's own visual flavour, save a bounded JSON patch instead:
+
+```powershell
+'{"colors":{"mesh":"#EE7733","eyes":"#66DDFF"},"settings":{"presentation":"facemesh","hair":false,"zoom":"0.8"}}' |
+  .\VeronaAgent.cmd shared-profile --client <your-client-uuid> --set
+.\VeronaAgent.cmd shared-profile --client <your-client-uuid>
+```
+
+The client must already be joined. `controls` marks eligible visual inputs
+with `profile:true` and reports actual types/ranges/steps/options. Checkboxes
+use JSON booleans; ranges/selects use strings. Voice/audio/pinning and
+creation-only settings are not cosmetic profile fields. Physical-head voice
+ownership remains shared and exclusive. The creation-time performance policy
+overrides a saved normal-opacity preference, with an explicit `profileWarnings`
+entry; the preference is retained, not silently deleted.
+
+A saved profile replaces that client's prior patch, not the current face.
+Each **new** speech request captures its immutable profile/version; saving a
+new profile cannot rewrite a queued request or an identical current-ID result.
+At its FIFO turn, confirmed visual changes run before native speech in the
+same exclusive lane. Nothing resets afterwards, so the last-used appearance
+stays. Patches are deliberately sparse: omitted fields remain sticky/shared,
+not automatically restored to a private baseline. Include all fields that
+must distinguish your profile, including all five colors where appropriate.
+An empty patch removes future overrides without resetting the current face.
+Profiles are RAM-only, at most one per joined client plus bounded queued
+snapshots; leave or manager restart discards them.
+
+Validation uses the actual schema; conditional controls are applied in
+dependency order (view, hair/style, framing/neck). Native confirmation loss or
+partial application is inspectable uncertainty: halt the queue, do not roll
+back/replay mutations or claim that no appearance changed.
+
+### Explicitly authorised creation-only replacement
+
+Only after the user permits recreation, retain an operation ID and request:
+
+```powershell
+$Operation = [guid]::NewGuid().ToString('N')
+.\VeronaAgent.cmd shared-recreate --client <your-client-uuid> --id $Operation --confirm --model mark
+.\VeronaAgent.cmd shared-status --client <your-client-uuid>
+```
+
+`--performance-mode`/`--no-performance-mode` and
+`--mouth-transparency`/`--no-mouth-transparency` are the other creation choices.
+The confirmation flag records caller-declared permission; it cannot prove an
+external conversation's authority. Joining, cosmetic edits, a failed request
+or an old skill do not supply that permission.
+
+The command acknowledges an asynchronous operation, not completed startup.
+Inspect `replacement.state` until `completed`; a lost response means inspection,
+never automatic close/create replay. Only the latest operation/fingerprint is
+retained, not durable exactly-once history. Identical current operation IDs
+return the same state; different options under that ID fail.
+
+The broker finishes current speech, holds waiting jobs, then closes the
+cooperating original host. Both unchanged descriptor identity and actual owner
+exit/removal must be proved before creating the same logical name with its
+key and selected voice. Unknown/live owners and failed voice reservation block
+replacement; there is no process kill, stale-file deletion or fallback voice.
+Current available controls/colors are restored before queued work resumes;
+memberships and queued profile snapshots survive without rejoining. There is
+an unavoidable startup pause, not uninterrupted sound. Queue expiry excludes
+the actual barrier; the CLI adds at most150seconds of reported replacement
+pause to its wait budget. Other backpressure/cancellation bounds remain.
+
+Playback clips, desktop placement and inactive per-view UI caches are not
+restored. A failed/uncertain replacement halts pending work for inspection;
+no utterance is replayed. Manual trash/Close remains a terminal operator close,
+not a request to recreate. Manager restart still loses RAM membership/queue/
+profiles; this operation does not turn it into durable recovery.
+
+### Shared speech attribution and limits
 
 Replace `WorkDesk` with the sending chat's actual readable name. Both agent
 speech commands require `--speaker`; the CLI adds `From WorkDesk. ` and the

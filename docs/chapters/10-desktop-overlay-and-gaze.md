@@ -75,7 +75,139 @@ owned popup. Earlier disposed-frame/capture failures are retained, not silently
 discarded. This qualifies control continuity/readability on this environment,
 not universal native-blur appearance or owner acceptance.
 
-## Custom glass means authored optics, not a desktop image (vr-106)
+## A logical head outlives its authorised physical replacement (vr-107)
+
+The owner asked why another chat could not customise an existing head. Two
+separate restrictions mattered: the skill prohibited participant edits, and
+direct CLI configuration bypassed the manager's private broker key. The
+native guard was doing its job. `agent.main` now discovers actual controls
+and routes shared operator mutations through `SessionManager.command`; it
+does not weaken the native guard or hand broker credentials to participants.
+
+`SharedHead.profile` retains one RAM-only sparse visual patch/version per
+client. `submit` captures a deep snapshot with each new FIFO request.
+Current-ID deduplication returns the original job even if its client's
+profile has since changed. `apply_profile` runs confirmed individual native
+mutations in dependency order immediately before `say`, within the same
+worker lane. `edit` permits an operator-wide change only while that lane
+and queue are idle, blocking new dispatch until its confirmation completes.
+
+Profiles are visual, not private copies of a physical voice/window.
+`PROFILE_CONTROLS` excludes voice/audio, pinning and creation-only fields.
+Manager validation checks live types/options/bounds/steps; the native renderer
+remains final authority for mode-dependent availability. Hair/style ordering
+temporarily enables hair when needed and restores its requested visibility.
+The creation-time performance policy overrides normal opacity with an explicit
+job warning, retaining the saved preference. Unknown or partially confirmed
+application halts queued work; it does not silently revert or replay.
+
+No automatic baseline is invented: omitted fields stay shared/sticky, and the
+last applied appearance remains after playback. Full isolation of inactive
+per-view state is not promised. This explicit patch mechanism avoids
+pretending a flat currently visible control list is a complete renderer state.
+
+```mermaid
+flowchart TD
+  A[Joined client saves visual patch] --> B[New request snapshots patch and version]
+  B --> C[Bounded per-head FIFO]
+  C --> D{Exclusive worker lane}
+  D --> E[Confirm view, hair, framing and remaining settings]
+  E --> F[Confirm feature colors]
+  F --> G[Generate and play one attributed utterance]
+  G --> H[Keep appearance; take next request]
+  D --> I[Explicit replacement barrier after active speech]
+  I --> J[Prove original close, descriptor removal and owner exit]
+  J --> K[Same logical name, broker key and selected voice]
+  K --> L[Ready and restore current available controls]
+  L --> C
+  classDef base fill:#172840,stroke:#8dcfee,color:#f5f8ff
+  class A,B,C,D,E,F,G,H,I,J,K,L base
+```
+
+`SharedHead.replace` records one inspectable operation/fingerprint only after
+the joined caller declares explicit user permission and supplies creation
+options. The current utterance finishes; queue/client identity stays in the
+same broker while `SessionManager._replace_head` changes the physical host.
+Unchanged descriptor plus actual owner exit and owned-child completion are
+required, never a connection timeout or wrapper exit alone. Unknown/external
+owners are not killed or adopted. Startup reuses the exact selected voice;
+collision/failure is visible, not a fallback. Normal voice locks still apply.
+
+Only after readiness and restoration can queued speech resume. Actual barrier
+time is excluded from queue expiry and reported to CLI waiting, with at most
+150seconds additional client budget. A lost close/configure/startup response
+halts for inspection, not mutation or speech replay. Manual close/retirement
+and manager restart retain their earlier terminal/RAM-loss contracts. Current
+clips, placement and hidden per-view caches do not survive recreation.
+
+Synthetic broker, native/manager lifecycle and real CLI-process tests cover
+FIFO profile snapshots, scoped cancellation, confirmed application, busy
+mutation exclusion, permission/operation identity, replacement pause, owner
+exit/unknown-owner refusal and voice/control retention. They are not a live
+multi-model replacement, listening or seamless zero-pause qualification.
+
+## Clearer glass, smaller identity and explicit destructive semantics (vr-108)
+
+The owner rejected vr106's grey-heavy appearance, then requested compact
+head/model details without the repeated product title, Material-inspired
+icons and an overlapping-window Always on top symbol. The reference directs
+the visual metaphor, not copied icon assets. Original inline SVG shapes share
+24-unit viewboxes, centred strokes and restrained filled planes; no icon
+font, external request or new dependency is required.
+
+<p align="center"><img src="../media/head-controls-vr108.png" width="380" alt="Compact translucent controls over an owned checkerboard with a raised Manager hover lens"></p>
+
+*Actual380x243Electron fixture capture over an owned backdrop. The layered-window
+icon is off. This is not a desktop capture or owner-approved production screenshot.*
+
+`head-menu.css` reduces the broad tint rather than adding more blur. Local
+name/model/readout backings retain contrast while the rest transmits more
+background. A button's pointer-inert `::before` draws the raised rim, top/bottom
+glints and soft depth; hover and `:focus-visible` change only its opacity.
+No transform, hit-target growth, animation loop or new native window is added.
+Reduced motion removes transitions; reduced transparency/forced colors retain
+solid/system surfaces. The normal footprint is smaller, not a larger glass card.
+
+The two old X symbols had different meanings. The header X only dismisses
+controls, whereas the action-row X closed the original head. The latter is now
+a red-backed trash vector. After an initial candidate removed the header X,
+the owner explicitly requested it back and confirmed the distinction is clear.
+X, Escape, blur and the existing menu toggle dismiss only controls;
+`installHeadMenu`'s trash action closes the original window for every chat.
+
+The owner selected **head and panel together** for the dotted header grip.
+`menu-preload.cjs` exposes only a begin/move/end drag operation, validated
+against the exact popup sender/frame/URL and finite coordinates. The renderer
+captures its own pointer and keeps one in-flight update plus the latest point.
+The main process moves only its original head, clamped to the target display;
+existing head-move anchoring carries controls with it. Dismissal cancels drag.
+No global mouse hook, cursor warping, other-window control or saved placement.
+
+The range input is still native, with its original min/max/step and keyboard
+events. A CSS progress variable paints its pale track; edge glints, rim/shadows
+and a clear centre create the circular thumb. The owner rejected the first
+milky-looking fill, so the broad fill and blur are removed. It cannot
+refract another application's pixels. Confirmation temporarily disables the
+input; focus is restored only if it was on that slider and has not moved to
+another control. Reduced transparency uses a solid thumb, forced colors use
+system surfaces, and no new animation loop/dependency is introduced.
+
+The actual isolated fixture measures interior alpha0.1490 and selected text
+contrast5.83/5.79/13.01over an owned white root. It exercises original zoom,
+opacity, Always on top, manager outcomes, stable hover geometry, keyboard,
+long/narrow names, repeated slider keys, actual head-and-panel movement,
+dismiss-only X, accessibility and actual synthetic-head closure. This is
+not a universal contrast/native-focus or listening qualification.
+
+Test ownership matters as much as material: a directly launched Windows GUI
+executable may return control to PowerShell before its fixture exits. The
+qualification now awaits Electron with durable output pipes and requires its
+report, rather than treating shell exit0as success. Fixture exceptions, rejected
+promises and broken output pipes write failure/exit1instead of modal error
+boxes. Earlier failed receipts are retained; this does not establish a separate
+production incident root cause.
+
+## Historical authored-glass treatment (vr-106)
 
 The owner subsequently rejected the Windows-material appearance, the
 **Acrylic requested** text, tiny pipe-separated identity, misaligned zoom

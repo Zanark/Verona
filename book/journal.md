@@ -5,6 +5,61 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-03 - Queue the appearance with the words (vr-107)
+
+A shared mouth also shares its visible state. Applying a chat's look through
+an independent RPC before queueing words allows another chat to overwrite it.
+The new broker captures each client's sparse visual patch with the utterance,
+then confirms that patch and dispatches speech in one exclusive FIFO lane.
+Saving a later profile does not rewrite pending/current-ID work. No reset
+occurs after speech; omitted fields intentionally remain shared/sticky.
+
+The former direct CLI colour path was rejected by the native shared-key guard.
+Routing through the manager fixes access without disabling that guard.
+Operator-wide live changes need an idle lane; profiles are the queued option.
+Voice and audio are physical-head concerns, not a back door in visual profiles.
+
+An authorised model/policy change needs a different lifetime boundary: keep
+the logical broker and clients, finish active speech, prove original owner
+exit/removal, then replace its physical host and restore current available
+controls. Waiting jobs and captured profiles survive; actual barrier time
+does not consume their queue budget. A selected-voice collision or uncertain
+response stops rather than replaying speech or creating another fallback.
+Clips, placement and hidden per-view caches are not a complete preserved
+state. Synthetic lifecycle/concurrency and real CLI tests establish these
+protocol boundaries, not live model replacement or zero startup pause.
+
+## 2026-12-03 - Less panel, clearer actions (vr-108)
+
+The earlier technically working palette was still too grey. The owner's new
+references emphasised visible transmission and a raised hover lens, not a
+larger window. Broad tint is now weaker; stronger backing stays local to text.
+An inert pseudo-element supplies rim/glints without moving the real button.
+The normal measured popup shrinks to380x243.
+
+The owner then removed redundant product branding and the oversized head
+name. Only compact head/model details remain. Original duotone SVG shapes
+provide a cohesive Material-inspired set, with overlapping windows for Always
+on top and a red trash action for closing the shared head. The owner clarified
+that a separate dismiss X is useful once trash is distinct; X/Escape/blur/
+the toggle hide only the palette. Their chosen dotted grip moves the head
+and panel together, through owned-window IPC and local pointer capture.
+The opacity range retains native behavior under a translucent glass thumb;
+confirmed keyboard changes retain focus without stealing it from another control.
+The owner's next correction rejected its milky centre. Removing broad fill
+and blur leaves edge glints/rim/shadow, with actual interior alpha0.3333versus
+0.3294adjacent backing in glass108-11, not a transparency claim from CSS alone.
+
+Actual Electron qualification covers alpha, selected white-background text,
+hover/focus geometry, original-player updates, manager failure/no-replay,
+accessibility and synthetic-head closure. A Windows GUI launch returning early
+was not a successful test. A genuinely awaited child, persistent output pipes
+and mandatory report now distinguish process completion from shell completion;
+fixture failures exit without modal error boxes. Earlier failed receipts remain.
+No desktop capture, live head, listening acceptance or new frozen edition is
+implied. [Chapter10](../docs/chapters/10-desktop-overlay-and-gaze.md) records
+the mechanisms and the historical appearance it supersedes.
+
 ## 2026-12-03 - Glass should not hide the way out (vr-106)
 
 The owner rejected the native-acrylic palette's appearance and material label,

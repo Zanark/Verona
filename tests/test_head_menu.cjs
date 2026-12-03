@@ -1,4 +1,4 @@
-const {app, BrowserWindow, ipcMain, screen, session} = require("electron");
+const {app, BrowserWindow, dialog, ipcMain, screen, session} = require("electron");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const http = require("node:http");
@@ -25,6 +25,22 @@ const missingPython = process.argv.includes("--missing-python");
 app.setPath("userData", path.resolve(argument("--user-data-dir=")));
 app.setPath("sessionData", path.resolve(argument("--user-data-dir=")));
 const report = {checks: [], scope: "Synthetic head controls only; no live head, speech, capture devices or desktop images."};
+let terminating = false;
+function failFixture(error) {
+  if (terminating) { app.exit(1); return; }
+  terminating = true;
+  report.error = error?.stack || String(error);
+  try {
+    require("node:fs").mkdirSync(output, {recursive:true});
+    require("node:fs").writeFileSync(path.join(output,"menu-report.json"), JSON.stringify(report,null,2));
+  } finally { app.exit(1); }
+}
+process.on("uncaughtException", failFixture);
+process.on("unhandledRejection", failFixture);
+process.stdout.on("error", failFixture);
+process.stderr.on("error", failFixture);
+dialog.showErrorBox = (title, message) => failFixture(Error(`${title}: ${message}`));
+app.on("window-all-closed", () => {});
 let server, head, popupOptions;
 async function waitFor(probe) {
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -71,7 +87,12 @@ app.whenReady().then(async () => {
     if (id === "zoom") head.setContentSize(500, 620);
     return {};
   });
-  installHeadMenu({BrowserWindow: class {constructor(options) {popupOptions = options; return new BrowserWindow(options);}},
+  installHeadMenu({BrowserWindow: class {constructor(options) {
+    popupOptions = options;
+    const owned = new BrowserWindow(options);
+    owned.show = () => owned.showInactive();
+    return owned;
+  }},
     ipcMain, screen: {getDisplayMatching: () => ({workArea: fixtureArea})},
     window: head, isolated, origin, python: missingPython ? null : process.execPath, trusted});
   await head.loadURL(origin);
@@ -82,6 +103,7 @@ app.whenReady().then(async () => {
   let popup = BrowserWindow.getAllWindows().find(item => item !== head);
   await waitFor(() => popup.webContents.executeJavaScript('Boolean(document.getElementById("identity")?.textContent.includes("Synthetic"))'));
   const read = code => popup.webContents.executeJavaScript(code, true);
+  report.focusBoundary = "Fixture popup is non-activating; renderer hover/keys use CDP. Shared desktop focus is not captured or qualified.";
   assert.equal(popupOptions.transparent, true);
   assert.equal(popupOptions.backgroundMaterial, undefined);
   assert.equal(popupOptions.parent, head);
@@ -134,6 +156,14 @@ app.whenReady().then(async () => {
   };
   const image = await capture("controls.png");
   const pixels = image.toBitmap();
+  const glassSample = await read(`(()=>{const r=document.querySelector(".glass").getBoundingClientRect();
+    return {x:r.left+8,y:r.top+r.height/2,width:innerWidth}})()`);
+  const glassScale = image.getSize().width/glassSample.width;
+  const glassOffset = (Math.floor(glassSample.y*glassScale)*image.getSize().width+
+    Math.floor(glassSample.x*glassScale))*4;
+  const panelAlpha = pixels[glassOffset+3]/255;
+  assert(panelAlpha>0 && panelAlpha<.42, `Panel is too opaque: ${panelAlpha}`);
+  report.panelInteriorAlpha = panelAlpha;
   const alpha = {clear: 0, translucent: 0};
   for (let i=3;i<pixels.length;i+=4) {
     if (pixels[i]===0) alpha.clear++;
@@ -141,12 +171,19 @@ app.whenReady().then(async () => {
   }
   assert(alpha.clear>0 && alpha.translucent>1000);
   report.alpha = alpha;
+  const thumb = await read(`(()=>{const input=document.getElementById("opacity"),r=input.getBoundingClientRect();
+    const fraction=(Number(input.value)-Number(input.min))/(Number(input.max)-Number(input.min));
+    return {x:r.x+14+(r.width-28)*fraction,y:r.y+r.height/2-7,width:innerWidth}})()`);
+  const alphaAt = (x,y) => pixels[(Math.floor(y*glassScale)*image.getSize().width+Math.floor(x*glassScale))*4+3]/255;
+  const thumbAlpha = alphaAt(thumb.x,thumb.y), backingAlpha = alphaAt(thumb.x-24,thumb.y);
+  assert(thumbAlpha<=backingAlpha+.12, `Thumb interior is milky: ${thumbAlpha} versus ${backingAlpha}`);
+  report.thumbInteriorAlpha = {thumb:thumbAlpha,backing:backingAlpha};
   await read('document.documentElement.style.backgroundColor="white"');
   const whiteImage = await capture("white-background.png");
   const whitePixels = whiteImage.toBitmap(), imageSize = whiteImage.getSize();
-  const samples = await read(`[".brand","#zoom-value","#model-name"].map(selector=>{
+  const samples = await read(`["#head-name","#zoom-value","#model-name"].map(selector=>{
     const node=document.querySelector(selector),r=node.getBoundingClientRect();
-    return {selector,x:selector==="#zoom-value"?r.left+6:r.right-4,y:r.top+r.height/2,
+    return {selector,x:selector==="#zoom-value"?r.left+6:selector==="#head-name"?r.left-3:r.right-4,y:r.top+r.height/2,
       color:getComputedStyle(node).color.match(/[\\d.]+/g).slice(0,3).map(Number),
       scale:innerWidth};
   })`);
@@ -191,6 +228,60 @@ app.whenReady().then(async () => {
   }
   const denied = await read('window.veronaMenu.action("zoom",999).then(()=>false,()=>true)');
   assert.equal(denied, true);
+  await read('document.getElementById("status").hidden=true');
+  const normalHeight = await read('Math.ceil(document.body.getBoundingClientRect().height)');
+  await waitFor(() => popup.getSize()[1]===Math.max(160,normalHeight));
+  const compact = popup.getSize();
+  assert(compact[0]<=380 && compact[1]<=304, `Normal controls grew: ${compact}`);
+  assert.equal(await read('document.querySelector(".brand")'), null);
+  assert.equal(await read('document.getElementById("dismiss").getAttribute("aria-label")'), "Dismiss controls");
+  assert.equal(await read('getComputedStyle(document.getElementById("head-name")).fontSize'), "14px");
+  assert.equal(await read('document.querySelector("#close .trash-icon").tagName'), "svg");
+  assert.equal(await read('document.querySelectorAll("#pin svg rect").length'), 2);
+  const destructiveColor = await read('getComputedStyle(document.getElementById("close")).backgroundColor');
+  const channels = destructiveColor.match(/[\d.]+/g).map(Number);
+  assert(channels[0]>channels[1]*2 && channels[0]>channels[2]*2, "Close needs a red destructive backing.");
+  const managerRect = await read(`(()=>{const r=document.getElementById("manager").getBoundingClientRect();
+    return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`);
+  const beforeHover = await read('JSON.stringify(document.getElementById("manager").getBoundingClientRect().toJSON())');
+  await popup.webContents.debugger.attach("1.3");
+  await read('document.getElementById("opacity").focus()');
+  for (const [key, value] of [["ArrowRight",65],["ArrowRight",70],["ArrowLeft",65],["ArrowLeft",60]]) {
+    const code = key === "ArrowRight" ? 39 : 37;
+    await popup.webContents.debugger.sendCommand("Input.dispatchKeyEvent", {type:"keyDown",key,code:key,windowsVirtualKeyCode:code});
+    await popup.webContents.debugger.sendCommand("Input.dispatchKeyEvent", {type:"keyUp",key,code:key,windowsVirtualKeyCode:code});
+    await waitFor(() => head.webContents.executeJavaScript(`document.getElementById("head-opacity").value==="${value}"`));
+    await waitFor(() => read('!document.getElementById("opacity").disabled&&document.activeElement.id==="opacity"'));
+    assert.equal(await read('document.getElementById("opacity").style.getPropertyValue("--range-fill")'), `${value}%`);
+  }
+  const headBeforeDrag = head.getBounds();
+  const dx = headBeforeDrag.x+headBeforeDrag.width+24<fixtureArea.x+fixtureArea.width ? 24 : -24;
+  const dy = headBeforeDrag.y+headBeforeDrag.height+12<fixtureArea.y+fixtureArea.height ? 12 : -12;
+  const grip = await read(`(()=>{const r=document.getElementById("menu-drag").getBoundingClientRect();
+    return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  await popup.webContents.debugger.sendCommand("Input.dispatchMouseEvent", {type:"mouseMoved",...grip});
+  await popup.webContents.debugger.sendCommand("Input.dispatchMouseEvent", {type:"mousePressed",...grip,button:"left",buttons:1,clickCount:1});
+  await popup.webContents.debugger.sendCommand("Input.dispatchMouseEvent", {type:"mouseMoved",x:grip.x+dx,y:grip.y+dy,button:"left",buttons:1});
+  await popup.webContents.debugger.sendCommand("Input.dispatchMouseEvent", {type:"mouseReleased",x:grip.x+dx,y:grip.y+dy,button:"left",buttons:0,clickCount:1});
+  await waitFor(() => head.getPosition()[0]===headBeforeDrag.x+dx && head.getPosition()[1]===headBeforeDrag.y+dy);
+  assert.equal(popup.isDestroyed(), false);
+  assert.equal(head.webContents.id, headId);
+  assert.match(await read('getComputedStyle(document.getElementById("menu-drag")).backgroundImage'), /radial-gradient/);
+  report.checks.push("Glass-thumb native opacity slider preserves repeated keyboard changes/focus and confirmed fill. Renderer pointer drag moves only the owned original head; controls follow without replacement.");
+  await popup.webContents.debugger.sendCommand("Input.dispatchMouseEvent", {type:"mouseMoved",...managerRect});
+  await waitFor(() => read('getComputedStyle(document.getElementById("manager"),"::before").opacity==="1"'));
+  assert.equal(await read('JSON.stringify(document.getElementById("manager").getBoundingClientRect().toJSON())'), beforeHover);
+  assert.equal(await read('getComputedStyle(document.getElementById("manager"),"::before").pointerEvents'), "none");
+  await capture("hover-lens.png");
+  await read('document.documentElement.style.backgroundImage="repeating-linear-gradient(45deg,#d9e7ff 0 32px,#34486b 32px 64px)"');
+  await capture("hover-owned-backdrop.png");
+  await read('document.documentElement.style.backgroundImage=""');
+  await read('document.getElementById("smaller").focus()');
+  await waitFor(() => read('getComputedStyle(document.getElementById("smaller"),"::before").opacity==="1"'));
+  assert.equal(await read('document.getElementById("smaller").matches(":focus-visible")'), true);
+  assert.deepEqual(popup.getSize(), compact, "Lens cannot enlarge the native popup.");
+  report.compactSize = compact;
+  report.checks.push("Low-alpha panel transmits background; native hover and keyboard focus raise a non-intercepting lens without moving hit targets or enlarging the compact window.");
   report.checks.push("Real popup Manager clicks exercise controlled child-launch success, explicit failure and unconfirmed response; pending feedback and no replay. Default browser is not launched by this fixture.");
   const sizes = await read(`(()=>{const r=document.body.getBoundingClientRect();return {
     overflow:document.documentElement.scrollWidth>innerWidth,
@@ -208,9 +299,11 @@ app.whenReady().then(async () => {
   assert.equal(await read('document.getElementById("identity").getAttribute("aria-label")'), longTitle);
   assert.equal(await read('document.documentElement.scrollWidth>innerWidth'), false);
   await capture("long-identity-narrow.png");
-  await popup.webContents.debugger.attach("1.3");
+  await popup.webContents.debugger.sendCommand("Emulation.setEmulatedMedia", {features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+  assert.equal(await read('getComputedStyle(document.getElementById("manager"),"::before").transitionDuration'), "0s");
   await popup.webContents.debugger.sendCommand("Emulation.setEmulatedMedia", {features:[{name:"prefers-reduced-transparency",value:"reduce"}]});
   assert.equal(await read('getComputedStyle(document.querySelector(".glass")).backgroundColor'), "rgb(35, 53, 77)");
+  assert.equal(await read('getComputedStyle(document.getElementById("manager"),"::before").display'), "none");
   await capture("reduced-transparency.png");
   await popup.webContents.debugger.sendCommand("Emulation.setEmulatedMedia", {features:[{name:"forced-colors",value:"active"}]});
   assert.equal(await read('matchMedia("(forced-colors:active)").matches'), true);
@@ -226,26 +319,39 @@ app.whenReady().then(async () => {
   await waitFor(() => BrowserWindow.getAllWindows().length === 2);
   popup = BrowserWindow.getAllWindows().find(item => item !== head);
   await waitFor(() => read('document.activeElement?.id==="manager"'));
-  popup.webContents.sendInputEvent({type:"keyDown",keyCode:"TAB"});
-  popup.webContents.sendInputEvent({type:"keyUp",keyCode:"TAB"});
+  await read('document.getElementById("dismiss").click()');
+  await waitFor(() => BrowserWindow.getAllWindows().length === 1);
+  assert.equal(head.webContents.id, headId);
+  await head.webContents.executeJavaScript('document.getElementById("overlay-toggle").click()');
+  await waitFor(() => BrowserWindow.getAllWindows().length === 2);
+  popup = BrowserWindow.getAllWindows().find(item => item !== head);
+  await waitFor(() => read('document.activeElement?.id==="manager"'));
+  await popup.webContents.debugger.attach("1.3");
+  await popup.webContents.debugger.sendCommand("Input.dispatchKeyEvent", {type:"keyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9});
+  await popup.webContents.debugger.sendCommand("Input.dispatchKeyEvent", {type:"keyUp",key:"Tab",code:"Tab",windowsVirtualKeyCode:9});
   await waitFor(() => read('document.activeElement?.id==="close"'));
+  await popup.webContents.debugger.detach();
   popup.emit("blur");
   await waitFor(() => BrowserWindow.getAllWindows().length === 1);
   assert.equal(head.webContents.id, headId);
+  await head.webContents.executeJavaScript('document.getElementById("overlay-toggle").click()');
+  await waitFor(() => BrowserWindow.getAllWindows().length === 2);
+  popup = BrowserWindow.getAllWindows().find(item => item !== head);
+  await waitFor(() => read('document.activeElement?.id==="manager"'));
+  let headClosed = false;
+  head.once("closed", () => { headClosed = true; });
+  await read('document.getElementById("close").click()').catch(error => {
+    if (!/destroyed|disposed|closed/.test(error.message)) throw error;
+  });
+  await waitFor(() => headClosed);
+  report.checks.push("Compact header contains only head/model, a dotted drag grip and dismiss X. Material-inspired vector icons retain labels; red trash closes the original synthetic head; X/Escape/blur only dismiss controls.");
   report.checks.push("Aligned vector glyphs, explicit100% reset, actual PNG alpha, long identity/narrow layout, keyboard focus, reduced transparency/forced colors, Escape/reopen/blur preserve original head.");
   assert.throws(() => menuState({title:"bad",controls:[{id:"arbitrary",disabled:false}]}));
   const bounds = menuBounds({x:-500,y:50,width:300,height:180},
     {x:500,y:-500}, {x:0,y:0,width:30,height:24});
   assert(bounds.x>=-500 && bounds.x+bounds.width<=-200 && bounds.y>=50 && bounds.y+bounds.height<=230);
-  head.destroy();
+  if (!head.isDestroyed()) head.destroy();
   await new Promise(resolve => server.close(resolve)); server = null;
   await fs.writeFile(path.join(output, "menu-report.json"), JSON.stringify(report,null,2));
   console.log(JSON.stringify(report)); app.quit();
-}).catch(async error => {
-  report.error = error.stack;
-  await fs.mkdir(output,{recursive:true});
-  await fs.writeFile(path.join(output,"menu-report.json"),JSON.stringify(report,null,2));
-  for (const window of BrowserWindow.getAllWindows()) window.destroy();
-  server?.close();
-  console.error(error.stack); app.exit(1);
-});
+}).catch(failFixture);

@@ -1,6 +1,41 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-03 - vr107 couples per-chat appearance with FIFO speech
+Cause: user-directed shared customisation failed; owner requests per-agent
+looks and explicitly authorised creation-only changes without rejoining peers.
+Action: correct direct CLI shared routing, discover actual controls, snapshot
+sparse RAM profiles per new job; confirm settings/colors in one exclusive lane.
+Idle global mutations cannot interleave. Authorised replacement retains broker,
+name/key/memberships/queue, proves descriptor/owner exit, retains selected voice
+and restores current available controls. Queue/CLI account for bounded pause.
+Evidence: synthetic broker/lifecycle and real CLI regressions; explicit
+permission, no replay, FIFO/dedup, scoped cancel, profile response loss,
+unknown-owner refusal and performance-opacity warning are covered.
+Final lifecycle review removes an exists/read race: only descriptor-absent is
+expected during confirmed closure; other read/ownership failures remain errors.
+Limits: sparse omitted fields stay shared; placement, clips and hidden-view
+caches do not survive replacement. No live model replacement, listening,
+zero-pause acceptance or durable manager-restart recovery claim.
+
+2026-12-03 - vr108 makes glass translucent and head actions unambiguous
+Cause: owner rejects grey-heavy panel, oversized/redundant title; wants compact
+head/model details, a raised hover lens, Material-inspired icons and a
+Microsoft-reference overlapping-window Always on top metaphor.
+Action: lower broad alpha, local text plates, pointer-inert hover/focus rim;
+14pxname, original duotone vectors, red trash and separate dismiss-only X.
+Owner clarified the latter remains useful and selected a dotted grip moving
+the head and panel together; native opacity input receives glass thumb/track.
+Evidence: actual isolated Electron glass108-11:380x243, panel alpha0.1490,
+selected white text ratios5.83/5.79/13.01, actual original-window trash closure.
+Zoom/opacity/topmost, Manager controlled outcomes, keyboard/accessibility and
+stable hit/window geometry, actual drag, X-only dismissal and repeated slider
+keyboard/focus pass. Owner rejects initial milky thumb; clear-centre revision
+samples alpha0.3333versus0.3294backing. Awaited persistent-pipe fixture writes failure
+instead of error dialogs; earlier failures remain, including unsettled size.
+Limits: synthetic owned backdrop, no desktop blur/capture/native-focus claim,
+live head restart, owner visual acceptance, new release or frozen edition.
+
 2026-12-03 - vr106 replaces native acrylic with authored glass controls
 Cause: owner rejects material label/tiny identity, misaligned zoom, unclear
 reset and missing/discoverability of Manager; likes the half-circle icon.

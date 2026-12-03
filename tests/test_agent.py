@@ -67,6 +67,24 @@ class AgentSpeechAttributionTests(unittest.TestCase):
 
 
 class AgentTests(unittest.TestCase):
+    def test_shared_live_mutations_use_manager_key_lane_without_native_replay(self):
+        for command, options, stdin, payload in (
+                ("configure", ["--mesh-color", "#123"], b"",
+                 {"action": "configure", "colors": {"mesh": "#112233"}}),
+                ("settings", ["--set"], b'{"zoom":"0.8"}',
+                 {"action": "settings", "settings": {"zoom": "0.8"}}),
+                ("close", [], b"", {"action": "close"})):
+            with (self.subTest(command=command),
+                  patch("sys.argv", ["agent", command, "--session", "Arlo", *options]),
+                  patch("sys.stdin", io.TextIOWrapper(io.BytesIO(stdin), encoding="utf-8")),
+                  patch("verona.agent.read_descriptor", side_effect=[{"native": True}, {"manager": True}]),
+                  patch("verona.agent.call", side_effect=[{"sharing": True}, {"state": "idle"}]) as request,
+                  patch("builtins.print")):
+                main()
+            self.assertEqual(request.call_args_list[0].args, ({"native": True}, {"action": "status"}))
+            self.assertEqual(request.call_args_list[1].args,
+                             ({"manager": True}, {**payload, "session": "Arlo"}))
+
     def test_open_manager_only_opens_a_verified_existing_endpoint(self):
         descriptor = {"port": 12345, "token": "private-fixture"}
         with (patch("sys.argv", ["agent", "open-manager"]),

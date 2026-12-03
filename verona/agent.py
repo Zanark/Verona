@@ -335,7 +335,8 @@ def main() -> None:
         command.add_argument("--voice-only", action="store_true", help="Skip neural motion explicitly.")
         command.add_argument("--timeout", type=float, default=180, help="Total wait budget, 1-600 seconds.")
 
-    for name in ("join", "shared-status", "shared-say", "shared-stop", "leave"):
+    for name in ("join", "shared-status", "shared-say", "shared-stop", "shared-profile",
+                 "shared-recreate", "leave"):
         command = commands.add_parser(name)
         command.add_argument("--client", required=True, help="This chat's UUID without hyphens.")
         if name == "join":
@@ -353,7 +354,16 @@ def main() -> None:
             speech_options(command)
         elif name in ("shared-status", "shared-stop"):
             command.add_argument("--id", required=name == "shared-stop")
-    for name in ("host", "create", "status", "say", "stop", "configure", "close"):
+        elif name == "shared-profile":
+            command.add_argument("--set", action="store_true", help="Replace your visual patch from JSON stdin.")
+        elif name == "shared-recreate":
+            command.add_argument("--id", required=True, help="Retain this operation ID; inspect, never resubmit on loss.")
+            command.add_argument("--confirm", action="store_true", required=True,
+                                 help="Only after the user explicitly authorises recreation.")
+            command.add_argument("--model", choices=tuple(MODELS))
+            command.add_argument("--performance-mode", action=argparse.BooleanOptionalAction, default=None)
+            command.add_argument("--mouth-transparency", action=argparse.BooleanOptionalAction, default=None)
+    for name in ("host", "create", "status", "controls", "say", "stop", "configure", "settings", "close"):
         command = commands.add_parser(name)
         command.add_argument("--session", required=True, help="Explicit named host; no global default.")
         if name in ("host", "create", "configure"):
@@ -368,12 +378,16 @@ def main() -> None:
                                  help="Opt into transparent wide mouth openings. Off by default; fixed at creation.")
         if name == "say":
             speech_options(command)
+        elif name == "settings":
+            command.add_argument("--set", action="store_true", required=True,
+                                 help="Apply one live setting from bounded JSON stdin; all clients see it.")
         elif name == "stop":
             command.add_argument("--id", required=True, help="Cancel only this request, not another speaker.")
     args = parser.parse_args()
     try:
-        if args.command not in ("list", "doctor", "status", "shared-status", "stop",
-                                "shared-stop", "leave", "close"):
+        if (args.command not in ("list", "doctor", "status", "controls", "shared-status",
+                                 "shared-profile", "stop", "shared-stop", "leave", "close")
+                or (args.command == "shared-profile" and args.set)):
             from .maintenance import ensure_available
             ensure_available()
         if args.command in ("say", "shared-say"):
@@ -402,7 +416,8 @@ def main() -> None:
         if args.command == "list":
             print(json.dumps(call(read_descriptor(manager_path()), {"action": "list"})), flush=True)
             return
-        if args.command in ("join", "shared-status", "shared-say", "shared-stop", "leave"):
+        if args.command in ("join", "shared-status", "shared-say", "shared-stop",
+                            "shared-profile", "shared-recreate", "leave"):
             manager = read_descriptor(manager_path())
             identity = shared_client(args.client, create=args.command == "join")
             payload = {"action": args.command, **identity}
@@ -425,6 +440,16 @@ def main() -> None:
                 payload["options"] = options
             elif args.command in ("shared-status", "shared-stop") and args.id:
                 payload["id"] = args.id
+            elif args.command == "shared-profile" and args.set:
+                raw = sys.stdin.buffer.read(8193)
+                if len(raw) > 8192:
+                    raise ValueError("Profile JSON exceeds 8192 bytes.")
+                payload["profile"] = json.loads(raw.decode("utf-8-sig"))
+            elif args.command == "shared-recreate":
+                options = {key: value for key, value in (
+                    ("model", args.model), ("performanceMode", args.performance_mode),
+                    ("mouthTransparency", args.mouth_transparency)) if value is not None}
+                payload.update(id=args.id, confirmed=args.confirm, options=options)
             if args.command == "shared-say":
                 payload.update(id=args.id, speech={
                     "text": text, "voice": args.voice, "expression": args.expression,
@@ -434,7 +459,8 @@ def main() -> None:
                 try:
                     result = call(manager, payload)
                     while result["state"] not in ("completed", "failed", "cancelled", "uncertain"):
-                        remaining = args.timeout - (time.monotonic() - started)
+                        pause = min(150, max(0, result.get("replacementPauseSeconds", 0)))
+                        remaining = args.timeout + pause - (time.monotonic() - started)
                         if remaining <= 0:
                             call(manager, {"action": "shared-stop", **identity, "id": args.id})
                             raise RuntimeError("Shared wait timed out; own cancellation requested, not completion.")
@@ -484,17 +510,35 @@ def main() -> None:
                  performance_mode=args.performance_mode, mouth_transparency=args.mouth_transparency)
             return
         descriptor = read_descriptor(path)
-        if args.command == "status":
+        def mutate(request):
+            status = call(descriptor, {"action": "status"})
+            if status.get("sharing") is True:
+                return call(read_descriptor(manager_path()), {**request, "session": args.session})
+            if request["action"] == "settings":
+                request = {**request, "action": "configure"}
+            return call(descriptor, request)
+        if args.command in ("status", "controls"):
             result = call(descriptor, {"action": "status"})
+            if args.command == "controls":
+                from .session_config import PROFILE_CONTROLS
+                result = {"session": args.session, "ready": result.get("ready"),
+                          "creationOnly": ["model", "performanceMode", "mouthTransparency"],
+                          "controls": [{**control, "profile": control["id"] in PROFILE_CONTROLS}
+                                       for control in result.get("controls", [])]}
         elif args.command == "configure":
             colors = colors_patch({key: None if value == "default" else value
                                    for key in COLOR_KEYS
                                    if (value := getattr(args, key + "_color")) is not None})
             if not colors:
                 raise ValueError("Supply at least one --FEATURE-color.")
-            result = call(descriptor, {"action": "configure", "colors": colors})
+            result = mutate({"action": "configure", "colors": colors})
+        elif args.command == "settings":
+            raw = sys.stdin.buffer.read(8193)
+            if len(raw) > 8192:
+                raise ValueError("Settings JSON exceeds 8192 bytes.")
+            result = mutate({"action": "settings", "settings": json.loads(raw.decode("utf-8-sig"))})
         elif args.command == "close":
-            result = call(descriptor, {"action": "close"})
+            result = mutate({"action": "close"})
         elif args.command == "stop":
             result = call(descriptor, {"action": "cancel", "id": args.id})
         else:

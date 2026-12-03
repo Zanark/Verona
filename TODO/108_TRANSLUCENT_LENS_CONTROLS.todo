@@ -1,0 +1,54 @@
+ID: vr-108
+Title: Translucent head controls and raised glass hover lens
+Status: DONE
+Milestone: Replace the grey-heavy panel with visibly transparent glass.
+Dependencies: vr-106
+GitHub: https://github.com/Zanark/Verona/issues/107
+
+Purpose:
+Address the owner's rejection of the grey panel and preference for a rounded,
+raised liquid-glass hover treatment without native materials or capture.
+
+Tasks:
+- [x] Reduce broad tint opacity while preserving local readable label backings.
+- [x] Add rounded optical hover/focus rims without changing hit targets.
+- [x] Keep compact head/model identity and coherent Material-inspired vectors with a red trash action.
+- [x] Qualify actual Electron alpha, hover/focus, accessibility and controls.
+- [x] Update current documentation and visual evidence.
+- [x] Reconcile the existing issue/Project item; source publication is separate.
+
+Acceptance criteria:
+Real interior pixels transmit substantially more background than vr-106.
+Hover and keyboard focus show a raised lens with top/bottom highlights;
+layout and original player ownership remain stable. Reduced transparency
+and forced colors remain solid; reduced motion avoids decorative transitions.
+No native acrylic, desktop sampling, dependency or decorative animation loop.
+Do not claim real cross-application blur/refraction or owner acceptance.
+
+Completion evidence:
+Actual Electron receipt: .local/qualification/glass108-11/menu-report.json.
+380x243normal footprint; selected panel alpha0.1490, white-background
+name/zoom/model text ratios5.83/5.79/13.01. Clear thumb interior alpha0.3333
+versus0.3294adjacent backing. Original-player zoom/opacity/
+Always on top, actual synthetic-head trash closure, Manager outcomes,
+hover/focus geometry, repeated keyboard/focus, actual owned-head pointer
+movement, dismiss-only X, accessibility and long/narrow names pass.
+Reviewed capture: docs/media/head-controls-vr108.png. Earlier failed
+receipts retained. No live head, native-focus or owner acceptance claim.
+
+Completion log:
+- 2026-12-03: Owner rejects the grey-heavy vr-106 capture and supplies three
+  reference images showing rounded raised-lens navigation hover treatment.
+- 2026-12-03: Owner removes redundant Verona header branding, requests smaller
+  head/model details and a red trash emoji for head closure. An initial
+  candidate also removes the separate dismiss X, later restored below.
+- 2026-12-03: Subsequent owner request selects fancy materialistic icons that
+  fit glass. Use original duotone SVG shapes, including red-backed trash,
+  rather than platform-dependent emoji; no icon font/CDN/dependency.
+- 2026-12-03: Owner supplies overlapping blue windows for Always on top.
+  Replace the pushpin with original layered-window vectors; keep the actual
+  pin action/pressed semantics and a distinct enabled/disabled treatment.
+- 2026-12-03: Owner restores the dismiss-only X, selects dotted-strip dragging
+  for head and controls together, and requests a liquid-glass native slider.
+  Their next correction rejects a milky thumb: remove broad fill/blur, retain
+  clear centre/edge glints and qualify actual interior alpha against backing.

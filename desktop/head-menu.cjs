@@ -34,7 +34,7 @@ function menuBounds(area, head, anchor, preferredHeight = 304) {
 function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, origin, python, trusted}) {
   const menuURL = `${origin}/head-menu.html`;
   let popup = null, state, pending = null, serial = 0, opening = null, openingManager = false, anchor;
-  let preferredHeight = 304;
+  let preferredHeight = 304, dragging = null;
   function bounds() {
     return menuBounds(screen.getDisplayMatching(window.getBounds()).workArea,
       window.getContentBounds(), anchor, preferredHeight);
@@ -44,6 +44,7 @@ function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, orig
         || event.senderFrame.url !== menuURL) throw Error("Untrusted head menu command.");
   }
   function dismiss() {
+    dragging = null;
     if (pending) {
       clearTimeout(pending.timer);
       pending.reject(Error("Head menu closed; action outcome is not confirmed. Inspect current settings; do not retry automatically."));
@@ -104,6 +105,26 @@ function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, orig
   ipcMain.handle("verona:menu-publish", (event, value) => { trusted(event); publish(value); });
   ipcMain.handle("verona:menu-read", event => { fromPopup(event); return state; });
   ipcMain.handle("verona:menu-dismiss", event => { fromPopup(event); dismiss(); });
+  ipcMain.handle("verona:menu-drag", (event, phase, x, y) => {
+    fromPopup(event);
+    if (phase === "end") { dragging = null; return; }
+    if (!["begin", "move"].includes(phase) || ![x, y].every(
+      coordinate => Number.isFinite(coordinate) && Math.abs(coordinate) <= 65536)) {
+      throw Error("Invalid head drag coordinates.");
+    }
+    if (phase === "begin") {
+      if (dragging) throw Error("A head drag is already active.");
+      dragging = {x, y, bounds: window.getBounds()};
+      return;
+    }
+    if (!dragging) throw Error("Start a head drag before moving it.");
+    const target = {...dragging.bounds, x: Math.round(dragging.bounds.x + x - dragging.x),
+      y: Math.round(dragging.bounds.y + y - dragging.y)};
+    const area = screen.getDisplayMatching(target).workArea;
+    window.setPosition(
+      Math.max(area.x, Math.min(target.x, area.x + Math.max(0, area.width - target.width))),
+      Math.max(area.y, Math.min(target.y, area.y + Math.max(0, area.height - target.height))));
+  });
   ipcMain.handle("verona:menu-result", (event, result) => {
     trusted(event);
     if (!pending || result?.requestId !== pending.id) return;

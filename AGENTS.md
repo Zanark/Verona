@@ -2,6 +2,28 @@
 
 ## Scope and startup
 
+vr-107 permits explicitly user-directed shared customisation. Live operator
+settings use the keyed idle broker lane; per-client sparse visual profiles
+snapshot with each new FIFO utterance and apply before speech, staying until
+the next change. Omitted fields are shared/sticky, not private baselines.
+Creation-only replacement requires explicit permission/operation ID, finishes
+active speech, preserves logical name/broker/clients/queue, proves original
+owner exit/removal, retains selected voice and restores available controls.
+Inspect failures/uncertainty; never replay, steal voices or kill unknown owners.
+Manual close remains terminal. No placement/clip/hidden-view-cache restoration
+or zero-pause guarantee. Physical performance policy wins over profile opacity
+with an explicit warning. Manager restart still loses all RAM-only membership.
+
+vr-108 supersedes vr-106's grey-heavy/large-title presentation: keep the
+head/model-only compact header, cohesive duotone vectors, overlapping-window
+Always on top and red trash closing the head for every chat. Header X,
+Escape/blur/toggle dismiss only controls; the dotted strip moves head and panel
+together through owned-window drag IPC, never cursor warping. Preserve native
+slider behavior under the glass thumb and restore its confirmation focus
+without stealing another control's focus. Raised hover/focus
+optics must not move hit targets or enlarge the window. Preserve low broad
+alpha, local readable text backings and solid accessibility treatments.
+
 vr-106 replaces the native-acrylic controls popup with authored glass over
 native alpha. Preserve the half-circle opacity icon, readable head/model
 identity, centred vector zoom and explicit100%reset/Verona Manager actions.

@@ -43,6 +43,10 @@ share its voice. Microsoft speech is archived, not a fallback. A fresh checkout 
 the manager within two minutes; no answer creates a new head. No heads yet?
 One is created immediately, with a unique one-word name such as **Arlo**.
 Shared speech queues instead of overlapping; each chat can cancel only its own.
+User-directed chats can now save visual profiles for their FIFO turns; the
+last-used appearance stays. Explicitly authorised model/policy replacement
+preserves the logical head, memberships and waiting work through a startup
+pause. [Profiles and replacement limits](docs/prototype-guide.md#user-directed-live-changes-and-per-chat-profiles-vr-107).
 
 ```powershell
 .\VeronaAgent.cmd join --client <your-chat-uuid-without-hyphens> --head Arlo
@@ -51,11 +55,15 @@ Shared speech queues instead of overlapping; each chat can cancel only its own.
 Omit `--head Arlo` for timed selection. [Agent workflow and limits](.github/skills/verona/SKILL.md).
 
 **Current checkout additions:** custom glass head controls use translucent
-layers and sculpted highlights, not Windows acrylic. Larger head/model identity,
-aligned zoom icons, a clear100%reset and a labelled **Verona Manager** action
-keep the compact menu usable. [Design and limits](docs/research/custom-glass-controls.md).
+layers and raised hover/focus lenses, not Windows acrylic. Compact head/model
+details, duotone vector icons, a clear100%reset and a labelled **Verona Manager**
+action keep the menu usable. Overlapping windows toggle Always on top; the
+red trash button closes the head for every joined chat.
+X dismisses only the panel; its dotted grip moves the head and panel together.
+The opacity slider has a translucent glass thumb without replacing native input.
+[Design and limits](docs/research/custom-glass-controls.md).
 
-<p align="center"><img src="docs/media/head-controls-vr106.png" width="380" alt="Custom glass controls with readable head identity, zoom, opacity, pin and labelled Verona Manager action"></p>
+<p align="center"><img src="docs/media/head-controls-vr108.png" width="380" alt="Compact translucent glass controls with head/model details, raised hover lens, layered-window Always on top and red trash action"></p>
 
 *Real isolated Electron capture with a synthetic head; no second face/audio
 owner, desktop capture or cross-application blur claim.*

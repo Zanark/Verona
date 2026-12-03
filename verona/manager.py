@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from collections import deque
 import json
+import math
 import os
 import secrets
 from pathlib import Path
@@ -16,10 +17,10 @@ import webbrowser
 from .agent import (AgentError, call, manager_path, private_descriptor, read_descriptor,
                     descriptor_process_state, recover_manager, session_path)
 from .server import BRANDING_STATIC, Handler, LocalServer, MAX_BODY, State, WEB
-from .session_config import MODELS, appearance, colors_patch
+from .session_config import MODELS, PROFILE_CONTROLS, appearance, colors_patch, cosmetic_profile
 from .speech import installed_voices
 from .local_voices import choose_session_voice
-from .shared import SharedHead
+from .shared import SharedHead, apply_profile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,6 +161,110 @@ class SessionManager:
         return call(read_descriptor(session_path(name)),
                     {**request, **({"sharedKey": key} if key else {})}, timeout=timeout)
 
+    def _broker_call(self, name, request):
+        if request["action"] == "status":
+            return self.inspect(name)
+        if request["action"] == "configure":
+            return self._head_call(name, request, timeout=20)
+        return self._head_call(name, request)
+
+    def _profile(self, name, broker, client, token, value):
+        profile = cosmetic_profile(value)
+        controls = {c["id"]: c for c in self.inspect(name).get("controls", [])}
+        for key, setting in profile["settings"].items():
+            control = controls.get(key)
+            if control is None:
+                raise ValueError(f"Control {key} is unavailable; inspect the ready head first.")
+            if control["type"] == "checkbox":
+                valid = type(setting) is bool
+            elif control["type"] == "select-one":
+                valid = isinstance(setting, str) and any(
+                    o["value"] == setting and not o.get("disabled") for o in control["options"])
+            else:
+                try:
+                    number = float(setting) if isinstance(setting, str) else float("nan")
+                    valid = (math.isfinite(number)
+                             and (not control.get("min") or number >= float(control["min"]))
+                             and (not control.get("max") or number <= float(control["max"])))
+                    step = control.get("step")
+                    if valid and step and step != "any":
+                        ticks = (number - float(control.get("min") or 0)) / float(step)
+                        valid = math.isclose(ticks, round(ticks), abs_tol=1e-7)
+                except ValueError:
+                    valid = False
+            if not valid:
+                raise ValueError(f"Invalid {key} profile value; follow its actual control schema.")
+        return broker.profile(client, token, profile)
+
+    def _replace_head(self, name, options):
+        from .maintenance import ensure_available, ensure_head_allowed
+        ensure_available()
+        ensure_head_allowed(name)
+        if self.closing:
+            raise RuntimeError("Manager is closing; no replacement started.")
+        path = session_path(name)
+        descriptor = read_descriptor(path)
+        status = call(descriptor, {"action": "status"}, timeout=2)
+        key = self.shared_keys[name]
+        if (not status.get("ready") or status.get("sharing") is not True
+                or status.get("voiceOwnership") != 1
+                or status.get("appearancePending")
+                or status.get("state") not in {"idle", "completed", "cancelled"}):
+            raise RuntimeError("Replacement requires a confirmed ready, idle shared head.")
+        config = status["appearance"]
+        target = appearance(options.get("model", config["model"]), config["colors"], name,
+                            performance_mode=options.get("performanceMode", config["performanceMode"]),
+                            mouth_transparency=options.get("mouthTransparency", config["mouthTransparency"]))
+        saved = {"colors": config["colors"], "settings": {
+            c["id"]: c["value"] for c in status.get("controls", [])
+            if not c.get("disabled") and c["id"] not in
+            {"voice", "performance-mode", "mouth-transparency"}}}
+        voice = status["voice"]
+        if read_descriptor(path) != descriptor:
+            raise RuntimeError("Head descriptor changed before replacement; no head was closed.")
+        result = call(descriptor, {"action": "close", "sharedKey": key}, timeout=5)
+        if result.get("state") != "closing":
+            raise AgentError("close-unconfirmed", "Head close was not confirmed; inspect replacement, never replay.")
+        deadline = time.monotonic() + 30
+        while True:
+            try:
+                current_descriptor = read_descriptor(path)
+            except AgentError as error:
+                if error.code != "descriptor-absent":
+                    raise
+                current_descriptor = None
+            if current_descriptor is not None and current_descriptor != descriptor:
+                raise RuntimeError("Descriptor ownership changed; replacement stopped without removing it.")
+            with self.lock:
+                old = self.children.get(name)
+            exited = (descriptor_process_state(descriptor["pid"]) == "exited"
+                      and (old is None or old["process"].poll() is not None))
+            if exited and current_descriptor is None:
+                break
+            if time.monotonic() >= deadline:
+                raise RuntimeError("Old head exit/removal is not confirmed; no replacement was launched.")
+            time.sleep(.1)
+        if self.closing:
+            raise RuntimeError("Manager closed during replacement; no head was recreated.")
+        self.create(name, target["model"], target["colors"], voice,
+                    performance_mode=target["performanceMode"],
+                    mouth_transparency=target["mouthTransparency"], _shared_key=key)
+        deadline = time.monotonic() + 90
+        while True:
+            if self.closing:
+                raise RuntimeError("Manager closed during replacement startup.")
+            current = self.inspect(name)
+            if current.get("ready"):
+                break
+            if current.get("state") in {"failed", "closed", "unavailable", "disconnected"}:
+                raise RuntimeError("Replacement head failed to become ready; inspect its manager card.")
+            if time.monotonic() >= deadline:
+                raise RuntimeError("Replacement startup exceeded 90 seconds; inspect, never launch another.")
+            time.sleep(.1)
+        if target["performanceMode"]:
+            saved["settings"].pop("head-opacity", None)
+        apply_profile(lambda request: self._broker_call(name, request), saved)
+
     def _new_shared_head(self, options):
         from .maintenance import retired_names
         directory = session_path("inventory").parent
@@ -179,9 +284,7 @@ class SessionManager:
                     performance_mode=config["performanceMode"],
                     mouth_transparency=config["mouthTransparency"], _shared_key=key)
         self.shared_keys[name] = key
-        self.brokers[name] = SharedHead(lambda request: (
-            self.inspect(name) if request["action"] == "status"
-            else self._head_call(name, request)))
+        self.brokers[name] = SharedHead(lambda request: self._broker_call(name, request))
         return name
 
     def _bind(self, client, token, name, options):
@@ -206,9 +309,7 @@ class SessionManager:
             result = self._head_call(name, {"action": "share", "brokerKey": self.shared_keys[name]})
             if result.get("state") != "shared":
                 raise RuntimeError("Native head did not confirm speech ownership; inspect before retry.")
-            self.brokers[name] = SharedHead(lambda request: (
-                self.inspect(name) if request["action"] == "status"
-                else self._head_call(name, request)))
+            self.brokers[name] = SharedHead(lambda request: self._broker_call(name, request))
         elif options:
             raise ValueError("Existing heads keep their choices; join without creation overrides.")
         sharing = self.brokers[name].join(client, token)
@@ -335,15 +436,20 @@ class SessionManager:
         if not isinstance(value, dict):
             raise ValueError("Supply one manager action.")
         action = value.get("action")
-        if action in ("join", "shared-say", "choose", "create", "configure", "settings", "say"):
+        if (action in ("join", "shared-say", "shared-recreate", "choose", "create",
+                       "configure", "settings", "say")
+                or (action == "shared-profile" and "profile" in value)):
             from .maintenance import ensure_available
             ensure_available()
-        if action in ("join", "shared-status", "shared-say", "shared-stop", "leave"):
+        if action in ("join", "shared-status", "shared-say", "shared-stop", "shared-profile",
+                      "shared-recreate", "leave"):
             required = {"action", "client", "clientToken"}
             required |= {"options"} if action == "join" else {"id", "speech"} if action == "shared-say" else (
-                {"id"} if action == "shared-stop" else set())
+                {"id"} if action == "shared-stop" else
+                {"id", "options", "confirmed"} if action == "shared-recreate" else set())
             optional = ({"id", "seconds"} if action == "shared-status" else
-                        {"session", "new"} if action == "join" else set())
+                        {"session", "new"} if action == "join" else
+                        {"profile"} if action == "shared-profile" else set())
             if not required <= set(value) or set(value) - required - optional:
                 raise ValueError("Invalid shared manager action fields.")
             client, token = value["client"], value["clientToken"]
@@ -362,6 +468,20 @@ class SessionManager:
                 raise RuntimeError("No shared head is joined; explicitly join before submitting speech.")
             if action == "shared-status":
                 return {"session": name, **shared.status(client, token, value.get("id"), value.get("seconds", 0))}
+            if action == "shared-profile":
+                if "profile" in value:
+                    return self._profile(name, shared, client, token, value["profile"])
+                return shared.profile(client, token)
+            if action == "shared-recreate":
+                options = value["options"]
+                if (value["confirmed"] is not True or not isinstance(options, dict) or not options
+                        or set(options) - {"model", "performanceMode", "mouthTransparency"}):
+                    raise ValueError("Explicit permission and creation-only replacement options are required.")
+                appearance(options.get("model", "claire"), performance_mode=options.get("performanceMode", False),
+                           mouth_transparency=options.get("mouthTransparency", False))
+                options = dict(options)
+                return shared.replace(client, token, value["id"], options,
+                                      lambda: self._replace_head(name, options))
             if action == "shared-say":
                 return shared.submit(client, token, value["id"], value["speech"])
             if action == "shared-stop":
@@ -382,7 +502,9 @@ class SessionManager:
             raise ValueError("Invalid manager action fields.")
         if action == "status":
             return {"ready": True, "manager": True,
-                    "voiceProvider": "kokoro", "voiceOwnership": 1}
+                    "voiceProvider": "kokoro", "voiceOwnership": 1,
+                    "sharedProfiles": 1, "sharedReplacement": 1,
+                    "profileControls": sorted(PROFILE_CONTROLS)}
         if action == "list":
             from .maintenance import retired_names
             with self.shared_lock:
@@ -405,11 +527,9 @@ class SessionManager:
                 raise ValueError("Shared speech uses joined client commands; this prevents cross-chat interruption.")
             if action == "close":
                 with self.shared_lock:
-                    try:
-                        if name in self.brokers:
-                            self.brokers[name].close()
-                    finally:
-                        result = self._head_call(name, {"action": "close"})
+                    if name in self.brokers:
+                        self.brokers[name].close()
+                    result = self._head_call(name, {"action": "close"})
                     if result.get("state") != "closing":
                         raise RuntimeError("Shared head did not acknowledge close; inspect before joining again.")
                     self.brokers.pop(name, None)
@@ -421,6 +541,8 @@ class SessionManager:
             request["action"] = "configure"
         elif action == "say":
             request["id"] = uuid.uuid4().hex
+        if action in ("configure", "settings") and name in self.brokers:
+            return self.brokers[name].edit(lambda: self._head_call(name, request, timeout=20))
         return self._head_call(name, request, timeout=20)
 
     def close(self):
