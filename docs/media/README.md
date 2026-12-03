@@ -8,18 +8,19 @@ owned checkerboard, captured as `hover-owned-backdrop.png` by
 or external icon/font asset is included. The visible backdrop demonstrates
 transmission, not desktop blur. The Always on top icon is shown off.
 
-Local receipt: `.local/qualification/glass108-12/menu-report.json`.
+Local receipt: `.local/qualification/glass108-13/menu-report.json`.
 Normal header contains only14pxhead name/model; original duotone vectors,
 layered windows, glass slider, red trash and a raised non-intercepting hover lens retain
 their accessible names. Actual trash closes the synthetic original window;
 X/Escape/blur only dismiss the popup. The dotted strip moves the owned head
 and panel together. Sampled panel alpha is0.1490; selected
 white-backing text ratios are5.83/5.79/13.01, not a complete contrast audit.
-The owner's clarification restores the original rounded glass thumb at85%
-of its former opacity, preserving gradients, rim/shadows and local blur.
-Sampled thumb/original/backing alpha is0.6824/0.7451/0.3294; the first two
-are composited pixels, not standalone thumb opacity. The clear-centre
-glass108-11candidate is superseded, not the chosen appearance.
+The owner's latest reference restores the original thumb translucency without
+the extra15%reduction, preserving gradients, rim/shadows and local blur.
+Sampled thumb/backing alpha is0.7451/0.3294, not standalone thumb opacity.
+Native CDP geometry confirms a28x28circle with50%border radius.
+The clear-centre glass108-11and reduced-opacity glass108-12candidates are
+superseded, not the chosen appearance.
 Earlier failures remain retained, including contrast and unsettled preferred-
 size assertions. This supersedes vr106's current presentation, not its
 historical receipt or a claim of owner approval/release.

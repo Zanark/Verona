@@ -176,17 +176,8 @@ app.whenReady().then(async () => {
     return {x:r.x+14+(r.width-28)*fraction,y:r.y+r.height/2-7,width:innerWidth}})()`);
   const alphaAt = (x,y) => pixels[(Math.floor(y*glassScale)*image.getSize().width+Math.floor(x*glassScale))*4+3]/255;
   const thumbAlpha = alphaAt(thumb.x,thumb.y), backingAlpha = alphaAt(thumb.x-24,thumb.y);
-  await read(`(()=>{const style=document.createElement("style");style.id="original-thumb";
-    style.textContent="#opacity::-webkit-slider-thumb{opacity:1}";document.head.append(style)})()`);
-  const originalThumbImage = await capture("original-thumb-alpha.png");
-  const originalThumbPixels = originalThumbImage.toBitmap();
-  const originalThumbAlpha = originalThumbPixels[(Math.floor(thumb.y*glassScale)*originalThumbImage.getSize().width
-    +Math.floor(thumb.x*glassScale))*4+3]/255;
-  await read('document.getElementById("original-thumb").remove()');
-  assert(originalThumbAlpha>backingAlpha+.12, "Original rounded glass thumb treatment was not restored.");
-  const expectedAlpha=backingAlpha+.85*(originalThumbAlpha-backingAlpha);
-  assert(Math.abs(thumbAlpha-expectedAlpha)<.02, `Thumb must retain 85% of original opacity: ${thumbAlpha} versus ${expectedAlpha}`);
-  report.thumbInteriorAlpha = {thumb:thumbAlpha,backing:backingAlpha,original:originalThumbAlpha};
+  assert(Math.abs(thumbAlpha-.7451)<.02, `Restore the original reference thumb translucency, without the 15% reduction: ${thumbAlpha}`);
+  report.thumbInteriorAlpha = {thumb:thumbAlpha,backing:backingAlpha};
   await read('document.documentElement.style.backgroundColor="white"');
   const whiteImage = await capture("white-background.png");
   const whitePixels = whiteImage.toBitmap(), imageSize = whiteImage.getSize();
@@ -254,6 +245,19 @@ app.whenReady().then(async () => {
     return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`);
   const beforeHover = await read('JSON.stringify(document.getElementById("manager").getBoundingClientRect().toJSON())');
   await popup.webContents.debugger.attach("1.3");
+  const {root: nativeDOM} = await popup.webContents.debugger.sendCommand("DOM.getDocument", {depth:-1,pierce:true});
+  const nativeNode = (node,id) => node.attributes?.some((value,index,all) =>
+    index%2===0 && value==="id" && all[index+1]===id) ? node
+    : [...(node.children||[]),...(node.shadowRoots||[])].map(child=>nativeNode(child,id)).find(Boolean);
+  const nativeThumb = nativeNode(nativeNode(nativeDOM,"opacity"),"thumb");
+  assert(nativeThumb, "Native range thumb is missing.");
+  const {model: thumbBox} = await popup.webContents.debugger.sendCommand("DOM.getBoxModel", {nodeId:nativeThumb.nodeId});
+  assert(thumbBox.width>0 && thumbBox.width===thumbBox.height, "Slider thumb must have equal rendered width and height.");
+  const {object: thumbObject} = await popup.webContents.debugger.sendCommand("DOM.resolveNode", {nodeId:nativeThumb.nodeId});
+  const {result: thumbRadius} = await popup.webContents.debugger.sendCommand("Runtime.callFunctionOn", {
+    objectId:thumbObject.objectId,functionDeclaration:"function(){return getComputedStyle(this).borderRadius}",returnByValue:true});
+  assert.equal(thumbRadius.value,"50%", "Equal thumb dimensions need a fully circular border.");
+  report.thumbGeometry = {width:thumbBox.width,height:thumbBox.height,borderRadius:thumbRadius.value};
   await read('document.getElementById("opacity").focus()');
   for (const [key, value] of [["ArrowRight",65],["ArrowRight",70],["ArrowLeft",65],["ArrowLeft",60]]) {
     const code = key === "ArrowRight" ? 39 : 37;

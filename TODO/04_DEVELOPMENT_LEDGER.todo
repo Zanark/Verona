@@ -1,6 +1,15 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-03 - vr108 returns to reference translucency and verifies circularity
+Cause: owner's latest reference reverses the extra15%reduction and explicitly
+requires a perfect circle.
+Action: remove the thumb opacity multiplier; preserve the original material.
+Evidence: actual Electron glass108-13passes; native CDP box28x28and50%border
+radius establish circular geometry. Sampled thumb/backing alpha0.7451/0.3294
+restores the original reference. Inspected owned-backdrop capture, unchanged
+380x243footprint and existing native interactions. No live head restart.
+
 2026-12-03 - vr108 restores the preferred thumb with a bounded opacity change
 Cause: owner clarifies the original rounded glass thumb was preferred and
 wants only15%more transparency, not the clear-centre redesign.

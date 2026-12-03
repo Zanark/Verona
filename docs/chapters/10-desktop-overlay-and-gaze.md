@@ -187,7 +187,9 @@ The range input is still native, with its original min/max/step and keyboard
 events. A CSS progress variable paints its pale track; gradients, rim/shadows
 and a small in-document blur create the circular thumb. The owner clarified
 that they preferred this original rounded treatment, not the clear-centre
-redesign: restore it and reduce the whole thumb's opacity by15% (`.85`).
+redesign. Their latest reference restores the original translucency without
+the extra15%reduction. Keep equal28pxwidth/height and50%border radius;
+the fixture checks the actual native thumb's rendered geometry through CDP.
 Shape, highlights and blur remain unchanged. It cannot
 refract another application's pixels. Confirmation temporarily disables the
 input; focus is restored only if it was on that slider and has not moved to

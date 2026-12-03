@@ -5,6 +5,16 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-03 - Restore reference translucency and verify the circle (vr-108)
+
+The owner's latest reference reverses the extra15%opacity reduction and
+explicitly requires a perfect circle. Preserve the original material and
+28x28thumb with50%border radius. Actual Electron glass108-13measures that
+native geometry through CDP, not merely matching a stylesheet declaration.
+Its sampled alpha returns to0.7451over backing0.3294. The inspected owned-
+backdrop capture replaces the current public image; previous receipts and the
+superseded decision below remain historical evidence. No live head restarted.
+
 ## 2026-12-03 - Adjust the material, not the design (vr-108 clarification)
 
 The owner clarified that the original rounded glass slider thumb was the
