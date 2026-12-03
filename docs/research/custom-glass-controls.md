@@ -20,13 +20,16 @@ owned-window IPC. The native range input gains an authored translucent thumb/
 filled track without replacing keyboard/range behavior. All glyphs are original inline SVG, not an external
 font/CDN or a copy of supplied art. The liked half-circle opacity metaphor stays.
 
-Actual final receipt: `.local/qualification/glass108-11/menu-report.json`.
+Actual final receipt: `.local/qualification/glass108-12/menu-report.json`.
 The normal popup measures380x243; selected panel alpha is0.1490, compared
 with the owner's rejected grey-heavy treatment. Sampled name/zoom/model text
 ratios over white are5.83/5.79/13.01. Hover/focus does not enlarge the native
-window. The owner rejected the first milky thumb; removing broad fill/blur
-leaves only edge glints. Actual interior/backing alpha0.3333/0.3294checks
-transmission outside the track, not just a transparent file's existence.
+window. The owner then clarified that they liked the original rounded glass
+thumb, not the clear-centre redesign. Restore its gradients, rim/shadows and
+small in-document blur, multiplying whole-thumb opacity by0.85instead.
+Actual sampled alpha is0.6824versus0.7451for the restored original at opacity1;
+nearby backing is0.3294. The thumb's contribution retains approximately85%,
+not a15percentage-point subtraction from an already composited pixel.
 These are bounded technical observations, not universal transparency/
 contrast guarantees, OS-focus qualification or owner acceptance.
 

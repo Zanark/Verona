@@ -5,6 +5,17 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-03 - Adjust the material, not the design (vr-108 clarification)
+
+The owner clarified that the original rounded glass slider thumb was the
+preferred design; they wanted only15%more transparency. Restore its gradients,
+highlights, shadows and small local blur, reducing whole-thumb opacity to0.85.
+Do not treat feedback about opacity as permission for a clear-centre redesign.
+Actual Electron glass108-12compares the restored original and revised pixels:
+thumb/original/backing alpha0.6824/0.7451/0.3294matches the85%contribution.
+The native range and compact380x243layout remain unchanged. Solid accessibility
+alternatives remain solid; no new native host or owner acceptance is implied.
+
 ## 2026-12-03 - Queue the appearance with the words (vr-107)
 
 A shared mouth also shares its visible state. Applying a chat's look through

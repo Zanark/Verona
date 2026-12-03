@@ -1,6 +1,16 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-03 - vr108 restores the preferred thumb with a bounded opacity change
+Cause: owner clarifies the original rounded glass thumb was preferred and
+wants only15%more transparency, not the clear-centre redesign.
+Action: restore original gradients, rim/shadows and small local blur; multiply
+whole-thumb opacity by0.85. Preserve shape, native behavior and solid a11y.
+Evidence: actual Electron glass108-12passes unchanged380x243and native
+interactions. Pixel thumb/original/backing alpha0.6824/0.7451/0.3294matches
+approximately85%retained thumb contribution. Compare actual rendered variants,
+not CSS alone. No real head restart, live speech or owner-acceptance claim.
+
 2026-12-03 - vr107 couples per-chat appearance with FIFO speech
 Cause: user-directed shared customisation failed; owner requests per-agent
 looks and explicitly authorised creation-only changes without rejoining peers.

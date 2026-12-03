@@ -176,8 +176,17 @@ app.whenReady().then(async () => {
     return {x:r.x+14+(r.width-28)*fraction,y:r.y+r.height/2-7,width:innerWidth}})()`);
   const alphaAt = (x,y) => pixels[(Math.floor(y*glassScale)*image.getSize().width+Math.floor(x*glassScale))*4+3]/255;
   const thumbAlpha = alphaAt(thumb.x,thumb.y), backingAlpha = alphaAt(thumb.x-24,thumb.y);
-  assert(thumbAlpha<=backingAlpha+.12, `Thumb interior is milky: ${thumbAlpha} versus ${backingAlpha}`);
-  report.thumbInteriorAlpha = {thumb:thumbAlpha,backing:backingAlpha};
+  await read(`(()=>{const style=document.createElement("style");style.id="original-thumb";
+    style.textContent="#opacity::-webkit-slider-thumb{opacity:1}";document.head.append(style)})()`);
+  const originalThumbImage = await capture("original-thumb-alpha.png");
+  const originalThumbPixels = originalThumbImage.toBitmap();
+  const originalThumbAlpha = originalThumbPixels[(Math.floor(thumb.y*glassScale)*originalThumbImage.getSize().width
+    +Math.floor(thumb.x*glassScale))*4+3]/255;
+  await read('document.getElementById("original-thumb").remove()');
+  assert(originalThumbAlpha>backingAlpha+.12, "Original rounded glass thumb treatment was not restored.");
+  const expectedAlpha=backingAlpha+.85*(originalThumbAlpha-backingAlpha);
+  assert(Math.abs(thumbAlpha-expectedAlpha)<.02, `Thumb must retain 85% of original opacity: ${thumbAlpha} versus ${expectedAlpha}`);
+  report.thumbInteriorAlpha = {thumb:thumbAlpha,backing:backingAlpha,original:originalThumbAlpha};
   await read('document.documentElement.style.backgroundColor="white"');
   const whiteImage = await capture("white-background.png");
   const whitePixels = whiteImage.toBitmap(), imageSize = whiteImage.getSize();

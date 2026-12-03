@@ -184,9 +184,11 @@ existing head-move anchoring carries controls with it. Dismissal cancels drag.
 No global mouse hook, cursor warping, other-window control or saved placement.
 
 The range input is still native, with its original min/max/step and keyboard
-events. A CSS progress variable paints its pale track; edge glints, rim/shadows
-and a clear centre create the circular thumb. The owner rejected the first
-milky-looking fill, so the broad fill and blur are removed. It cannot
+events. A CSS progress variable paints its pale track; gradients, rim/shadows
+and a small in-document blur create the circular thumb. The owner clarified
+that they preferred this original rounded treatment, not the clear-centre
+redesign: restore it and reduce the whole thumb's opacity by15% (`.85`).
+Shape, highlights and blur remain unchanged. It cannot
 refract another application's pixels. Confirmation temporarily disables the
 input; focus is restored only if it was on that slider and has not moved to
 another control. Reduced transparency uses a solid thumb, forced colors use

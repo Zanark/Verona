@@ -26,10 +26,13 @@ No native acrylic, desktop sampling, dependency or decorative animation loop.
 Do not claim real cross-application blur/refraction or owner acceptance.
 
 Completion evidence:
-Actual Electron receipt: .local/qualification/glass108-11/menu-report.json.
+Actual Electron receipt: .local/qualification/glass108-12/menu-report.json.
 380x243normal footprint; selected panel alpha0.1490, white-background
-name/zoom/model text ratios5.83/5.79/13.01. Clear thumb interior alpha0.3333
-versus0.3294adjacent backing. Original-player zoom/opacity/
+name/zoom/model text ratios5.83/5.79/13.01. Original rounded thumb restored
+with whole-thumb opacity0.85at the owner's clarification. Actual sampled
+thumb/original/backing alpha0.6824/0.7451/0.3294confirms the approximately
+85%retained contribution; gradients, highlights, blur and shape unchanged.
+Original-player zoom/opacity/
 Always on top, actual synthetic-head trash closure, Manager outcomes,
 hover/focus geometry, repeated keyboard/focus, actual owned-head pointer
 movement, dismiss-only X, accessibility and long/narrow names pass.
@@ -52,3 +55,7 @@ Completion log:
   for head and controls together, and requests a liquid-glass native slider.
   Their next correction rejects a milky thumb: remove broad fill/blur, retain
   clear centre/edge glints and qualify actual interior alpha against backing.
+- 2026-12-03: Owner clarifies they liked the original rounded glass thumb
+  shown in their reference and wanted only15%more transparency, not redesign.
+  Restore the original material at opacity0.85; retain solid accessibility
+  alternatives. Actual original-versus-revised pixel regression passes.
