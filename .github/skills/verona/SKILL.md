@@ -180,6 +180,8 @@ inventory as empty. Only the operator's maintenance operation may release its
 own latch or explicitly restore a name.
 
 The head's compact menu uses custom translucent glass, not Windows acrylic.
+Its collapsed entry is one50x28glass capsule: drag the subtle left ridge to
+move the head or click the sliders icon for controls, not two dot buttons.
 Only compact head/model details remain in its header, without duplicate product
 branding. Cohesive duotone vector icons, centered zoom and a labelled100%reset
 sit above opacity/Always on top and the explicit Verona Manager action.
@@ -674,8 +676,10 @@ print(json.dumps(head["controls"]))
 Checkbox settings are booleans; select/range settings use the schema's string
 values. Do not force disabled controls or infer their bounds. Check confirmed
 metadata and errors after applying. Apply only the user-directed changes.
-New heads default Always on top on; pin checkbox and session/model name live
-inside the collapsed **...** menu. This is ordinary Windows topmost behavior,
+**Follow cursor (eyes or head)** is the tracking master; choosing **Head follows
+cursor** alone does not enable it. New heads default Always on top on; pin
+checkbox and session/model name live inside the collapsed **sliders-icon**
+controls. This is ordinary Windows topmost behavior,
 not precedence over secure desktops/fullscreen or every other topmost app.
 Manual close/recreation does not preserve preferences. The authorised shared
 replacement restores only current available controls/colors, not hidden-view

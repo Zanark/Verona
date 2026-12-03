@@ -53,6 +53,7 @@ app.whenReady().then(async () => {
   await fs.mkdir(output, {recursive: true});
   const web = path.join(__dirname, "..", "verona", "web");
   const fixture = `<!doctype html><title>Verona | Synthetic fixture | Claire</title>
+    <link rel="stylesheet" href="/session-controls.css">
     <style>body{background:repeating-linear-gradient(45deg,#d9e7ff 0 40px,#34486b 40px 80px)}</style>
     <div id="overlay-toolbar"><button id="overlay-toggle">...</button><div id="overlay-options" hidden></div></div>
     <input id="zoom" type="range" min=".35" max="2.3" step=".05" value=".8">
@@ -62,7 +63,7 @@ app.whenReady().then(async () => {
     document.getElementById("zoom").oninput=()=>desktop.command("zoom",Number(document.getElementById("zoom").value));
     window.fixtureControls=attachSessionControls({...desktop,agentControls:async()=>{}},e=>window.errors.push(e.message));
     </script>`;
-  const assets = new Set(["head-menu.html", "head-menu.css", "head-menu.mjs", "session-controls.mjs"]);
+  const assets = new Set(["head-menu.html", "head-menu.css", "head-menu.mjs", "session-controls.mjs", "session-controls.css"]);
   server = http.createServer(async (req, res) => {
     if (req.url === "/") { res.setHeader("Content-Type", "text/html"); res.end(fixture); return; }
     const name = req.url.slice(1);

@@ -16,6 +16,8 @@ Tasks:
 - [x] Qualify actual Electron alpha, hover/focus, accessibility and controls.
 - [x] Update current documentation and visual evidence.
 - [x] Reconcile the existing issue/Project item; source publication is separate.
+- [x] Replace competing collapsed dot controls with one small glass capsule.
+- [x] Clarify the cursor-follow master label and apply the requested live mode.
 
 Acceptance criteria:
 Real interior pixels transmit substantially more background than vr-106.
@@ -26,6 +28,16 @@ No native acrylic, desktop sampling, dependency or decorative animation loop.
 Do not claim real cross-application blur/refraction or owner acceptance.
 
 Completion evidence:
+Follow-up receipts: .local/qualification/compact-tab-108-01/controls-report.json
+and compact-menu-108-01/menu-report.json. Claire/MPFB each have one50x28shell,
+32x26settings action and native drag ridge; real visibility/schema checks pass.
+Inspected crop: docs/media/head-tab-vr108.png. Popup remains380x243.
+The manager now names the legacy follow-eyes master "Follow cursor (eyes or
+head)"; it must be enabled separately from choosing Head mode.
+User-authorised protected Arlo replacement completed ready and retained voice,
+appearance and all available controls, including enabled Head tracking.
+No independent live-motion observation or visual acceptance is claimed.
+
 Actual Electron receipt: .local/qualification/glass108-13/menu-report.json.
 380x243normal footprint; selected panel alpha0.1490, white-background
 name/zoom/model text ratios5.83/5.79/13.01. Original rounded thumb restored
@@ -41,6 +53,12 @@ Reviewed capture: docs/media/head-controls-vr108.png. Earlier failed
 receipts retained. No live head, native-focus or owner acceptance claim.
 
 Completion log:
+- 2026-12-03: Owner rejects competing vertical/horizontal dot affordances.
+  Qualify one compact capsule with a subdued drag ridge and sliders icon in
+  an isolated copied lane before the explicitly authorised Arlo replacement.
+  The cursor report is confirmed master-disabled/Head-mode-selected, not
+  missing mode propagation; enable the requested master and clarify its label.
+  Replacement completes with no available-control/voice/appearance differences.
 - 2026-12-03: Owner rejects the grey-heavy vr-106 capture and supplies three
   reference images showing rounded raised-lens navigation hover treatment.
 - 2026-12-03: Owner removes redundant Verona header branding, requests smaller

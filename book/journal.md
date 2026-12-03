@@ -5,6 +5,23 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-03 - One small entry point; mode is not enablement (vr-108)
+
+The collapsed vertical grip and horizontal ellipsis looked like two competing
+buttons. One50x28glass capsule now separates native dragging from a sliders
+action without two decorative wells. Both real renderer layouts qualify in
+compact-tab-108-01; the non-native details fallback keeps its direct summary.
+The expanded panel and preferred circular thumb are unchanged.
+
+The reported cursor-mode mismatch was subtler: Head mode had propagated, but
+the separate tracking master was off. Its old derived manager label said
+"follow eyes" even though it enables both modes. Clarify that label instead
+of silently changing enablement policy, and enable the user's requested
+tracking. After explicit restart permission and isolated qualification, one
+protected logical-head replacement retains the latest voice, appearance and
+every available control. Confirmed state is not independent visual-motion
+acceptance; placement and clips are not preserved by that operation.
+
 ## 2026-12-03 - Restore reference translucency and verify the circle (vr-108)
 
 The owner's latest reference reverses the extra15%opacity reduction and

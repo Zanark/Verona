@@ -5,6 +5,18 @@ not the manager workspace, face renderer or desktop observation.
 
 ## Superseding appearance feedback (vr-108)
 
+The latest collapsed-entry correction is about hierarchy, not stronger effects:
+vertical grip dots plus horizontal menu dots looked like two competing buttons.
+Use one50x28shell with a subdued native drag ridge and a distinct sliders
+action. Glass belongs to the shared shell, not separate button wells.
+`session-controls.mjs` preserves a real native button on both layouts and keeps
+the non-native `details`/direct-child `summary` fallback intact.
+Actual inspected crops and `compact-tab-108-01` confirm both paths;
+`compact-menu-108-01` retains the expanded380x243panel and native slider.
+See chapter10 and `docs/media/head-tab-vr108.png`. This is the owner's explicit
+request to remove competing dot affordances, not approval of the replacement's
+appearance or a universal ban on ellipsis controls.
+
 The first authored treatment was still too grey for the owner. More opaque
 control plates everywhere would defeat the requested translucency; current
 CSS instead reduces broad tint and confines stronger backing to small text/

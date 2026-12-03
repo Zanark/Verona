@@ -138,6 +138,43 @@ app.whenReady().then(async()=>{
   })()`,true);
   assert.deepEqual(voiceResult,{posts:4,inspections:3,blocked:true});
   report.checks.push("Voice controls await ownership on both layouts, reject occupied choices, inspect lost responses once and block unresolved state without replay.");
+  report.nativeTabs=[];
+  window.setContentSize(320,180);
+  for(const original of [true,false]){
+    const base=await fs.readFile(path.join(__dirname,"..","verona","web",original?"style.css":"mpfb.css"),"utf8");
+    await window.loadURL("data:text/html,"+encodeURIComponent(`<html class="desktop overlay"><head><style>${base}\n${css}
+      body{height:100vh;background:repeating-linear-gradient(45deg,#d9e7ff 0 30px,#34486b 30px 60px)!important}
+      </style></head><body>${original?toolbar:""}<input id="follow-eyes" type="checkbox"></body></html>`));
+    const result=await window.webContents.executeJavaScript(`(async()=>{
+      ${source}
+      const menus=[],errors=[];let notify;
+      const controls=attachSessionControls({command:async()=>{},agentControls:async()=>{},
+        headMenu:async(state,bounds)=>menus.push({state,bounds}),onMenuAction:handler=>notify=handler},e=>errors.push(e.message));
+      const tab=document.querySelector(".head-control-tab"),toggle=document.getElementById("overlay-toggle");
+      const grip=tab.querySelector(".head-drag-grip"),box=tab.getBoundingClientRect();
+      toggle.click();await Promise.resolve();await notify({id:"visibility",open:true});
+      const opened=toggle.getAttribute("aria-expanded")==="true";
+      await notify({id:"visibility",open:false});
+      return {box:{x:box.x,y:box.y,width:box.width,height:box.height},
+        target:menus[0]?.bounds,opened,collapsed:toggle.getAttribute("aria-expanded")==="false",
+        visible:toggle.getClientRects().length>0,buttons:tab.querySelectorAll("button").length,
+        icon:toggle.querySelectorAll("svg").length,text:tab.textContent.trim(),
+        grip:getComputedStyle(grip).webkitAppRegion,buttonRegion:getComputedStyle(toggle).webkitAppRegion,
+        tracking:controls.describe().find(c=>c.id==="follow-eyes"),errors};
+    })()`,true);
+    assert.equal(result.visible,true);assert.equal(result.opened,true);assert.equal(result.collapsed,true);
+    assert.equal(result.buttons,1);assert.equal(result.icon,1);assert.equal(result.text,"");
+    assert.equal(result.box.width,50);assert.equal(result.box.height,28);
+    assert.equal(result.target.width,32);assert.equal(result.target.height,26);
+    assert.equal(result.grip,"drag");assert.equal(result.buttonRegion,"no-drag");
+    assert.equal(result.tracking.label,"Follow cursor (eyes or head)");
+    assert.equal(result.tracking.value,false);assert.deepEqual(result.errors,[]);
+    report.nativeTabs.push({layout:original?"Claire":"MPFB",...result});
+    const r=result.box;
+    await fs.writeFile(path.join(output,original?"claire-compact-tab.png":"mpfb-compact-tab.png"),
+      (await window.webContents.capturePage({x:Math.floor(r.x)-8,y:0,width:66,height:48})).toPNG());
+  }
+  report.checks.push("Both native layouts expose one 50x28 glass capsule, an unbuttoned drag ridge and a 32x26 settings action; popup visibility preserves its original handshake. Follow cursor is correctly named without silently enabling it.");
   window.destroy();
   await fs.writeFile(path.join(output,"controls-report.json"),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));app.quit();

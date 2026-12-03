@@ -1,9 +1,11 @@
 export function attachSessionControls(desktop, failure) {
+  const nativeMenu = Boolean(desktop.headMenu && desktop.onMenuAction);
   let options = document.getElementById("overlay-options");
   if (!options) {
-    const menu = document.createElement("details");
+    const menu = document.createElement(nativeMenu ? "div" : "details");
     menu.className = "session-menu";
-    const toggle = document.createElement("summary");
+    const toggle = document.createElement(nativeMenu ? "button" : "summary");
+    if (nativeMenu) { toggle.id = "overlay-toggle"; toggle.type = "button"; }
     toggle.textContent = "...";
     toggle.setAttribute("aria-label", "Floating controls");
     options = document.createElement("div");
@@ -21,12 +23,14 @@ export function attachSessionControls(desktop, failure) {
       catch (error) { failure(error); }
     });
     options.append(drag, close);
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && menu.open) { menu.open = false; toggle.focus(); }
-    });
-    document.addEventListener("pointerdown", event => {
-      if (!menu.contains(event.target)) menu.open = false;
-    });
+    if (!nativeMenu) {
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menu.open) { menu.open = false; toggle.focus(); }
+      });
+      document.addEventListener("pointerdown", event => {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+    }
   }
   let pin = document.getElementById("pin-overlay");
   if (!pin) {
@@ -44,6 +48,7 @@ export function attachSessionControls(desktop, failure) {
   pinLabel.className = "session-pin";
   pinLabel.append(pin, document.createTextNode("Always on top"));
   options.append(pinLabel);
+  document.getElementById("follow-eyes")?.setAttribute("aria-label", "Follow cursor (eyes or head)");
   const excluded = new Set(["text", "seek", "preview", "generate", "idle-action",
     "quick-opacity"]);
   const elements = () => [...document.querySelectorAll("input,select")].filter(element =>
@@ -107,8 +112,13 @@ export function attachSessionControls(desktop, failure) {
   label.className = "session-label";
   label.textContent = document.title;
   options.append(label);
-  if (desktop.headMenu && desktop.onMenuAction) {
+  if (nativeMenu) {
     const toggle = document.getElementById("overlay-toggle") || document.querySelector(".session-menu summary");
+    toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4m4 0h8M4 16h10m4 0h2"/><circle cx="10" cy="8" r="2"/><circle cx="16" cy="16" r="2"/></svg>';
+    toggle.title = "Head controls";
+    toggle.setAttribute("aria-label", "Expand floating controls");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-haspopup", "dialog");
     const snapshot = () => ({title: document.title, controls: elements()
       .filter(element => ["zoom", "head-opacity", "pin-overlay"].includes(element.id))
       .map(element => ({id: element.id, disabled: element.disabled,
@@ -122,10 +132,12 @@ export function attachSessionControls(desktop, failure) {
     }, true);
     const grip = document.createElement("span");
     grip.className = "head-drag-grip drag-handle";
-    grip.textContent = "\u2807";
     grip.title = "Drag to move this head";
     grip.setAttribute("aria-label", "Drag to move this head");
-    toggle.before(grip);
+    const tab = document.createElement("div");
+    tab.className = "head-control-tab";
+    toggle.before(tab);
+    tab.append(grip, toggle);
     desktop.onMenuAction(async ({requestId, id, value, error: nativeError, open}) => {
       if (id === "error") { failure(Error(nativeError)); return; }
       if (id === "visibility") {

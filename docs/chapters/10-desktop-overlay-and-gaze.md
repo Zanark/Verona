@@ -148,6 +148,49 @@ multi-model replacement, listening or seamless zero-pause qualification.
 
 ## Clearer glass, smaller identity and explicit destructive semantics (vr-108)
 
+### One compact entry point, not two competing dot controls
+
+The owner subsequently rejected the collapsed vertical-dot grip beside the
+horizontal ellipsis: they looked like two competing buttons. The native entry
+point is now one50x28glass capsule. A subtle16pxdrag region shares its shell
+with a32x26settings button carrying an original sliders SVG. Only the button
+opens controls; the ridge retains native head dragging. The expanded380x243
+panel, its dotted header grip, circular thumb and dismiss/trash distinction
+remain unchanged.
+
+<p align="center"><img src="../media/head-tab-vr108.png" width="132" alt="One small glass capsule with a subtle drag ridge and sliders icon"></p>
+
+*Actual isolated Electron crop, displayed at2x; the capsule itself is50x28.
+The backdrop is owned fixture content, not the user's desktop.*
+
+`session-controls.mjs:attachSessionControls` uses a real button for both native
+layouts. Its non-native fallback keeps a direct-child `summary` in `details`;
+wrapping that summary in a decorative div would break disclosure semantics.
+The shared shell owns the glass; separate drag/no-drag regions preserve the
+two actions without two visual wells. Native visibility acknowledgements still
+drive `aria-expanded`; failure reporting and the original renderer remain owners.
+Reduced transparency/forced colors use solid/system surfaces, with a visible
+keyboard outline and reduced-motion treatment.
+
+A separate cursor report exposed misleading manager metadata: legacy ID
+`follow-eyes` enables **both** cursor modes, but its derived label said
+"follow eyes." It now reports **Follow cursor (eyes or head)**. Selecting
+Head mode alone intentionally does not enable tracking. Inspection found
+Head mode selected and the master switch off; explicitly enabling that switch
+confirmed both requested values. No motion algorithm or automatic-enable
+policy changed.
+
+`compact-tab-108-01` qualifies both real stylesheet/layout paths, native
+button bounds, drag regions, visibility handshake and the corrected control
+schema. `compact-menu-108-01` preserves existing popup interactions, errors,
+accessibility and circular-thumb geometry. After explicit owner permission,
+one protected logical-head replacement completed ready with identical voice,
+appearance and every available control, including enabled Head tracking.
+That is state-retention evidence, not independent observation of live motion,
+native focus qualification or owner visual acceptance.
+
+### Expanded controls and material
+
 The owner rejected vr106's grey-heavy appearance, then requested compact
 head/model details without the repeated product title, Material-inspired
 icons and an overlapping-window Always on top symbol. The reference directs

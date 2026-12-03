@@ -608,9 +608,11 @@ the default, or `--fit structure`, selects the new review candidate.
 
 In the desktop app, generate and play a sentence, then click **Pop out transparent
 head**. The same head becomes a transparent, initially always-on-top window;
-speech continues without reloading. A tiny collapsed glass **...** tab sits
-centered above the head. Click it to reveal **Drag to move** for native placement
-and **- / + / Fit** for zoom out, zoom in or reset model zoom.
+speech continues without reloading. A tiny50x28collapsed glass capsule sits
+centered above the head. Drag its subtle left ridge for native placement;
+click the sliders icon for zoom, opacity, Always on top and manager access.
+The expanded panel's dotted header also moves the head and panel together.
+Its X dismisses controls; red trash closes the head for every joined chat.
 Escape or clicking elsewhere collapses it; every pop-out starts collapsed.
 The translucent glass styling blurs Verona content, not other desktop apps.
 The overlay reserves a little framing room above the crown for this tab.
@@ -619,7 +621,9 @@ the desktop app and its Python server. Keep its terminal open; Ctrl+C also stops
 the owned desktop. No startup service is installed.
 
 **Follow cursor** starts enabled on desktop and follows outside the window
-without recording input. **Cursor mode** chooses **Eyes follow cursor** (default)
+without recording input. In the manager this master is labelled **Follow cursor
+(eyes or head)**. Selecting a mode does not turn the master on.
+**Cursor mode** chooses **Eyes follow cursor** (default)
 or **Head follows cursor (eyes centered)**. The latter turns the entire model
 around its eye midpoint while cursor iris masks stay centered. Deliberate idle
 eye gestures can temporarily move those irises in either mode. Head aiming is smoothed
@@ -765,7 +769,7 @@ It opens its own native window without focusing it. The model, synthesizer and
 renderer stay warm. This host starts in FaceMesh with bright spokes and 4x,
 cursor following off and **Always on top** enabled by default. Every managed
 head keeps its **Always on top** checkbox and session/model name inside the
-collapsible **...** menu. Both are hidden while that menu is collapsed; the manager
+collapsible **sliders-icon** controls. Both are hidden while controls are collapsed; the manager
 also exposes pinning for the selected session even when the head menu is closed.
 Unchecking one head does
 not unpin another, pause speech or regenerate its clip. Closing/recreating a

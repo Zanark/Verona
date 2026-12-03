@@ -23,6 +23,11 @@ slider behavior under the glass thumb and restore its confirmation focus
 without stealing another control's focus. Raised hover/focus
 optics must not move hit targets or enlarge the window. Preserve low broad
 alpha, local readable text backings and solid accessibility treatments.
+The collapsed native entry is one50x28glass shell with a subtle drag ridge
+and sliders button, not adjacent vertical/horizontal dot controls. Preserve
+non-native details/summary semantics. The legacy follow-eyes input is the
+master for both cursor modes; describe it as Follow cursor (eyes or head).
+Choosing a mode alone must not silently enable tracking.
 
 vr-106 replaces the native-acrylic controls popup with authored glass over
 native alpha. Preserve the half-circle opacity icon, readable head/model
