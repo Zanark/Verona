@@ -123,7 +123,7 @@ This checkout is already prepared:
 ```
 
 This is the **one manager GUI**, also opened by `VeronaDesktop.cmd`. Create a
-named head, choose any of six models and set its five optional colors.
+named head, choose any of seven models and set its five optional colors.
 Selecting its session shows confirmed colors and its actual native controls:
 voice, expression, volume and the view/orientation options that model supports.
 Use **Speak**, **Stop this speech** and **Close this head** centrally.
@@ -315,8 +315,14 @@ Legacy independent heads can still be created explicitly through the GUI, or:
 `--mesh-color`, `--eyes-color`, `--hair-color`, `--lips-color` and
 `--eyebrows-color` accept RGB hex; `default` restores an original feature.
 The model IDs are `claire`, `mpfb`, `mark`, `reference-structure`,
-`reference-shell` and `male-sharp`. The last is the preserved owner-named
-sculpt, now selectable, not a new accepted Female model.
+`reference-shell`, `male-sharp` and `akari`. Male-SharpJawline is the preserved
+owner-named sculpt, not a new accepted Female model. Akari adds the authored
+anime sculpt, teal optics, attached lashes/brows and violet layered bob over
+Claire's existing neural model. Choose **Akari / anime Claire** in New session,
+or use `create --model akari`. New Akari starts in shaded Surface with hair on;
+the original hairstyle's legacy ID `claire` means Akari's bob on this model.
+The other three hairstyle choices and four presentations remain available.
+This adds neither Japanese speech support nor another downloaded model.
 Different physical heads share no speech jobs/audio clocks or mutable caches.
 CPU/RAM costs grow per head; the safety cap of eight is not an eight-head
 performance qualification. Close unused heads. **Exit** closes its owned
@@ -542,7 +548,7 @@ available. Obtain redistribution rights separately; do not commit recordings.
 
 ### Natural blinking and current model previews
 
-All six head choices support **Natural blinking** at rest and during speech.
+All seven head choices support **Natural blinking** at rest and during speech.
 It is a live checkbox in the manager's actual controls and in each standalone
 page. Reduced-motion preference defaults it off; an explicit choice wins for
 that page. Hiding the page/loss of the renderer cancels its bounded timer;
@@ -550,8 +556,8 @@ resuming waits anew. It adds no neural inference and shares the existing
 animation loop. This is procedural cosmetic eyelid motion, not accepted
 anatomy or guaranteed visible phases under a severely stalled renderer.
 
-The README gives each selectable head one large silent GIF through all ten
-emotions plus neutral. Every head supports **Surface, FaceMesh, FaceDot and
+The README gives the original six heads silent emotion/view demonstrations;
+Akari's GIF remains the historical authored study. Every head supports **Surface, FaceMesh, FaceDot and
 UniformPolygons** over its own geometry. Surface offers transparent polygons or
 shaded color/makeup; the internal legacy view ID is still `claire`.
 Native MPFB and actual Mark now share neck cut/depth, full-head framing,

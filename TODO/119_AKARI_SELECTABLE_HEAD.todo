@@ -1,0 +1,59 @@
+ID: vr-119
+Title: Selectable Akari anime head through normal Verona creation
+Status: DONE
+Milestone: Preserve the authored Akari study as a real seventh model choice.
+Dependencies: vr-86, vr-88, vr-92, vr-99, vr-115
+GitHub: https://github.com/Zanark/Verona/issues/118
+Project: https://github.com/users/Zanark/projects/15
+
+Purpose:
+Make the existing anime-style head available to the owner as Akari, a Japanese
+feminine name, without substituting a renamed ordinary Claire head.
+
+Tasks:
+- [x] Reuse the authored coordinated sculpt, attached lashes/brows, enlarged
+  teal optics, violet layered bob and explicit toon shading.
+- [x] Add akari to the shared lightweight Manager/CLI model registry.
+- [x] Preserve the shared player, controls, resource ownership and six models.
+- [x] Qualify geometry, full-pose speech and actual isolated WebGL rendering.
+- [x] Safely refresh the Manager while preserving Arlo and joined clients.
+- [x] Update instructions, chapters, gallery labels, journal and tracking.
+
+Acceptance criteria:
+Normal model selection lists Akari and creates an actual Akari player using
+Claire's installed neural model, not another trained identity or download.
+The authored appearance survives speech, blink, view and hairstyle changes.
+Existing shared-head settings/membership, voice ownership, explicit errors
+and terminal manual close remain intact. No unsolicited permanent new head.
+Source qualification and live activation are separately evidenced; no claimed
+Japanese speech support, anatomical accuracy or owner visual acceptance.
+
+Completion evidence:
+241 Python cases pass on promoted source;21 actual isolated Electron Manager
+checks include catalog-option -> create payload, with native-host forwarding
+covered separately. Actual protected unused Kokoro/Claire output contains134
+frames,4.4626875seconds and16,883dynamic skin/detail vertices. Software-WebGL
+checks cover GPU/source map parity (1.10e-5cm maximum), procedural gaze, colors,
+speech/audio-clock advancement, blink, crop, styles, views and resource release.
+The final run draws9audio-clocked frames and reaches audio-ended; this is not
+a60fps claim. Existing-model/default-pixel regression passes against8934c62.
+Final receipt: .local/qualification/akari-119/candidate/.local/qualification/
+appearance-1796394892828/report.json. Proper25degree capture inspected.
+Retain earlier canceled fixture requests and the arbitrary >10draw assertion
+failure. Eager exact-length fixtures pass; no proven external abort cause.
+Protected full recommission promotes exact qualified source only after original
+owners exit/removal. Successor Manager lists all seven models; original Arlo
+is ready with Claire, Heart, current controls/audio policy and both members.
+One delivered lifecycle event is acknowledged; a fresh FIFO catch-up completes.
+Three skill copies match; existing library validation passes. No permanent
+Akari head, new neural model, Japanese voice, release or human acceptance.
+
+Completion log:
+- 2026-12-04: Owner explicitly requests the previously review-only Japanese/
+  anime head in the model options and a Japanese feminine name.
+- 2026-12-04: Trace the authored study and production renderer. Live inventory
+  contains only Manager-owned Arlo, two joined clients, idle and ready.
+  Existing Arlo narration remains active; no head replacement is requested.
+- 2026-12-04: Complete isolated implementation/qualification, then use the
+  preauthorised same-configuration Arlo/Manager refresh. Open only the verified
+  successor Manager. Document the seven-model option and historical GIF limits.

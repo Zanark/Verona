@@ -44,7 +44,7 @@ def elara_eye_details(rest, faces, *, lid_guides=None):
             points.append([*point, z + .065])
         return np.asarray(points)
 
-    vertices, triangles = [], []
+    vertices, triangles, brow_ranges = [], [], []
 
     def tube(line, radius, depth_ratio=1.):
         offset, sides = len(vertices), 8
@@ -73,7 +73,9 @@ def elara_eye_details(rest, faces, *, lid_guides=None):
         t = np.linspace(0, 1, 33)
         brow = surface(np.column_stack((.08 + side*(1.45+3.45*t),
                                         149.12+.55*t+.35*np.sin(np.pi*t))))
+        first = len(vertices)
         tube(brow, .14*(1-t)**.65+.008, .75)
+        brow_ranges.append([first, len(vertices)])
         t = np.linspace(0, 1, 33)
         x = 1.65 + 2.85*t
         y = 147.53+.8*np.sqrt(np.maximum(0, 1-((x-3.02)/1.65)**2))+.075*((x-3.02)/1.65)
@@ -101,6 +103,7 @@ def elara_eye_details(rest, faces, *, lid_guides=None):
     return detail, detail_faces, animate, {
         "style": "Raised arched clay brows, upper-lid lash bands and three tapered outer lashes per eye.",
         "vertices": len(detail), "triangles": len(detail_faces),
+        "browRanges": brow_ranges,
         "attachmentMaximumCm": float(distances.max()),
         "binding": "Convex skin-triangle displacement; existing skin/eyes and mouth unchanged.",
         "limits": "Review-only geometric detail; no separate follicle rig or new blink/contact solver.",

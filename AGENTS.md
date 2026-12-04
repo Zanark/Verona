@@ -2,6 +2,15 @@
 
 ## Scope and startup
 
+vr-119 supersedes Akari's review-only status: `akari` is the seventh selectable
+head over unchanged Claire inference. Preserve the authored coordinated warp,
+attached brows/lashes, teal optics, violet layered bob and toon shading.
+New Akari starts shaded Surface with hair visible. Its original hairstyle uses
+legacy ID `claire` but means Akari layered bob; other models retain their
+original defaults. Shared views, gaze, blink, brows, colors and glow still apply.
+Supplied GLB studies remain review-only. No Japanese speech/new neural identity,
+automatic existing-head switch, download or human/visual acceptance is implied.
+
 The owner preauthorizes qualified development refreshes of Arlo AND its Manager
 without asking again. Use a fresh retained operation ID and protected logical
 replacement or the full recommission protocol, with the SAME model/performance/

@@ -1,5 +1,11 @@
 # Akari: a separate Claire-based anime woman
 
+**Current integration (vr-119):** Akari is now a normal Manager/CLI choice,
+`akari`, using the authored study's geometry and appearance on the shared
+player. [Chapter09](../chapters/09-verona-character-and-waves.md#akari-becomes-a-selectable-head-vr-119)
+explains that integration. The dated research and study receipts below remain
+historical; they are not new production captures or owner acceptance.
+
 Research and design decision, 22 November 2026. **Research precedes the first
 implementation.** Akari is a new, original adult-woman character direction,
 not a replacement for Claire, Elara or the other heads. This document selects

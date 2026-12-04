@@ -5,6 +5,33 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-04 - A real Akari option, not a renamed Claire (vr-119)
+
+The previously separate anime study becomes the seventh creation choice.
+`anime.prepare_anime` binds the original brows/lashes to complete Claire poses;
+the shared renderer applies the coordinated map after live cosmetics. Original
+teal optics, violet layered bob and toon bands survive, while gaze, colors,
+custom brows, glow, crops and four presentations remain shared. New Akari starts
+shaded Surface with her bob visible; legacy hairstyle ID `claire` means that
+bob on Akari, not another trained identity or Japanese speech support.
+
+241Python and21actual isolated Electron Manager checks pass. Fixed-line,
+OS-owned unused Kokoro audio and134Claire frames drive actual software-WebGL
+drawing through audio-ended; GPU/source sculpt parity is1.10e-5cm. Inspect the
+real25degree capture and preserve failed fixture-transfer receipts. Loading
+exact-length fixtures before render probes succeeds, without proving the
+earlier pre-request abort's cause. Replace an irrelevant >10draw test floor
+with actual clock advancement/completion; the final9draws are not60fps.
+Existing-model default pixels remain equal to the pre-change8934c62source.
+
+Qualified bytes activate only after original-owner exit inside the existing
+recommission barrier. Arlo retains Claire, Heart, controls/audio policy and both
+members; fresh animated qualification and this chat's new FIFO catch-up finish.
+The successor Manager's actual catalog includes Akari and its ready page is
+opened. No unsolicited permanent Akari head or claim that old chats reloaded
+their instructions. The public GIF remains historical; frozen books and
+releases are unchanged. Situation-appropriate emotion verification follows.
+
 ## 2026-12-04 - Make the exit visible before the settings (vr-118)
 
 The owner's screenshot identifies a discoverability problem: Close lives below

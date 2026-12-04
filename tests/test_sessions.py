@@ -19,6 +19,17 @@ from verona.session_config import appearance, colors_patch
 
 
 class SessionTests(unittest.TestCase):
+    def test_akari_creation_forwards_the_catalog_choice_to_the_native_host(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"LOCALAPPDATA": directory}), patch(
+                "verona.manager.subprocess.Popen") as spawn:
+            spawn.return_value.poll.return_value = None
+            manager = SessionManager()
+            manager.voices = [{"name": "Kokoro Heart", "culture": "en-US"}]
+            result = manager.command({"action": "create", "session": "Fixture", "model": "akari", "colors": {}})
+            self.assertEqual(result["appearance"]["model"], "akari")
+            command = spawn.call_args.args[0]
+            self.assertEqual(command[command.index("--model") + 1], "akari")
+
     def test_dead_external_head_cannot_block_new_voice_but_unknown_owner_still_does(self):
         from verona.agent import session_path
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"LOCALAPPDATA": directory}):
@@ -136,7 +147,8 @@ from verona.manager import SessionManager
 assert not SessionManager().children
 assert not any(name in sys.modules for name in (
     'numpy', 'onnxruntime', 'verona.engine',
-    'scripts.mpfb_motion_transfer', 'scripts.claire_reference_study'))
+    'scripts.mpfb_motion_transfer', 'scripts.claire_reference_study',
+    'verona.anime', 'scripts.anime_claire'))
 """], capture_output=True, text=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)
 

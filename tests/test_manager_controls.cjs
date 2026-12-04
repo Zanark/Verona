@@ -28,7 +28,7 @@ app.whenReady().then(async()=>{
   await evaluate(`(async()=>{
     const control=(id,type,value,disabled=false,options=[])=>({
       id,label:id,type,value,disabled,options,min:type==="range"?"0":"",max:type==="range"?"1":"",step:"0.1"});
-    const fixtureModels={claire:"Original Claire",mpfb:"Native MPFB"};
+    const fixtureModels={claire:"Original Claire",mpfb:"Native MPFB",akari:"Akari / anime Claire"};
     const fixtureHeads=["qual-a","qual-b"].map((session,index)=>({
       session,ready:true,state:"idle",appearance:{model:index?"mpfb":"claire",colors:{}},
       controls:[control("voice","select-one","Hazel",false,[{label:"Hazel",value:"Hazel"}]),
@@ -222,12 +222,15 @@ app.whenReady().then(async()=>{
   assert.equal(await evaluate(`document.getElementById("connection").dataset.state`),"online");
   assert.equal(await evaluate(`document.getElementById("speak").disabled`),false);
   await evaluate(`managerTest.choose(null);document.getElementById("name").value="qual-new";
+    document.getElementById("model").value="akari";
     managerTest.transport.hold="create";document.getElementById("create").requestSubmit();
     document.getElementById("create").requestSubmit()`);
   assert.equal(await evaluate(`document.getElementById("create-head").disabled`),true);
   await evaluate(`managerTest.transport.release()`);
   await waitFor(`document.getElementById("heading").textContent==="qual-new"`,"new selected head");
   assert.equal(await evaluate(`managerTest.calls.filter(call=>call.action==="create").length`),1);
+  assert.equal(await evaluate(`managerTest.calls.find(call=>call.action==="create").model`),"akari");
+  report.checks.push("The discovered Akari catalog option reaches normal head creation without changing its model ID.");
   assert.equal(await evaluate(`managerTest.calls.find(call=>call.action==="create").performanceMode`),undefined);
   assert.equal(await evaluate(`document.getElementById("create-performance").checked`),false);
   assert.equal(await evaluate(`managerTest.calls.find(call=>call.action==="create").mouthTransparency`),undefined);

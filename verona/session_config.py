@@ -10,6 +10,7 @@ MODELS = {
     "reference-structure": "Vale / structural Claire",
     "reference-shell": "Linden / subtle Claire",
     "male-sharp": "Onyx / sharp-jaw Claire",
+    "akari": "Akari / anime Claire",
 }
 COLOR_KEYS = ("mesh", "eyes", "hair", "lips", "eyebrows")
 PROFILE_CONTROLS = frozenset({

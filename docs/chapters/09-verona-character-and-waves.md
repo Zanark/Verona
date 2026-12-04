@@ -1,5 +1,46 @@
 # 09 - Designing Verona without replacing the speech system
 
+## Akari becomes a selectable head (vr-119)
+
+The owner asks for the existing anime head in the model options. Calling an
+ordinary Claire instance Akari would miss the study's coordinated eye openings,
+optics, lashes, brows, silhouette, bob and toon materials. The lightweight
+`session_config.MODELS` registry therefore adds `akari`, while
+`variants.prepare_variant` lazily selects `anime.prepare_anime` only for that
+head. The Manager still imports no numerical engine. Claire's installed
+network/PCA remains the neural identity; no Japanese voice or new model is added.
+
+The adapter reuses `scripts.anime_claire.assemble`, preserving its actual
+upper-lid intersection guides and skin-triangle detail binding. Dynamic data
+contains Claire skin plus attached brow/lash vertices; optics and hair use
+the shared static groups. Each complete neural pose binds those details and
+checks the authored three-centimeter warp bound before packing. Source skin
+samples remain exact. Failure and cancellation propagate, without fallback.
+
+`anime-style.mjs` mirrors the authored map in CPU fitting and GPU drawing.
+The renderer applies it after blink, idle and cheekiness, avoiding double
+warping. Lit normals use a finite-difference inverse-transpose Jacobian; unlit
+views skip that normal work. Teal optical patches follow existing gaze, and
+material tags preserve raised dark details and violet toon hair. Explicit
+custom brow paint replaces the original raised brows rather than doubling them.
+Feature colors and added eye glow remain shared controls, not frozen colors.
+
+Mapped fit positions are rebuilt on resource changes, not each frame. Only
+selected crop/view and visible hairstyle resources survive, including the
+original bob's paint buffer. New Akari starts shaded Surface, edges off and
+bob visible in all views. The legacy original hairstyle ID `claire` selects
+**Akari layered bob (original)** here; it still means Claire waves elsewhere.
+Alternative hairstyles, all four views, neck cropping, XYZ, blinking and
+opacity-independent eyes use the same player. Existing heads are not switched.
+
+Qualification uses actual fixed-line Kokoro/Claire output, an unused OS-owned
+voice, disposable muted Edge/software WebGL, GPU/source map parity, feature
+color changes, audio-clock-driven draws, gaze and bounded view/style cycles.
+Existing-model default pixels are compared against the pre-change source.
+Retain failed fixture-transport receipts; a passing isolated rendering test is
+not native-GPU performance, listening acceptance or owner visual approval.
+The public Akari GIF remains the earlier study, not this qualification run.
+
 ## Eyebrows are a bounded paint shape, not a new rig (vr-114)
 
 `eyebrows.mjs:attachEyebrows` adds Original, Natural sweep, Bold straight, Fine

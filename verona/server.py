@@ -33,6 +33,7 @@ STATIC = {
     **BRANDING_STATIC,
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/anime-style.mjs": ("anime-style.mjs", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/orientation.mjs": ("orientation.mjs", "text/javascript; charset=utf-8"),
     "/framing.mjs": ("framing.mjs", "text/javascript; charset=utf-8"),

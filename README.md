@@ -81,7 +81,7 @@ research only, not enabled desktop capture. These additions are not in v1.1.0.
 
 ## Meet the heads
 
-**Six selectable combinations, plus Akari's anime preview.**
+**Seven selectable combinations, including Akari.**
 Neutral and all ten emotions; four shared views. Opaque mouths by default.
 
 ### Aster · Rowan
@@ -116,7 +116,9 @@ Teal eyes, attached lashes, rose lips, violet bob and restored toon shading.
   <img src="docs/media/study-vr93-akari.gif" alt="Akari anime study with restored banded skin and hair shading, attached lashes, continuous lipstick and opaque-default mouth" width="100%">
 </p>
 
-**Anime review, not yet selectable.** [Design & references](docs/research/claire-anime-woman.md).
+**Selectable as `akari`.** Starts in shaded Surface with her original layered bob.
+The GIF preserves the earlier study, not a new live-runtime recording.
+[Design & references](docs/research/claire-anime-woman.md).
 
 ## Hairstyles
 
@@ -142,8 +144,8 @@ existing heads keep their choices.
 </p>
 
 **Small print:** GIFs are silent sampled demonstrations, not live-FPS,
-phonetic-accuracy or human-acceptance evidence. Six selectable shapes use two
-neural identities; Akari remains experimental. Mouth transparency
+phonetic-accuracy or human-acceptance evidence. Seven selectable shapes use two
+neural identities; Akari uses Claire, not a new Japanese speech model. Mouth transparency
 requires explicit head-creation opt-in and only affects wide openings.
 Controls, limits, optional voices and recovery: [prototype guide](docs/prototype-guide.md).
 

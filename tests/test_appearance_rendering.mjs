@@ -14,6 +14,7 @@ const pixelBaseline=process.argv.find(arg=>arg.startsWith("--pixel-baseline="))?
 const baselineRef=process.argv.find(arg=>arg.startsWith("--baseline="))?.slice(11)||pixelBaseline;
 const realMesh=process.argv.find(arg=>arg.startsWith("--real-mesh="))?.slice(12);
 const cosmeticsOnly=process.argv.includes("--cosmetics-only");
+const akariMode=process.argv.includes("--akari");
 const nativeMesh=process.argv.find(arg=>arg.startsWith("--native-mesh="))?.slice(14);
 const baseline=baselineRef?Object.fromEntries(["app.js","mpfb.js","mpfb-renderer.mjs"].map(name=>
   [name,execFileSync("git",["show",`${baselineRef}:verona/web/${name}`],{encoding:"utf8"})])):null;
@@ -64,23 +65,34 @@ if(realMesh){
   meta=JSON.parse(await fs.readFile(path.join(realMesh,"mesh.json"),"utf8"));
   binary=await fs.readFile(path.join(realMesh,"mesh.bin"));
 }
-const httpErrors=[];
+const httpErrors=[],fixtureTransfers=[];
 let nativeMode=false,markMode=false,retiredMode=false,performanceOnly=false,retiredMeshRequests=0;
 const server=http.createServer(async(req,res)=>{
-  res.setHeader("Connection","close");
   try{
     const url=new URL(req.url,"http://127.0.0.1");
     if(url.pathname==="/favicon.ico"||url.pathname==="/favicon-32.png"){res.writeHead(204).end();return;}
     if(url.pathname==="/api/session"){
       res.setHeader("Content-Type","application/json");
       res.end(JSON.stringify({mesh:meta,voices:[{name:"Fixture",culture:"en-US"}],defaultVoice:"Fixture",
-        limits:{characters:280},appearance:{model:retiredMode?"robot":markMode?"mark":nativeMode?"mpfb":"claire",session:"fixture",colors:{},performanceMode:performanceOnly}}));
+        limits:{characters:280},appearance:{model:akariMode?"akari":retiredMode?"robot":markMode?"mark":nativeMode?"mpfb":"claire",session:"fixture",colors:{},performanceMode:performanceOnly}}));
       return;
     }
     if(url.pathname==="/api/mesh"){
       if(retiredMode)retiredMeshRequests++;
       res.setHeader("Content-Type",nativeMode?"application/json":"application/octet-stream");
       res.end(nativeMode?JSON.stringify(native):binary);return;
+    }
+    if(akariMode && ["/fixture-motion","/fixture-audio"].includes(url.pathname)){
+      const transfer={path:url.pathname,started:Date.now(),finished:false};
+      fixtureTransfers.push(transfer);
+      const data=await fs.readFile(path.join(realMesh,url.pathname==="/fixture-motion"?"motion.bin":"audio.wav"));
+      transfer.bytes=data.length;
+      res.setHeader("Content-Type","application/octet-stream");
+      res.setHeader("Content-Length",data.length);
+      res.on("finish",()=>{transfer.finished=true;});
+      res.on("close",()=>{transfer.closed=Date.now();transfer.aborted=req.aborted;});
+      res.on("close",()=>{if(!res.writableFinished)httpErrors.push({path:url.pathname,error:"Fixture response closed before completion",bytes:data.length});});
+      res.end(data);return;
     }
     let name=url.pathname.slice(1)||"index.html";
     if(name==="retired"){retiredMode=true;nativeMode=false;name="index.html";}
@@ -106,6 +118,7 @@ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 const origin=`http://127.0.0.1:${server.address().port}`;
 const edge=spawn("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",[
   "--headless=new","--no-first-run","--no-default-browser-check","--remote-debugging-port=0",
+  "--mute-audio","--autoplay-policy=no-user-gesture-required",
   "--use-angle=swiftshader","--enable-unsafe-swiftshader",`--user-data-dir=${profile}`,"about:blank"
 ],{stdio:["ignore","ignore","pipe"]});
 let browserLog="";edge.stderr.on("data",data=>browserLog+=data);
@@ -257,6 +270,8 @@ try{
     await cdp("Page.navigate",{url:`${origin}/legacy#${"a".repeat(43)}`});
     await waitFor('document.getElementById("generate") && !document.getElementById("generate").disabled');
     await disableBlinking();
+    if(akariMode)await fs.writeFile(path.join(output,"akari-startup.png"),Buffer.from(
+      (await evaluate('rendererFixture.draw(0);document.getElementById("face").toDataURL("image/png")')).split(",")[1],"base64"));
     report.resourceBaseline=await sweep();
     for(const view of ["claire","facemesh","facedot","uniform"]){
       await evaluate(`(()=>{
@@ -297,6 +312,14 @@ try{
     difference:(a,b)=>{let count=0;for(let i=0;i<a.length;i+=4)
       if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])count++;return count;}
   };`);
+  if(akariMode) {
+    const {qualifyAkari}=await import("./anime_checks.mjs");
+    const motion=JSON.parse(await fs.readFile(path.join(realMesh,"motion.json"),"utf8"));
+    report.akari=await qualifyAkari(evaluate,motion);
+    for(const image of report.akari.images)await fs.writeFile(path.join(output,image.name+".png"),
+      Buffer.from(image.data.split(",")[1],"base64"));
+    delete report.akari.images;
+  } else {
   const {qualifyCosmetics}=await import("./cosmetics_checks.mjs");
   report.cosmetics=await qualifyCosmetics(evaluate);
   for(const image of report.cosmetics.images)await fs.writeFile(path.join(output,image.name+".png"),
@@ -550,10 +573,15 @@ try{
   })()`);
   assert.deepEqual(report.eyePerformancePolicy,{idle:"0.1",speaking:"1",returned:"0.1",warning:true,
     selected:"ignore",offscreen:false,media:"Synthetic playback events, no audio inference"});
+  }
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify(report));
+  console.log(JSON.stringify(akariMode ? {output,akari:report.akari.qualification,errors,httpErrors,networkFailures} : report));
+}catch(error){
+  report.failure={name:error.name,message:error.message};
+  throw error;
 }finally{
-  await fs.writeFile(path.join(output,"report.json"),JSON.stringify({...report,errors,httpErrors,networkFailures},null,2));
+  await fs.writeFile(path.join(output,"report.json"),JSON.stringify({...report,errors,httpErrors,networkFailures,fixtureTransfers},null,2));
+  if(report.failure)await fs.writeFile(path.join(output,"browser-stderr.txt"),browserLog);
   if(ws?.readyState===WebSocket.OPEN){
     await cdp("Browser.close").catch(()=>{});ws.close();
   }

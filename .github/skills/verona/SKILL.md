@@ -402,23 +402,24 @@ Kokoro phonemization includes GPL components; no cloud, cloning or recordings.
 | `reference-structure` | Strong MPFB-reference structural fit over Claire motion/topology. |
 | `reference-shell` | Historical subtle reference fit, preserved after visual rejection. |
 | `male-sharp` | Owner-named Male-SharpJawline, preserved complete-pose sculpt. |
+| `akari` | Akari's authored anime sculpt, attached brows/lashes, teal optics, violet layered bob and toon shading over Claire motion. |
 
-These are six selectable shapes over two neural identities, not six independently
+These are seven selectable shapes over two neural identities, not seven independently
 trained speech models or accepted gender identities. Display names are Aster
 (`claire`), Rowan (`mpfb`), Kestrel (`mark`), Vale (`reference-structure`),
-Linden (`reference-shell`) and Onyx (`male-sharp`). CLI requests use the IDs,
+Linden (`reference-shell`), Onyx (`male-sharp`) and Akari (`akari`). CLI requests use the IDs,
 not display names. Aster's review label is owner-assigned Female; do not infer
 gender for other models or use it to choose a voice.
 
 Lyra/Elara, Mira/Selene and Neris/Thalia are six separate supplied-GLB review
-candidates, not manager/CLI choices. Akari is a seventh, original Claire-based
-anime review study with enlarged eyes, attached upper lashes and a violet bob.
-Its isolated review renderer restores banded toon skin/hair lighting; that
-does not add an anime shader toggle or Akari to production. Never pass these
-review names as `--model`, import/download a GLB, or replace a head to imitate
-them. Current studies and their limits are documented in chapter09 and the
-research documentation; review/capture is not owner selection or installation.
-The README omits supplied-GLB studies and lists Akari inline as review-only.
+candidates, not manager/CLI choices. Never pass those review names as `--model`,
+import/download a GLB, or replace a head to imitate them. Akari is different:
+vr-119 integrates its original Claire-based anime study into the shared
+production player. Use `--model akari` only for requested creation or authorised
+replacement; do not switch an existing head merely because the option exists.
+Akari uses the installed Claire model and English Kokoro, not Japanese speech
+support or a new trained identity. The README retains its historical study GIF,
+not a new live-runtime capture. Supplied-GLB studies remain omitted.
 
 Every selectable head shares Surface
 (legacy ID `claire`), FaceMesh, FaceDot and UniformPolygons, full/head-neck
@@ -430,7 +431,10 @@ New Mark players start with Textured curls fade (`curly-fade`) and hair on in
 all four presentations. Swept quiff fade (`swept-quiff`) is the second short
 design. Both have skin-to-stubble tapered sides; the rejected `quiff` and
 `side-part` IDs are removed, not aliases. Original waves
-and Spiral curls remain available. Other models retain their original
+and Spiral curls remain available. New Akari starts in shaded Surface with its original violet layered bob visible.
+Its original hairstyle uses legacy ID `claire`, labelled Akari layered bob;
+that same ID still means Claire waves on other models. The other three shared
+hairstyles remain selectable. Other models retain their original
 startup style/visibility. Never restart or reconfigure an existing head
 merely to apply a new default.
 The README uses Onyx for the owner's women hairstyle examples and Mark for men;
@@ -985,7 +989,10 @@ download sources merely to reproduce an old receipt.
 `3d5bc5fcdc9d96319a8628697d98aba145722847`: opaque-default creation policy,
 continuous model-aware lip cosmetics, Rowan's effective gain and attached
 Akari lashes. The subsequent vr-92 toon restoration affects the separate
-anime review renderer only (commit `25cb953`); vr-93 refreshes public previews. v0.3.1 is an
+anime review renderer only (commit `25cb953`); vr-93 refreshes public previews.
+vr-119 subsequently makes Akari selectable and ports its authored complete-pose
+warp, attached details, optics, bob and toon shading to the shared player.
+v0.3.1 is an
 older release, not evidence that these later source changes shipped in it.
 Recheck current checkout behavior
 before assuming commands/defaults stayed unchanged. Authoritative mechanisms:

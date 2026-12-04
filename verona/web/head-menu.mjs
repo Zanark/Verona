@@ -7,6 +7,7 @@ const headVariants = new Map([
   ["reference-structure", "Vale / structural Claire"],
   ["reference-shell", "Linden / subtle Claire"],
   ["male-sharp", "Onyx / sharp-jaw Claire"],
+  ["akari", "Akari / anime Claire"],
 ]);
 let state, busy = false;
 let drag;

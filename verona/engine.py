@@ -53,14 +53,15 @@ def pack_positions(vertices: np.ndarray, center: np.ndarray, scale: float) -> by
     return quantized.astype("<i2").tobytes()
 
 
-def mesh_payload(rest, edges, triangles, center, scale, *, eyes=None, hair_scale=1.0):
+def mesh_payload(rest, edges, triangles, center, scale, *, eyes=None, hair_scale=1.0,
+                 hair_geometry=None, eye_geometry=None):
     """Pack one selected model into the shared skin/hair/optics contract."""
     edges, triangles = np.asarray(edges, dtype="<u4"), np.asarray(triangles, dtype="<u4")
     positions = pack_positions(rest, center, scale)
     edge_offset = (len(positions) + 3) & ~3
     triangle_offset = edge_offset + edges.nbytes
     binary = positions + bytes(edge_offset - len(positions)) + edges.tobytes() + triangles.tobytes()
-    hair, hair_edges, hair_triangles = claire_hair()
+    hair, hair_edges, hair_triangles = claire_hair() if hair_geometry is None else hair_geometry
     if hair_scale != 1.0:
         anchor = np.array([0, 148.2, -5.7])
         hair = (hair - anchor) * hair_scale + anchor
@@ -70,7 +71,10 @@ def mesh_payload(rest, edges, triangles, center, scale, *, eyes=None, hair_scale
     hair_triangle_offset = hair_edge_offset + hair_edges.nbytes
     binary += (hair_positions + bytes(hair_edge_offset - hair_position_offset - len(hair_positions))
                + hair_edges.tobytes() + hair_triangles.tobytes())
-    eye_vertices, eye_triangles = claire_eyes() if eyes is None else claire_eyes(*eyes)
+    if eye_geometry is not None:
+        eye_vertices, eye_triangles = eye_geometry
+    else:
+        eye_vertices, eye_triangles = claire_eyes() if eyes is None else claire_eyes(*eyes)
     eye_positions = pack_positions(eye_vertices, center, scale)
     eye_position_offset = len(binary)
     eye_triangle_offset = (eye_position_offset + len(eye_positions) + 3) & ~3

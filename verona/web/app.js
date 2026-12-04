@@ -2,6 +2,7 @@ import { rotationMatrix, cursorGaze, cursorHeadAngles, trackedHeadPose } from "/
 import { JAW_CROP, trimJawTopology } from "/framing.mjs";
 import { PRESENTATIONS, presentation, frontFaceTopology, topologyEdges, presentationFit } from "/presentations.mjs";
 import { HAIRSTYLES, hairstyle, createHairstyle, HAIR_FADE_GLSL } from "/hairstyles.mjs";
+import {ANIME_GLSL, animeFitPositions} from "/anime-style.mjs";
 import { startAgent } from "/agent-player.mjs";
 import { attachSpeechDucking } from "/speech-ducking.mjs";
 import { APPEARANCE_KEYS, COLOR_SWATCHES, createAppearance, parseFaceColor } from "/face-colors.mjs";
@@ -111,6 +112,8 @@ class FaceRenderer {
   constructor(canvas, meta, binary, model = "claire", mouthTransparency = false) {
     this.canvas = canvas;
     this.meta = meta;
+    this.anime = model === "akari";
+    if (this.anime !== Boolean(meta.anime)) throw new Error("Akari model and geometry metadata do not match.");
     this.mouthTransparency = mouthTransparency === true;
     this.frames = 0;
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: false });
@@ -123,6 +126,9 @@ class FaceRenderer {
       in vec3 normalA;
       in vec3 normalB;
       in vec3 restPosition;
+      in vec4 paint;
+      out vec4 pigment;
+      uniform vec2 gaze;
       uniform float blend, quantization, aspect, zoom, pointSize;
       uniform mat3 rotation;
       uniform vec3 center;
@@ -131,6 +137,7 @@ class FaceRenderer {
       uniform vec3 viewCenter, rotationOffset;
       uniform int material, pass;
       ${BLINK_GLSL}
+      ${ANIME_GLSL}
       ${FACIAL_FEATURE_GLSL}
       vec3 featurePosition(vec3 p) {
         float weight = 1.0-smoothstep(mouthAnchor.y+2.0,mouthAnchor.y+5.0,p.y);
@@ -151,6 +158,15 @@ class FaceRenderer {
       void main() {
         vec3 p = mix(positionA, positionB, blend) / quantization;
         vec3 worldRest = restPosition / quantization * scale + center;
+        if (animeHead && material == 2 && paint.a > 1.5) {
+          vec3 local=worldRest-blinkCenter(worldRest);
+          float bias=local.z-1.4*sqrt(max(.001,1.-animeSquare(local.x/1.35)-animeSquare(local.y/1.32)));
+          local.xy+=gaze;
+          vec3 moved=blinkCenter(worldRest)+vec3(local.xy,
+            1.4*sqrt(max(.001,1.-animeSquare(local.x/1.35)-animeSquare(local.y/1.32)))+bias);
+          p+=(moved-worldRest)/scale;
+          worldRest=moved;
+        }
         if (material == 0) p += (blinkOffset(worldRest)+cheekinessOffset(worldRest)+idleOffset(worldRest)) / scale;
         vec3 normal = mix(normalA, normalB, blend);
         if (material == 0 && rowanLids > .5) {
@@ -160,12 +176,22 @@ class FaceRenderer {
             rowanLidRidge(worldRest+vec3(0,.02,0))-rowanLidRidge(worldRest-vec3(0,.02,0))) / .04;
           normal.xy -= gradient*normal.z;
         }
+        if (animeHead) {
+          vec3 world=p*scale+center, mapped=animeWarp(world);
+          if (animeLit && material != 2) {
+            mat3 jacobian=mat3(animeWarp(world+vec3(.01,0,0))-mapped,
+              animeWarp(world+vec3(0,.01,0))-mapped,animeWarp(world+vec3(0,0,.01))-mapped)/.01;
+            normal=transpose(inverse(jacobian))*normal;
+          }
+          p=(mapped-center)/scale;
+        }
         p = rotation * ((p - viewCenter) * viewScale) + rotationOffset;
         if (pass == 4) p.z += .8 * viewScale / scale;
         gl_Position = vec4(p.x * zoom / aspect, p.y * zoom, -p.z * 0.35, 1.0);
         gl_PointSize = pointSize;
         viewNormal = rotation * normal;
-        rest = restPosition / quantization * scale + center;
+        rest = worldRest;
+        pigment = paint;
       }`;
     const fragment = `#version 300 es
       precision highp float;
@@ -181,6 +207,8 @@ class FaceRenderer {
       ${FACIAL_FEATURE_GLSL}
       ${EYEBROW_GLSL}
       in vec3 viewNormal, rest;
+      in vec4 pigment;
+      uniform bool animeHead;
       uniform vec3 mouthAnchor;
       uniform float eyeGlowStrength;
       uniform bool independentEyePass;
@@ -212,6 +240,7 @@ class FaceRenderer {
         return monochrome ? vec3(dot(value, vec3(0.2126, 0.7152, 0.0722))) : value;
       }
       void shade() {
+        if (animeHead && material == 0 && pigment.a < -.4 && customBrowShape) discard;
         clipHairFade(rest);
         if (pass == 4) {
           outputColor=vec4(0.0);
@@ -318,6 +347,31 @@ class FaceRenderer {
           return;
         }
         vec3 base = color;
+        if (animeHead && !polygonView) {
+          float d=dot(gl_FrontFacing?n:-n,normalize(vec3(.3,.5,1.)));
+          float band=.88+.12*max(0.,d);
+          if (material == 0) {
+            if (pigment.a < 0.) base=customBrowColor && pigment.a < -.4 ? browColor : pigment.rgb;
+            else {
+              base=customMeshColor ? meshColor : vec3(.96,.79,.71);
+              float blush=.25*exp(-square((abs(rest.x-.08)-4.1)/1.1)-square((rest.y-144.)/.85))
+                *smoothstep(1.,3.,rest.z);
+              base=mix(base,vec3(.94,.46,.52),blush);
+              base=mix(base,customLipColor ? lipColor : vec3(.86,.50,.56),lipstick(rest));
+              if (customBrowShape) base=mix(base,customBrowColor ? browColor : vec3(.075,.035,.105),shapedEyebrow(rest));
+              band=.70+.30*smoothstep(.15,.23,d);
+            }
+          } else if (material == 1) {
+            base=customHairColor ? hairColor*(pigment.r/.25) : pigment.rgb;
+            band=.68+.32*smoothstep(.15,.23,d);
+          } else {
+            base=pigment.rgb;
+            if (customEyeColor && base.g>base.r*2.) base=eyeColor*(base.g/.57);
+            band=1.;
+          }
+          outputColor=vec4(tint(base*band),1.);
+          return;
+        }
         if (material == 0 && customMeshColor) base = meshColor;
         if (material == 1 && customHairColor) base = hairColor;
         float polish = 0.10;
@@ -416,7 +470,8 @@ class FaceRenderer {
           optic=1.0;
           if(eyeGlowStrength>0.0) {
             vec3 emission=customEyeColor ? eyeColor
-              : presentationStyle==1 ? vec3(1.0,.015,.025) : vec3(.30,.75,.45);
+              : presentationStyle==1 ? vec3(1.0,.015,.025)
+              : animeHead ? vec3(.055,.57,.63) : vec3(.30,.75,.45);
             float halo=exp(-square(radius/.72))*smoothstep(.9,1.2,local.z);
             outputColor.rgb+=tint(emission)*eyeGlowStrength*halo;
           }
@@ -448,7 +503,7 @@ class FaceRenderer {
     gl.useProgram(program);
     this.program = program;
     this.attributes = Object.fromEntries(
-      ["positionA", "positionB", "normalA", "normalB", "restPosition"].map(name => [name,gl.getAttribLocation(program,name)]),
+      ["positionA", "positionB", "normalA", "normalB", "restPosition", "paint"].map(name => [name,gl.getAttribLocation(program,name)]),
     );
     this.uniforms = Object.fromEntries(
       ["idleYawn", "blink", "blinkCenterA", "blinkCenterB", "blinkRadius", "mouthAnchor", "cheekiness", "blend", "quantization", "aspect", "rotation", "rotationOffset", "gaze", "patternSettings", "zoom", "pointSize", "color", "eyeColor", "customEyeColor", "meshColor", "hairColor", "lipColor", "browColor", "customMeshColor", "customHairColor", "customLipColor", "customBrowColor", "points", "center", "scale", "material", "pass", "polygonView", "monochrome", "neckDepth", "presentationStyle", "eyeGlow", "viewCenter", "viewScale"]
@@ -464,7 +519,9 @@ class FaceRenderer {
     for (const name of ["customBrowShape", "browShape", "eyeGlowStrength", "independentEyePass"]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
-    this.facialProfile = facialProfile(model);
+    for (const name of ["animeHead", "animeLit"]) this.uniforms[name] = gl.getUniformLocation(program, name);
+    gl.uniform1i(this.uniforms.animeHead, this.anime);
+    this.facialProfile = facialProfile(this.anime ? "claire" : model);
     this.neutralLipSeal = model === "mpfb";
     gl.uniform3fv(this.uniforms.lipMouth, this.facialProfile.mouth);
     gl.uniform2fv(this.uniforms.lipDepth, this.facialProfile.depth);
@@ -475,6 +532,10 @@ class FaceRenderer {
       throw new Error("Face mesh byte count/alignment does not match its contract.");
     }
     this.neutralData = new Int16Array(binary, 0, meta.vertices * 3);
+    const paintData = (name, count) => this.anime
+      ? new Float32Array(binary, meta.anime.paintOffsets[name], count*4) : null;
+    this.skinPaint = this.anime ? this.buffer(gl.ARRAY_BUFFER, paintData("skin", meta.vertices)) : null;
+    this.fitData = this.anime ? animeFitPositions(this.neutralData, meta) : this.neutralData;
     this.triangleData = new Uint32Array(binary, meta.triangleOffset, meta.triangles * 3);
     const {indices: mouthIndices, pairs} = mouthShape(this.neutralData, meta, this.facialProfile);
     this.mouthPairs = pairs;
@@ -497,9 +558,12 @@ class FaceRenderer {
     };
     const hairData = new Int16Array(binary,hair.positionOffset,hair.vertices*3);
     this.hairData = hairData;
+    this.hairPaintData = paintData("hair", hair.vertices);
+    this.fitHairData = this.anime ? animeFitPositions(hairData, meta) : hairData;
     this.hairEdges = new Uint32Array(binary, hair.edgeOffset, hair.edges * 2);
     this.hairTriangles = new Uint32Array(binary, hair.triangleOffset, hair.triangles * 3);
-    this.originalHair = { positions: this.hairData, edges: this.hairEdges, triangles: this.hairTriangles };
+    this.originalHair = { positions: this.hairData, edges: this.hairEdges, triangles: this.hairTriangles,
+      paintData: this.hairPaintData };
     this.hairFade = null;
     this.hairStyle = model === "mark" ? "curly-fade" : "claire";
     if (this.hairStyle !== "claire") {
@@ -511,6 +575,7 @@ class FaceRenderer {
     const eyes = meta.eyes;
     const eyeData = new Int16Array(binary,eyes.positionOffset,eyes.vertices*3);
     this.eyes = {
+      paint: this.anime ? this.buffer(gl.ARRAY_BUFFER, paintData("eyes", eyes.vertices)) : null,
       positions:this.buffer(gl.ARRAY_BUFFER,eyeData),
       triangles:this.buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(binary,eyes.triangleOffset,eyes.triangles*3)),
       normals:this.buffer(gl.ARRAY_BUFFER,surfaceNormals(eyeData,new Uint32Array(binary,eyes.triangleOffset,eyes.triangles*3))),
@@ -519,7 +584,7 @@ class FaceRenderer {
     this.eyeTriangles = new Uint32Array(binary, eyes.triangleOffset, eyes.triangles * 3);
     this.presentationId = "claire";
     this.view = presentation("claire");
-    this.hairVisible = Object.fromEntries(Object.keys(PRESENTATIONS).map(id => [id, id === "claire" || model === "mark"]));
+    this.hairVisible = Object.fromEntries(Object.keys(PRESENTATIONS).map(id => [id, id === "claire" || model === "mark" || this.anime]));
     this.hairFits = {};
     this.framings = Object.fromEntries(Object.entries(PRESENTATIONS).map(([id, view]) => [id, view.framing]));
     this.neckDepths = Object.fromEntries(Object.keys(PRESENTATIONS).map(id => [id, JAW_CROP.defaultNeck]));
@@ -533,7 +598,7 @@ class FaceRenderer {
     this.headAngles = [0, 0];
     this.patterns = { facedot: [1, .6], uniform: [1, 0] };
     this.setAppearance(appearance.read());
-    this.setPresentation(desktop?.agentEnabled ? "facemesh" : "claire");
+    this.setPresentation(this.anime ? "claire" : desktop?.agentEnabled ? "facemesh" : "claire");
     this.lastDraw = performance.now();
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -568,6 +633,7 @@ class FaceRenderer {
   ensureHair() {
     if (this.hair.positions) return;
     Object.assign(this.hair, {
+      paint: this.hairPaintData ? this.buffer(this.gl.ARRAY_BUFFER, this.hairPaintData) : null,
       positions: this.buffer(this.gl.ARRAY_BUFFER, this.hairData),
       normals: this.buffer(this.gl.ARRAY_BUFFER, surfaceNormals(this.hairData, this.hairTriangles)),
       edges: this.buffer(this.gl.ELEMENT_ARRAY_BUFFER, this.hairEdges),
@@ -640,13 +706,16 @@ class FaceRenderer {
       triangleCount: data.triangles.length / 3, edgeCount: data.edges.length / 2,
     };
     if (this.hairVisible[this.presentationId]) Object.assign(surface, {
+      paint: data.paintData ? this.buffer(this.gl.ARRAY_BUFFER, data.paintData) : null,
       positions: this.buffer(this.gl.ARRAY_BUFFER, data.positions),
       normals: this.buffer(this.gl.ARRAY_BUFFER, surfaceNormals(data.positions, data.triangles)),
       triangles: this.buffer(this.gl.ELEMENT_ARRAY_BUFFER, data.triangles),
       edges: this.buffer(this.gl.ELEMENT_ARRAY_BUFFER, data.edges),
     });
-    this.releaseBuffers(this.hair, ["positions", "normals", "triangles", "edges", "meshEdges"]);
+    this.releaseBuffers(this.hair, ["positions", "normals", "triangles", "edges", "meshEdges", "paint"]);
     this.hair = surface; this.hairData = data.positions; this.hairEdges = data.edges; this.hairTriangles = data.triangles;
+    this.hairPaintData = data.paintData || null;
+    this.fitHairData = this.anime ? animeFitPositions(this.hairData, this.meta) : this.hairData;
     this.hairFade = data.fade || null;
     this.hairStyle = id;
     this.hairFits = {};
@@ -670,7 +739,7 @@ class FaceRenderer {
   }
 
   updateFit() {
-    if (this.view.style === 0) this.fit = { center: [0, 0, 0], scale: hairstyle(this.hairStyle).fit };
+    if (this.view.style === 0 && !this.anime) this.fit = { center: [0, 0, 0], scale: hairstyle(this.hairStyle).fit };
     else {
       let vertices, key;
       if (this.view.style === 1) {
@@ -679,17 +748,17 @@ class FaceRenderer {
         if (!this.neckFit) {
           const maximum = trimJawTopology(this.neutralData, this.skinEdges, this.triangleData, this.meta, JAW_CROP.maximumNeck);
           this.neckFitVertices = maximum.vertices;
-          this.neckFit = presentationFit(this.neutralData, maximum.vertices, this.meta.quantization);
+          this.neckFit = presentationFit(this.fitData, maximum.vertices, this.meta.quantization);
         }
         this.fit = this.neckFit; vertices = this.neckFitVertices; key = "head-neck";
       } else {
         this.allVertices ||= Uint32Array.from({ length: this.meta.vertices }, (_, i) => i);
-        this.fullSkin.fit ||= presentationFit(this.neutralData, this.allVertices, this.meta.quantization);
+        this.fullSkin.fit ||= presentationFit(this.fitData, this.allVertices, this.meta.quantization);
         this.fit = this.fullSkin.fit; vertices = this.allVertices; key = "full";
       }
       if (this.hairVisible[this.presentationId]) {
         if (!this.hairFits[key]) {
-          this.hairFits[key] = presentationFit(this.neutralData, vertices, this.meta.quantization, this.hairData);
+          this.hairFits[key] = presentationFit(this.fitData, vertices, this.meta.quantization, this.fitHairData);
         }
         this.fit = this.hairFits[key];
       }
@@ -701,7 +770,7 @@ class FaceRenderer {
     const topology = frontFaceTopology(this.neutralData, this.skinEdges, this.triangleData, this.meta, detail);
     const native = this.frontFit ? null : detail === 5 ? topology
       : frontFaceTopology(this.neutralData, this.skinEdges, this.triangleData, this.meta, 5);
-    const fit = this.frontFit || presentationFit(this.neutralData, native.vertices, this.meta.quantization);
+    const fit = this.frontFit || presentationFit(this.fitData, native.vertices, this.meta.quantization);
     const gl = this.gl;
     const next = {
       triangles: this.buffer(gl.ELEMENT_ARRAY_BUFFER, topology.triangles),
@@ -735,7 +804,7 @@ class FaceRenderer {
       this.front = null;
     }
     if (this.hairVisible[id]) this.ensureHair();
-    else this.releaseBuffers(this.hair, ["positions", "normals", "triangles", "edges", "meshEdges"]);
+    else this.releaseBuffers(this.hair, ["positions", "normals", "triangles", "edges", "meshEdges", "paint"]);
     if (view.style !== 1) {
       this.releaseBuffers(this.eyes, ["edges"]);
       this.releaseBuffers(this.hair, ["meshEdges"]);
@@ -772,6 +841,7 @@ class FaceRenderer {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, skin.triangles);
     gl.drawElements(gl.TRIANGLES, skin.triangleCount * 3, gl.UNSIGNED_INT, 0);
     this.staticSurface(this.eyes);
+    if (this.anime) gl.uniform1i(u.material, 2);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.eyes.triangles);
     gl.drawElements(gl.TRIANGLES, this.meta.eyes.triangles * 3, gl.UNSIGNED_INT, 0);
     if (showHair) {
@@ -803,6 +873,7 @@ class FaceRenderer {
         this.drawMotion ? (name === "positionA" ? this.leftFrame : this.rightFrame) * this.meta.vertices * 6 : 0);
     }
     this.attribute("restPosition", this.neutral, gl.SHORT);
+    this.paint(this.skinPaint);
     for (const name of ["normalA", "normalB"]) this.attribute(name, this.neutralNormals, gl.FLOAT);
     gl.uniform1f(u.blend, this.frameBlend);
     gl.uniform1i(u.material, 0);
@@ -863,6 +934,19 @@ class FaceRenderer {
     gl.vertexAttribPointer(location,3,type,false,0,offset);
   }
 
+  paint(buffer) {
+    if (!this.anime) return;
+    const gl=this.gl, location=this.attributes.paint;
+    if (buffer) {
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location,4,gl.FLOAT,false,0,0);
+    } else {
+      gl.disableVertexAttribArray(location);
+      gl.vertexAttrib4f(location,.25,.16,.40,-1);
+    }
+  }
+
   normalBuffer(frame) {
     if (!this.motion) return this.neutralNormals;
     if (!this.motionData) {
@@ -895,6 +979,7 @@ class FaceRenderer {
     const gl=this.gl;
     for (const name of ["positionA","positionB","restPosition"]) this.attribute(name,surface.positions,gl.SHORT);
     for (const name of ["normalA","normalB"]) this.attribute(name,surface.normals,gl.FLOAT);
+    this.paint(surface.paint);
     gl.uniform1f(this.uniforms.blend,0);
   }
 
@@ -908,6 +993,7 @@ class FaceRenderer {
         this.drawMotion ? (name === "positionA" ? this.leftFrame : this.rightFrame) * this.meta.vertices * 6 : 0);
     }
     this.attribute("restPosition", this.neutral, gl.SHORT);
+    this.paint(this.skinPaint);
     for (const name of ["normalA", "normalB"]) this.attribute(name, this.neutralNormals, gl.FLOAT);
     gl.uniform1f(u.blend, this.frameBlend);
     gl.uniform1i(u.material, 0);
@@ -948,8 +1034,8 @@ class FaceRenderer {
           }
         }
       };
-      include(this.neutralData, this.skin.vertices);
-      if (showHair) include(this.hairData, this.activeHair.vertices);
+      include(this.fitData, this.skin.vertices);
+      if (showHair) include(this.fitHairData, this.activeHair.vertices);
       const unique = new Map();
       for (const support of supports) {
         const point = [0,1,2].map(axis => support.data[support.index+axis] / this.meta.quantization);
@@ -1004,9 +1090,11 @@ class FaceRenderer {
     this.attribute("positionA",motion||this.neutral,gl.SHORT,motion?left*this.meta.vertices*6:0);
     this.attribute("positionB",motion||this.neutral,gl.SHORT,motion?right*this.meta.vertices*6:0);
     this.attribute("restPosition",this.neutral,gl.SHORT);
+    this.paint(this.skinPaint);
     this.attribute("normalA",this.view.style || resting ? this.neutralNormals : this.normalBuffer(left),gl.FLOAT);
     this.attribute("normalB",this.view.style || resting ? this.neutralNormals : this.normalBuffer(right),gl.FLOAT);
     const u = this.uniforms;
+    gl.uniform1i(u.animeLit, this.view.style === 0);
     gl.uniform1i(u.independentEyePass, independentEyes());
     gl.uniform1i(u.customBrowShape, eyebrows.custom());
     gl.uniform1fv(u.browShape, eyebrows.values);
@@ -1749,6 +1837,12 @@ try {
   const binary = await (await request("/api/mesh")).arrayBuffer();
   renderer = new FaceRenderer($("face"), session.mesh, binary, session.appearance?.model,
     session.appearance?.mouthTransparency);
+  if (session.appearance?.model === "akari") {
+    $("appearance").value = "shaded";
+    $("edges").checked = false;
+    $("model-details").textContent = "Akari: original adult anime-woman appearance over Claire speech motion. Enlarged teal optics, attached brows/lashes, violet bob and toon shading; not a new trained identity or Japanese voice pack.";
+    $("face").setAttribute("aria-label", "Akari anime-style head animated with Claire speech motion");
+  }
   if (session.mesh.expressionGainScale === .5) {
     for (const option of $("expression-gain").options) {
       option.textContent = `${Number(option.value) * .5}x (Rowan)`;
@@ -1758,7 +1852,10 @@ try {
   $("mesh-colors-control").disabled = false;
   for (const [id, style] of Object.entries(HAIRSTYLES)) {
     const option = document.createElement("option");
-    option.value = id; option.textContent = style.name; $("hairstyle").append(option);
+    option.value = id;
+    option.textContent = id === "claire" && session.appearance?.model === "akari"
+      ? "Akari layered bob (original)" : style.name;
+    $("hairstyle").append(option);
   }
   $("hair").disabled = false;
   for (const [id, view] of Object.entries(PRESENTATIONS)) {

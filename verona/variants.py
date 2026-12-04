@@ -5,6 +5,10 @@ import time
 
 
 def prepare_variant(engine, model):
+    if model == "akari":
+        from .anime import prepare_anime
+        prepare_anime(engine)
+        return {}
     if model == "mpfb":
         from scripts.mpfb_motion_transfer import apply_transfer
         apply_transfer(engine, shared=True)
