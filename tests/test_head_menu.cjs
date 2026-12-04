@@ -117,7 +117,47 @@ app.whenReady().then(async () => {
   report.material = "Authored alpha-composited CSS glass; no native acrylic or desktop sampling.";
   report.checks.push("One transparent sandboxed controls-only popup; actual initial zoom/opacity, no native material.");
   assert.equal(await read('document.getElementById("head-name").textContent'), "Synthetic fixture");
-  assert.equal(await read('document.getElementById("model-name").textContent'), "Claire");
+  assert.equal(await read('document.getElementById("model-name").textContent'), "Aster / original Claire");
+  const variants = {
+    claire: "Aster / original Claire", mpfb: "Rowan / native MPFB",
+    mark: "Kestrel / original Mark", "reference-structure": "Vale / structural Claire",
+    "reference-shell": "Linden / subtle Claire", "male-sharp": "Onyx / sharp-jaw Claire",
+  };
+  const setTitle = async title => {
+    await head.webContents.executeJavaScript(`document.title=${JSON.stringify(title)};
+      window.veronaDesktop.menuState({title:document.title,controls:["zoom","head-opacity","pin-overlay"].map(id=>{
+        const element=document.getElementById(id);
+        return {id,disabled:element.disabled,
+          value:element.type==="checkbox"?element.checked:Number(element.value),
+          ...(element.type==="checkbox"?{}:{min:Number(element.min),max:Number(element.max),step:Number(element.step)})};
+      })})`);
+  };
+  for (const [model, label] of Object.entries(variants)) {
+    await setTitle(`Verona | Synthetic fixture | ${model}`);
+    await waitFor(() => read(`document.getElementById("model-name").textContent===${JSON.stringify(label)}`));
+    const identity = `Verona | Synthetic fixture | ${label}`;
+    assert.equal(await read('document.getElementById("identity").getAttribute("aria-label")'), identity);
+    assert.equal(await read('document.getElementById("identity").title'), identity);
+    assert.equal(await read('document.getElementById("head-name").textContent'), "Synthetic fixture");
+    assert.equal(await read('document.documentElement.scrollWidth>innerWidth'), false);
+    assert.equal(await read('getComputedStyle(document.querySelector(".identity-line")).flexWrap'), "nowrap");
+    assert.equal(await read('getComputedStyle(document.getElementById("model-name")).fontSize'), "9px");
+    assert.equal(await read(`(()=>{
+      const head=document.getElementById("head-name").getBoundingClientRect();
+      const model=document.getElementById("model-name").getBoundingClientRect();
+      return model.left>=head.right && Math.abs((model.top+model.height/2)-(head.top+head.height/2))<1;
+    })()`), true, "Head name and small variant must share one line.");
+    assert.equal(head.webContents.id, headId);
+  }
+  await setTitle("Verona | Synthetic | fixture | unknown-model");
+  await waitFor(() => read('document.getElementById("model-name").textContent==="unknown-model"'));
+  assert.equal(await read('document.getElementById("head-name").textContent'), "Synthetic | fixture");
+  await setTitle("Unstructured legacy title");
+  await waitFor(() => read('document.getElementById("head-name").textContent==="Unstructured legacy title"'));
+  assert.equal(await read('document.getElementById("model-name").hidden'), true);
+  await setTitle("Verona | Synthetic fixture | Claire");
+  await waitFor(() => read('document.getElementById("model-name").textContent==="Aster / original Claire"'));
+  report.checks.push("All six actual model IDs display the Manager variant labels, including accessible identity and title; legacy Claire casing and unknown/unstructured titles remain explicit. No head replacement.");
   assert.match(await read('document.getElementById("manager").innerText'), /Verona Manager/);
   assert.equal(await read('document.body.innerText.includes("Acrylic")'), false);
   assert.match(await read('document.getElementById("fit").getAttribute("aria-label")'), /100%/);
@@ -235,7 +275,7 @@ app.whenReady().then(async () => {
   const normalHeight = await read('Math.ceil(document.body.getBoundingClientRect().height)');
   await waitFor(() => popup.getSize()[1]===Math.max(160,normalHeight));
   const compact = popup.getSize();
-  assert(compact[0]<=380 && compact[1]<=304, `Normal controls grew: ${compact}`);
+  assert.deepEqual(compact, [380,243], "The variant label must not enlarge the original controls.");
   assert.equal(await read('document.querySelector(".brand")'), null);
   assert.equal(await read('document.getElementById("dismiss").getAttribute("aria-label")'), "Dismiss controls");
   assert.equal(await read('getComputedStyle(document.getElementById("head-name")).fontSize'), "14px");

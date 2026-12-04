@@ -1,5 +1,13 @@
 const bridge = window.veronaMenu;
 const $ = id => document.getElementById(id);
+const headVariants = new Map([
+  ["claire", "Aster / original Claire"],
+  ["mpfb", "Rowan / native MPFB"],
+  ["mark", "Kestrel / original Mark"],
+  ["reference-structure", "Vale / structural Claire"],
+  ["reference-shell", "Linden / subtle Claire"],
+  ["male-sharp", "Onyx / sharp-jaw Claire"],
+]);
 let state, busy = false;
 let drag;
 function opacityPreview() {
@@ -16,11 +24,14 @@ function draw(value) {
   state = value;
   const parts = value.title.split(" | ");
   const structured = parts.length >= 3 && parts[0] === "Verona";
+  const model = structured ? parts.at(-1) : "";
+  const variant = headVariants.get(model.toLowerCase()) ?? model;
   $("head-name").textContent = structured ? parts.slice(1, -1).join(" | ") : value.title;
-  $("model-name").textContent = structured ? parts.at(-1) : "";
+  $("model-name").textContent = variant;
   $("model-name").hidden = !structured;
-  $("identity").title = value.title;
-  $("identity").setAttribute("aria-label", value.title);
+  const identity = structured ? [...parts.slice(0, -1), variant].join(" | ") : value.title;
+  $("identity").title = identity;
+  $("identity").setAttribute("aria-label", identity);
   const controls = new Map(value.controls.map(control => [control.id, control]));
   const zoom = controls.get("zoom"), opacity = controls.get("head-opacity"), pin = controls.get("pin-overlay");
   $("zoom-value").textContent = zoom ? `${Math.round(zoom.value * 100)}%` : "-";

@@ -5,6 +5,32 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-04 - A secondary label is not a new layout (vr-110)
+
+The owner asked which Manager Head variant a compact controls panel represented.
+The existing title already carried the actual model ID, so a bounded six-entry
+translation supplies the canonical name without changing the protocol or
+restarting the speaking head. A presentation such as FaceMesh, a hairstyle and
+a selected voice are independent choices, not reliable shape identifiers.
+
+The initial draft wrapped the longer label and enlarged the panel. The owner
+explicitly rejected it: preserve one line and all existing sizes; tiny secondary
+type is acceptable. The correction retains the14pxname and32pxidentity row,
+uses9pxvariant text, and elides long visible text while preserving full hover/
+accessible identity. This is a scoped density tradeoff, not a universal font-size
+recommendation or approval of the draft.
+
+![Single-line selected variant](../docs/media/head-variant-vr110.png)
+
+*Actual owned-fixture Electron capture: normal380x243, existing slider/buttons
+and material unchanged. No desktop image or owner visual acceptance is claimed.*
+
+`head-menu.mjs:draw`, `head-menu.css` and `tests/test_head_menu.cjs` establish
+the mechanism and checks. Isolated variant-110-07covers six IDs, unknown/legacy
+titles, inline geometry, exact normal size, narrow layout and native actions.
+Reopening only the temporary popup loads the change; speech ownership is intact.
+Earlier rejected/failed qualification receipts remain separate evidence.
+
 ## 2026-12-03 - A push is not a release (vr-109)
 
 The source was already published, but there was no workflow to monitor.

@@ -1,6 +1,18 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-04 - vr110 shows the selected variant without enlarging controls
+Cause: owner wants to recognize the selected Manager Head variant in controls,
+then rejects the wrapped draft and explicitly requires one line/no size change.
+Action: translate existing title IDs to the six canonical labels; preserve
+14pxhead text and32pxrow, add tiny9pxvariant with bounded ellipsis and full
+tooltip/accessible identity. No server, neural, speech or native-host change.
+Evidence: isolated variant-110-07passes all six labels, legacy/unknown titles,
+inline geometry, exact380x243panel, narrow identity and existing native
+interactions/accessibility. Inspected owned normal/narrow captures; source
+matches qualified candidate and canonical MODELS. Failed draft receipts stay.
+Only controls need reopening; no live head restart or release dispatch.
+
 2026-12-03 - vr109 makes source publication an explicit reusable workflow
 Cause: owner asks to push/monitor release; authenticated inspection proves
 main is current, no Actions workflows exist and v1.1.0 predates these changes.

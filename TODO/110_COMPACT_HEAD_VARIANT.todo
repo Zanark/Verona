@@ -1,0 +1,51 @@
+ID: vr-110
+Title: Selected head variant in the unchanged single-line controls header
+Status: DONE
+Milestone: The compact controls identify the selected Manager variant without increasing their footprint.
+Dependencies: vr-97, vr-108
+GitHub: https://github.com/Zanark/Verona/issues/109
+
+Purpose:
+Make the selected head shape recognizable in the controls, rather than showing
+only the internal model ID. Preserve the owner's existing single-line layout.
+
+Tasks:
+- [x] Translate all six actual model IDs to the canonical Manager labels.
+- [x] Keep the head name and tiny variant on one line at the original panel size.
+- [x] Qualify legacy/unknown titles, accessibility and existing native interactions.
+- [x] Document the rejected wrapped draft and the corrected layout contract.
+- [x] Mirror the workstream to one issue and its Project15 item.
+
+Acceptance criteria:
+Show Aster, Rowan, Kestrel, Vale, Linden or Onyx for the actual selected ID,
+not the current presentation, hairstyle or voice. Head text stays14px and
+the secondary variant is9px, inline, with the full identity in the tooltip
+and accessible name. Long identities elide rather than wrap or enlarge controls.
+The normal native popup remains380x243; slider/buttons/material stay unchanged.
+Unknown IDs remain explicit. Existing warm heads need no reload or restart;
+dismissing/reopening only their temporary controls loads the new web assets.
+
+Completion evidence:
+Actual isolated Electron receipt .local/qualification/variant-110-07/
+menu-report.json passes all six IDs, legacy Claire casing, names containing
+separators, unknown/unstructured titles, one-line alignment, normal380x243,
+narrow long identity, native28x28circular thumb, keyboard/focus, drag, Manager
+errors/no replay, accessibility fallbacks and original-renderer preservation.
+Candidate and promoted implementation/test bytes match. Canonical labels
+match verona/session_config.py:MODELS. Focused native-host regressions pass.
+Inspected normal and narrow owned-fixture PNGs, not the user's desktop.
+No live head restarted, new release dispatched or owner visual approval claimed.
+Issue109and its original Project15item independently verify; final completion
+projection is reconciled separately from source publication.
+
+Completion log:
+- 2026-12-04: Owner requests the Manager's selected Head variant in controls.
+  Translating the raw title ID initially wraps the longer label and increases
+  the isolated panel to380x265. Retain the failed receipts and draft evidence.
+- 2026-12-04: Owner explicitly rejects that draft: single line, very small
+  secondary text and no size changes. Use a fixed32pxidentity row and9pxlabel,
+  preserve14pxhead text and the original380x243panel. Final strict-size fixture
+  passes without relaxing the original preferred-size assertion.
+- 2026-12-04: Authenticated Zanark issue109/original Project15membership
+  readbacks succeed. Complete the same issue/item rather than creating drafts
+  or changing historical workstream identities.

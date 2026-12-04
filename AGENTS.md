@@ -31,6 +31,12 @@ Choosing a mode alone must not silently enable tracking.
 The wide Manager action omits the oversized decorative hover/focus frame;
 retain its shared glass face and keyboard outline, and other buttons' lenses.
 
+vr-110 keeps head name and selected canonical Manager variant on ONE line:
+14pxhead text, tiny9pxsecondary label, original380x243normal popup. Never wrap
+the identity or enlarge controls for the longer label. Elide long visible text;
+retain the complete name/variant in the tooltip and accessible name. The model
+ID, not hairstyle/presentation/voice, selects the label. Reopen controls only.
+
 vr-106 replaces the native-acrylic controls popup with authored glass over
 native alpha. Preserve the half-circle opacity icon, readable head/model
 identity, centred vector zoom and explicit100%reset/Verona Manager actions.

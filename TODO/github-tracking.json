@@ -1412,6 +1412,19 @@
       "issueStateReason": "COMPLETED",
       "projectStatus": "Done",
       "verified": true
+    },
+    "vr-110": {
+      "source": "TODO/110_COMPACT_HEAD_VARIANT.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABlJ_4cw",
+      "number": 109,
+      "url": "https://github.com/Zanark/Verona/issues/109",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhOYOVs",
+      "title": "Selected head variant in the unchanged single-line controls header",
+      "managedBody": "\n<!-- verona-workstream:vr-110 -->\nWorkstream source: `TODO/110_COMPACT_HEAD_VARIANT.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-110\nTitle: Selected head variant in the unchanged single-line controls header\nStatus: DONE\nMilestone: The compact controls identify the selected Manager variant without increasing their footprint.\nDependencies: vr-97, vr-108\nGitHub: https://github.com/Zanark/Verona/issues/109\n\nPurpose:\nMake the selected head shape recognizable in the controls, rather than showing\nonly the internal model ID. Preserve the owner's existing single-line layout.\n\nTasks:\n- [x] Translate all six actual model IDs to the canonical Manager labels.\n- [x] Keep the head name and tiny variant on one line at the original panel size.\n- [x] Qualify legacy/unknown titles, accessibility and existing native interactions.\n- [x] Document the rejected wrapped draft and the corrected layout contract.\n- [x] Mirror the workstream to one issue and its Project15 item.\n\nAcceptance criteria:\nShow Aster, Rowan, Kestrel, Vale, Linden or Onyx for the actual selected ID,\nnot the current presentation, hairstyle or voice. Head text stays14px and\nthe secondary variant is9px, inline, with the full identity in the tooltip\nand accessible name. Long identities elide rather than wrap or enlarge controls.\nThe normal native popup remains380x243; slider/buttons/material stay unchanged.\nUnknown IDs remain explicit. Existing warm heads need no reload or restart;\ndismissing/reopening only their temporary controls loads the new web assets.\n\nCompletion evidence:\nActual isolated Electron receipt .local/qualification/variant-110-07/\nmenu-report.json passes all six IDs, legacy Claire casing, names containing\nseparators, unknown/unstructured titles, one-line alignment, normal380x243,\nnarrow long identity, native28x28circular thumb, keyboard/focus, drag, Manager\nerrors/no replay, accessibility fallbacks and original-renderer preservation.\nCandidate and promoted implementation/test bytes match. Canonical labels\nmatch verona/session_config.py:MODELS. Focused native-host regressions pass.\nInspected normal and narrow owned-fixture PNGs, not the user's desktop.\nNo live head restarted, new release dispatched or owner visual approval claimed.\nIssue109and its original Project15item independently verify; final completion\nprojection is reconciled separately from source publication.\n\nCompletion log:\n- 2026-12-04: Owner requests the Manager's selected Head variant in controls.\n  Translating the raw title ID initially wraps the longer label and increases\n  the isolated panel to380x265. Retain the failed receipts and draft evidence.\n- 2026-12-04: Owner explicitly rejects that draft: single line, very small\n  secondary text and no size changes. Use a fixed32pxidentity row and9pxlabel,\n  preserve14pxhead text and the original380x243panel. Final strict-size fixture\n  passes without relaxing the original preferred-size assertion.\n- 2026-12-04: Authenticated Zanark issue109/original Project15membership\n  readbacks succeed. Complete the same issue/item rather than creating drafts\n  or changing historical workstream identities.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "verified": true,
+      "projectStatus": "Done"
     }
   },
   "verifiedAt": "2026-12-03T10:22:03.314046+00:00"

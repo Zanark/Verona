@@ -146,6 +146,47 @@ mutation exclusion, permission/operation identity, replacement pause, owner
 exit/unknown-owner refusal and voice/control retention. They are not a live
 multi-model replacement, listening or seamless zero-pause qualification.
 
+## Selected variant, same single-line footprint (vr-110)
+
+The compact identity now translates the existing model ID to the same label
+as the Manager: Aster/original Claire, Rowan/native MPFB, Kestrel/original Mark,
+Vale/structural Claire, Linden/subtle Claire or Onyx/sharp-jaw Claire.
+`head-menu.mjs:draw` reads the last component of the existing structured title;
+it does not infer a shape from the current FaceMesh/Surface presentation,
+hairstyle, voice or color. The six display strings match `session_config.py:MODELS`.
+This deliberately bounded presentation mapping needs no new API, neural import
+or startup metadata. Update both mappings together when changing that catalog.
+
+The first isolated draft allowed the longer label to wrap and increased the
+normal popup height. The owner rejected it: keep **one line**, make secondary
+variant text very small and change no overall control size. `head-menu.css`
+therefore retains a32pxidentity row, the14pxhead name and a9pxsecondary label.
+Neither piece wraps; bounded ellipsis handles long names/narrow displays,
+while the tooltip and accessible name retain the complete head/variant identity.
+This supersedes the older wrapping-name guidance below. The tiny type is the
+owner's scoped compact-layout choice, not a general accessibility recommendation.
+
+<p align="center"><img src="../media/head-variant-vr110.png" width="380" alt="Unchanged compact glass controls with head name and tiny Aster variant on the same line"></p>
+
+*Actual380x243isolated Electron fixture over owned content, not a desktop
+capture. Existing controls, circular slider material and hit-target sizes
+remain intact; this is technical evidence, not owner visual approval.*
+
+The title parser still preserves separators inside head names. Legacy `Claire`
+case maps to Aster; unknown models retain their supplied ID instead of becoming
+an invented default. Unstructured titles remain explicit with no variant badge.
+Only the temporary controls popup loads these web assets: dismiss/reopen it to
+update an already-warm head. Do not reload its speaking renderer, restart its
+host or recreate shared membership for this change.
+
+`tests/test_head_menu.cjs` exercises all six IDs, accessible identity, inline
+alignment,9pxvariant text, legacy/unknown titles and an exact380x243normal
+window in the isolated `variant-110-07` qualification. Narrow long identities,
+native keyboard/focus behavior,28x28circular thumb, owned drag, Manager errors,
+solid accessibility fallbacks and original renderer ownership also pass.
+Retained draft runs document the earlier wrapped layout; no production sizing
+algorithm or preferred-size assertion was weakened to hide that regression.
+
 ## Clearer glass, smaller identity and explicit destructive semantics (vr-108)
 
 ### One compact entry point, not two competing dot controls
