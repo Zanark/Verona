@@ -5,6 +5,51 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-04 - Adjustable optics, expressive brows and two different clocks (vr-114..117)
+
+The owner asks for freely customisable eyebrows and an Appearance slider from
+normal0%to200%added eye glow, optionally independent of head transparency.
+Brows are rest-space fragment paint: five authored alternatives plus Original
+and nine bounded custom fields, not another mesh or rig. A subtle restoration
+bug matters: numeric fields select Custom, so snapshots restore the saved
+preset last while ordinary FIFO profiles apply it before explicit overrides.
+
+Independent eyes need composition, not a compensating CSS percentage.
+Premultiplied scene and visible-eye layers combine once, preserving blink/depth
+occlusion. Four-sample MSAA avoids silently reducing the original antialiasing.
+Only current-size optional targets survive; Follow and resize release them.
+Actual Claire/software WebGL keeps eye brightness effectively unchanged at
+100/30/0head alpha while the face disappears. Physical performance opacity
+still wins with a visible warning. The actual-mesh contact sheet and isolated
+Manager Appearance capture were inspected; this is not owner visual approval.
+
+The owner then distinguishes two clocks: how long Kokoro prepares audio versus
+how long the finished voice speaks. All25second clip/motion/player checks and
+fixed active/playback/default CLI timers are removed. A separate90second
+generation watchdog remains. Bounded PCM messages/backpressure replace the old
+single-envelope limit without splitting utterances or saving audio. Malformed
+partial streams poison the worker; close remains visible even with a full queue.
+Text, queue capacity/readiness, RPC and explicit cancellation bounds stay.
+
+The final candidate passes236Python cases, five native-player cases,17actual
+isolated Electron Manager checks and full graphics/default-pixel regression.
+An unused locked Bella probe takes9.530seconds cold and3.077warm; it does not
+reproduce or explain Arlo's earlier45second failure. Qualified source activates
+only after proven original-owner exit inside the existing recommission barrier.
+Arlo retains Kokoro Heart, its current settings and both captured memberships.
+Fresh animated qualification completes; this chat receives/acknowledges its
+event and delivers a new neutral FIFO catch-up. Its32.007second preparation
+and45.749second total include more than Kokoro and are not synthesis timings.
+The existing universal Spotify choice20%is preserved, not reset to default10%.
+No active Spotify session exists during this qualification.
+
+Only after glow is active is emotion guidance corrected: the owner rejects
+cheekiness used as a technical demonstration. The message and situation must
+justify the expression; plain progress normally stays neutral. No forced demo,
+quota, randomness, inferred feelings or emotional Kokoro voice claim. Source,
+library and installed skills match; already-running hosts are not claimed to
+have reloaded. Frozen editions and the older-host delivery blocker remain.
+
 ## 2026-12-04 - Enrollment belongs to Verona; delivery still needs a host (vr-113)
 
 The owner corrects the first design: using a head must automatically subscribe

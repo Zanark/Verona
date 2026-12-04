@@ -1077,13 +1077,6 @@ try {
     report.pbm = pbm;
     report.vowels = vowels;
   });
-  await check("Overlong synthesized speech fails explicitly without silent truncation", async () => {
-    await evaluate(`document.getElementById("text").value="1234567890 ".repeat(24);`);
-    await click("generate");
-    await waitFor(`!document.getElementById("generate").disabled`);
-    assert.match(await evaluate(`document.getElementById("error").textContent`), /25 seconds/);
-    assert.equal(await evaluate(`document.getElementById("play").disabled`), true);
-  });
   await check("Controlled generation network failure is explicit and retryable", async () => {
     await cdp("Network.setBlockedURLs", { urls: [`${origin}/api/generate`] });
     await click("generate");

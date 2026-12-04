@@ -13,6 +13,7 @@ await fs.mkdir(profile,{recursive:true});
 const pixelBaseline=process.argv.find(arg=>arg.startsWith("--pixel-baseline="))?.slice(17);
 const baselineRef=process.argv.find(arg=>arg.startsWith("--baseline="))?.slice(11)||pixelBaseline;
 const realMesh=process.argv.find(arg=>arg.startsWith("--real-mesh="))?.slice(12);
+const cosmeticsOnly=process.argv.includes("--cosmetics-only");
 const nativeMesh=process.argv.find(arg=>arg.startsWith("--native-mesh="))?.slice(14);
 const baseline=baselineRef?Object.fromEntries(["app.js","mpfb.js","mpfb-renderer.mjs"].map(name=>
   [name,execFileSync("git",["show",`${baselineRef}:verona/web/${name}`],{encoding:"utf8"})])):null;
@@ -63,15 +64,17 @@ if(realMesh){
   meta=JSON.parse(await fs.readFile(path.join(realMesh,"mesh.json"),"utf8"));
   binary=await fs.readFile(path.join(realMesh,"mesh.bin"));
 }
-let nativeMode=false,markMode=false,retiredMode=false,retiredMeshRequests=0;
+const httpErrors=[];
+let nativeMode=false,markMode=false,retiredMode=false,performanceOnly=false,retiredMeshRequests=0;
 const server=http.createServer(async(req,res)=>{
+  res.setHeader("Connection","close");
   try{
     const url=new URL(req.url,"http://127.0.0.1");
-    if(url.pathname==="/favicon.ico"){res.writeHead(204).end();return;}
+    if(url.pathname==="/favicon.ico"||url.pathname==="/favicon-32.png"){res.writeHead(204).end();return;}
     if(url.pathname==="/api/session"){
       res.setHeader("Content-Type","application/json");
       res.end(JSON.stringify({mesh:meta,voices:[{name:"Fixture",culture:"en-US"}],defaultVoice:"Fixture",
-        limits:{characters:280},appearance:{model:retiredMode?"robot":markMode?"mark":nativeMode?"mpfb":"claire",session:"fixture",colors:{}}}));
+        limits:{characters:280},appearance:{model:retiredMode?"robot":markMode?"mark":nativeMode?"mpfb":"claire",session:"fixture",colors:{},performanceMode:performanceOnly}}));
       return;
     }
     if(url.pathname==="/api/mesh"){
@@ -81,6 +84,7 @@ const server=http.createServer(async(req,res)=>{
     }
     let name=url.pathname.slice(1)||"index.html";
     if(name==="retired"){retiredMode=true;nativeMode=false;name="index.html";}
+    if(name==="performance"){performanceOnly=true;retiredMode=false;markMode=false;nativeMode=false;name="index.html";}
     if(name==="mark"){markMode=true;nativeMode=false;name="index.html";}
     if(name==="native"){nativeMode=true;name="mpfb.html";}
     if(name==="legacy-native"){nativeMode=true;name="mpfb.html";}
@@ -96,7 +100,7 @@ const server=http.createServer(async(req,res)=>{
     if(name==="app.js")data=Buffer.from(data.toString()+"\nwindow.rendererFixture=renderer;\n");
     res.setHeader("Content-Type",name.endsWith(".css")?"text/css":name.endsWith(".html")?"text/html":"text/javascript");
     res.end(data);
-  }catch(error){res.writeHead(500).end(error.message);}
+  }catch(error){httpErrors.push({path:new URL(req.url,"http://127.0.0.1").pathname,error:error.message});res.writeHead(500).end(error.message);}
 });
 await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 const origin=`http://127.0.0.1:${server.address().port}`;
@@ -106,7 +110,8 @@ const edge=spawn("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.
 ],{stdio:["ignore","ignore","pipe"]});
 let browserLog="";edge.stderr.on("data",data=>browserLog+=data);
 let ws;
-const pending=new Map(),errors=[],report={fixture:"Synthetic geometry, software WebGL; no human/identity acceptance",views:[]};
+const pending=new Map(),errors=[],networkRequests=new Map(),networkFailures=[],
+  report={fixture:"Synthetic geometry, software WebGL; no human/identity acceptance",views:[]};
 if(realMesh)report.fixture=`Actual ${meta.identity} mesh, synthetic motion and legacy MPFB fixture, software WebGL; no human/identity acceptance`;
 let sequence=0;
 function cdp(method,params={}){
@@ -212,8 +217,12 @@ try{
       const request=pending.get(data.id);pending.delete(data.id);
       data.error?request?.reject(new Error(data.error.message)):request?.resolve(data.result);
     }else if(data.method==="Runtime.exceptionThrown")errors.push(data.params.exceptionDetails.text);
+    else if(data.method==="Network.requestWillBeSent")
+      networkRequests.set(data.params.requestId,data.params.request.url);
+    else if(data.method==="Network.loadingFailed")
+      networkFailures.push({url:networkRequests.get(data.params.requestId),...data.params});
   });
-  await cdp("Runtime.enable");await cdp("Page.enable");
+  await cdp("Runtime.enable");await cdp("Page.enable");await cdp("Network.enable");
   await cdp("Page.addScriptToEvaluateOnNewDocument",{source:`(()=>{
     const sizes=new Map(),bound=new Map();
     let draws=0,uploads=0;
@@ -266,7 +275,7 @@ try{
   await cdp("Page.navigate",{url:`${origin}/#${"a".repeat(43)}`});
   await waitFor('window.veronaAppearance && !document.getElementById("generate").disabled');
   await disableBlinking();
-  report.resources=await sweep();
+  report.resources=cosmeticsOnly?[]:await sweep();
   for(const sample of report.resources){
     const first=report.resources.find(value=>value.view===sample.view&&value.hair===sample.hair);
     assert.equal(sample.bytes,first.bytes,"Switching views must not accumulate GPU geometry.");
@@ -288,6 +297,12 @@ try{
     difference:(a,b)=>{let count=0;for(let i=0;i<a.length;i+=4)
       if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])count++;return count;}
   };`);
+  const {qualifyCosmetics}=await import("./cosmetics_checks.mjs");
+  report.cosmetics=await qualifyCosmetics(evaluate);
+  for(const image of report.cosmetics.images)await fs.writeFile(path.join(output,image.name+".png"),
+    Buffer.from(image.data.split(",")[1],"base64"));
+  delete report.cosmetics.images;
+  if(!cosmeticsOnly) {
   assert.equal(await evaluate("document.title"),"Verona | fixture | claire");
   for(const view of ["claire","facemesh","facedot","uniform"]){
     const result=await evaluate(`(()=>{
@@ -517,10 +532,28 @@ try{
   await waitFor('document.getElementById("error") && !document.getElementById("error").hidden && document.getElementById("error").textContent.includes("retired by its owner")');
   assert.equal(retiredMeshRequests,0,"A retired host must fail before loading a substitute mesh.");
   report.retiredHostRejectedBeforeMesh=true;
+  }
+  await cdp("Page.navigate",{url:`${origin}/performance#${"a".repeat(43)}`});
+  await waitFor('window.rendererFixture && !document.getElementById("generate").disabled');
+  report.eyePerformancePolicy=await evaluate(`(()=>{
+    const $=id=>document.getElementById(id),media=document.querySelector("audio");
+    $("eye-glow-opacity").value="ignore";$("eye-glow-opacity").dispatchEvent(new Event("input"));
+    const idle=$("face").style.opacity,warning=!$("eye-glow-policy").hidden;
+    let paused=false;
+    Object.defineProperties(media,{paused:{get:()=>paused},ended:{get:()=>false}});
+    media.dispatchEvent(new Event("playing"));
+    const speaking=$("face").style.opacity;
+    paused=true;media.dispatchEvent(new Event("pause"));
+    return {idle,speaking,returned:$("face").style.opacity,warning,
+      selected:$("eye-glow-opacity").value,offscreen:!!rendererFixture.eyeOpacityLayer.framebuffer,
+      media:"Synthetic playback events, no audio inference"};
+  })()`);
+  assert.deepEqual(report.eyePerformancePolicy,{idle:"0.1",speaking:"1",returned:"0.1",warning:true,
+    selected:"ignore",offscreen:false,media:"Synthetic playback events, no audio inference"});
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify(report));
 }finally{
-  await fs.writeFile(path.join(output,"report.json"),JSON.stringify({...report,errors},null,2));
+  await fs.writeFile(path.join(output,"report.json"),JSON.stringify({...report,errors,httpErrors,networkFailures},null,2));
   if(ws?.readyState===WebSocket.OPEN){
     await cdp("Browser.close").catch(()=>{});ws.close();
   }

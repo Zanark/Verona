@@ -335,6 +335,71 @@ class SpeechTests(unittest.TestCase):
             self.assertEqual(wav.getframerate(), 16000)
             self.assertEqual(wav.readframes(wav.getnframes()), result.pcm)
 
+    def test_long_audio_is_not_truncated_and_worker_transport_is_chunked(self):
+        import base64
+        from unittest.mock import Mock
+        from verona.agent_speech import SpeechWorker
+        raw = bytes(32 * speech.SAMPLE_RATE * 2)
+        worker = SpeechWorker.__new__(SpeechWorker)
+        worker.label, worker.error = "Local Kokoro", None
+        worker.lock, worker.process = threading.Lock(), Mock()
+        worker.results = Mock()
+        worker.results.get.side_effect = [
+            {"pcmChunk": base64.b64encode(raw[i:i+49152]).decode("ascii")}
+            for i in range(0, len(raw), 49152)] + [{"pcmComplete": True}]
+        response = worker._call({"action": "speak"})
+        self.assertEqual(base64.b64decode(response["pcm"]), raw)
+        self.assertTrue(all(89 < call.kwargs["timeout"] <= 90
+                            for call in worker.results.get.call_args_list))
+        finished = speech.finish_speech(raw, "Kokoro Heart", speech.VoiceSettings())
+        self.assertGreater(finished.seconds, 32)
+        self.assertEqual(finished.pcm[speech.LEAD_SAMPLES*2:-speech.TAIL_SAMPLES*2], raw)
+        worker.process.stdin.write.assert_called_once()
+
+    def test_worker_watchdog_stops_after_90_seconds_without_resubmitting(self):
+        import queue
+        from unittest.mock import Mock
+        from verona.agent_speech import SpeechWorker
+        worker = SpeechWorker.__new__(SpeechWorker)
+        worker.label, worker.error = "Local Kokoro", None
+        worker.lock, worker.process = threading.Lock(), Mock()
+        worker.results, worker.close = Mock(), Mock()
+        worker.results.get.side_effect = queue.Empty()
+        with self.assertRaisesRegex(RuntimeError, "exceeded 90 seconds; no speech was retried"):
+            worker._call({"action": "speak"})
+        worker.close.assert_called_once()
+        worker.process.stdin.write.assert_called_once()
+
+    def test_partial_worker_audio_failure_is_not_reused_by_the_next_request(self):
+        from unittest.mock import Mock
+        from verona.agent_speech import SpeechWorker
+        worker = SpeechWorker.__new__(SpeechWorker)
+        worker.label, worker.error = "Local Kokoro", None
+        worker.lock, worker.process = threading.Lock(), Mock()
+        worker.results, worker.close = Mock(), Mock()
+        worker.results.get.side_effect = [{"pcmChunk": "AAAA"}, {"voices": []}]
+        for _ in range(2):
+            with self.assertRaisesRegex(RuntimeError, "incomplete audio"):
+                worker._call({"action": "speak"})
+        worker.close.assert_called_once()
+        worker.process.stdin.write.assert_called_once()
+
+    def test_worker_close_remains_visible_when_its_response_queue_is_full(self):
+        import queue
+        from unittest.mock import Mock
+        from verona.agent_speech import SpeechWorker
+        worker = SpeechWorker.__new__(SpeechWorker)
+        worker.label, worker.error = "Local Kokoro", None
+        worker.lock, worker.closed = threading.Lock(), threading.Event()
+        worker.process, worker.reader = Mock(), Mock()
+        worker.reader.is_alive.return_value = False
+        worker.results = queue.Queue(maxsize=1)
+        worker.results.put({"pcmChunk": "AAAA"})
+        worker.close()
+        with self.assertRaisesRegex(RuntimeError, "worker was closed"):
+            worker._call({"action": "speak"})
+        worker.process.stdin.write.assert_not_called()
+
     def test_unknown_voice_is_not_silently_substituted(self):
         with patch("verona.agent_speech.SpeechWorker") as run:
             with self.assertRaisesRegex(ValueError, "installed"):
@@ -372,6 +437,14 @@ class ClipTests(unittest.TestCase):
         engine.session = Session()
         pcm = np.arange(3000, dtype="<i2").tobytes()
         return engine, speech.Speech(speech.package_pcm(pcm), pcm, "fixture")
+
+    def test_motion_accepts_audio_longer_than_25_seconds_without_truncation(self):
+        engine, _ = self.expression_fixture()
+        pcm = bytes(26 * speech.SAMPLE_RATE * 2)
+        clip = engine.generate(speech.Speech(speech.package_pcm(pcm), pcm, "fixture"))
+        self.assertEqual(clip.metadata["frames"], 26 * 30)
+        self.assertEqual(clip.metadata["duration"], 26)
+        self.assertEqual(len(clip.motion), 26 * 30 * 3 * 3 * 2)
 
     def test_doubles_all_explicit_emotion_deltas_not_neutral_speech(self):
         for expression in ("happy", "sad", "surprised", "angry", "cheekiness",

@@ -16,6 +16,17 @@ Earlier prototype/engineering releases remain available unchanged.
 
 ## Compact head controls
 
+The Manager's **Appearance** section also exposes eyebrow presets/custom shape
+and **Eye glow, 0-200%**. Zero means normal existing eyes, not no eyes.
+**Follow head transparency** fades eyes with the head; **Ignore head
+transparency** preserves visible eye brightness while fading the rest, including
+at 0% head opacity. Creation-time performance mode still enforces its 10% idle/
+100% speech policy and displays that exception. Glow/presets change cosmetics
+only, not voice, inference or expression. Original restores the earlier brows;
+editing a shape slider selects Custom. Controls and per-chat profiles are RAM
+settings, not saved personal baselines. See chapters [09](chapters/09-verona-character-and-waves.md)
+and [10](chapters/10-desktop-overlay-and-gaze.md) for mechanisms and constraints.
+
 The small head tab opens custom glass controls: aligned zoom icons, a labelled
 100%reset, the half-circle opacity slider, overlapping-window **Always on top**,
 **Verona Manager** and a red trash control.
@@ -246,7 +257,7 @@ discovery or authenticated identity. If the real name is unavailable, ask once
 for an approved spoken label; never substitute a client UUID/head/model name.
 Names must be printable single-line1-60character labels containing a letter;
 UUIDs (including embedded ones) are rejected. The complete prefix plus update
-must fit280characters/25seconds; shorten the update, not split/truncate it.
+must fit280characters; shorten the update, not split/truncate it.
 Renaming affects new jobs only. Retain the old inputs for an uncertain current
 ID; a changed speaker is changed input and must not be used to replay a job.
 No manager/head restart or native protocol change is needed. GUI/operator API
@@ -271,8 +282,9 @@ Membership is not readiness: inspect the returned session until ready.
 Each selected head retains at most32clients, eight waiting utterances and one
 active utterance, with one outstanding request/latest result per client.
 FIFO/backpressure is per head; independent heads can still run concurrently.
-Queue/readiness expires at180seconds; active work has a180second budget plus
-up to50seconds cancellation grace. The ordinary CLI wait budget defaults to180.
+Queue/readiness expires at180seconds; active speech has no elapsed-time cutoff.
+Explicit cancellation has up to100seconds cleanup grace. The CLI has no default
+total wait deadline; an explicitly supplied `--timeout` still requests cancellation.
 `shared-say` exits successfully only after native playback ends, not admission.
 Cancel/leave affect only the caller's request. Leave never closes a head,
 including the last client; operator Close requires confirmation for shared
@@ -446,8 +458,8 @@ because source or the skill was updated. Older releases keep their old policy.
 Kokoro supports speed, bass and treble; unsupported pitch/emphasis visibly
 reset to 0/none and become unavailable. API attempts to use them fail, rather
 than pretending to apply them. Facial expression controls remain separate from
-vocal emotion. Keep lines short: the same 280-character/25-second limits and
-45-second synthesis bound apply. Stop discards cancelled output but cannot
+vocal emotion. Requests remain bounded to280characters, with no spoken-duration
+cutoff and a separate90second audio-generation watchdog. Stop discards cancelled output but cannot
 instantly interrupt synchronous inference. Failures never substitute a voice.
 [Research, exact pins, rights and measurements](research/local-voices.md).
 
@@ -719,7 +731,7 @@ the browser does not stop Python. Reopening requires the full local URL printed
 by the terminal, including its private `#` session part; a new server has a new
 URL. Do not share that URL.
 
-Inputs are limited to 280 characters and 25 seconds of padded speech. Generation
+Inputs are limited to280characters, not a fixed spoken duration. Generation
 is offline/precomputed, not streaming. Browser speech/motion stays in RAM;
 reload clears the page; the server retains only its latest successful clip and
 one latest synthesized voice sample. Exact-repeat clips and expression-only
@@ -793,8 +805,8 @@ From another terminal, wait for JSON `"ready": true`, then speak:
 ```
 
 Input is UTF-8 plain text on stdin, not a command-line text argument or a file.
-Use1-280characters including the automatic chat-name prefix, at most25seconds
-of padded speech. Replace `WorkDesk` with the actual sending chat's name.
+Use1-280characters including the automatic chat-name prefix; spoken duration
+has no fixed cutoff. Replace `WorkDesk` with the actual sending chat's name.
 Do not send secrets,
 raw logs or a whole conversation. For long replies, speak a concise summary;
 there is no automatic chunking, queue or transcript reader. Non-ASCII PowerShell
@@ -836,10 +848,10 @@ $job = .\VeronaAgent.cmd status --session work | ConvertFrom-Json
 
 `stop` acknowledges the cancellation request, not completion of cleanup.
 Playback pauses immediately after native delivery; generation stops at its
-next existing batch checkpoint. Synchronous Windows synthesis must return
-before a cancelled result can be discarded; it has a 45-second worker timeout.
-The host stays busy until terminal acknowledgement. `say --timeout 1` through
-`--timeout 600` controls the wait budget (default 180); each control RPC has a
+next existing batch checkpoint. Synchronous Kokoro synthesis must return
+before a cancelled result can be discarded; its generation watchdog is90seconds.
+The host stays busy until terminal acknowledgement. Optional `say --timeout`
+accepts finite seconds of at least1; omitted means no total deadline. Each control RPC has a
 20-second I/O bound. A timeout reports cancellation requested, not completed.
 
 `--id` accepts 32 lowercase hexadecimal characters. Reusing the **current** ID

@@ -1,0 +1,41 @@
+ID: vr-115
+Title: Adjustable eye glow with independent transparency
+Status: DONE
+Milestone: Appearance slider from normal 0% to 200% added glow, and follow/ignore head transparency.
+Dependencies: vr-107
+GitHub: https://github.com/Zanark/Verona/issues/114
+
+Purpose:
+Let the owner adjust eye luminosity while choosing whether head transparency
+also fades the optics.
+
+Tasks:
+- [x] Preserve normal eyes at 0% and implement visible bounded 0-200% glow.
+- [x] Follow or ignore head opacity without another renderer or audio owner.
+- [x] Expose Appearance, Manager and FIFO profile controls.
+- [x] Preserve performance sleep, blinking, occlusion and existing eye patterns.
+- [x] Qualify real pixels/resources and activate through protected refresh.
+
+Acceptance criteria:
+0% adds no glow and preserves the previous default. Follow scales the glow
+with current head opacity; Ignore keeps eye optics bright even at 0% head
+opacity. Performance-mode physical policy wins with an explicit warning.
+No desktop capture, bloom chain, added model or unbounded render-target cache.
+Release independent-opacity render targets when following opacity again.
+This is cosmetic intensity, not calibrated luminance or human acceptance.
+
+Completion evidence:
+Actual Claire/software WebGL: head alpha100/30/0keeps premultiplied eye brightness
+251.827/251.826/251.817while face alpha255/76/0. Four-sample MSAA, retained-size
+reuse, resize deletion, Follow release and full blink occlusion pass.
+Full synthetic graphics/default-pixel regression and physical-policy warning
+fixture pass with no browser/HTTP/network errors. Actual isolated Manager17checks
+and inspected Appearance/actual-mesh captures pass. Technical evidence is not
+owner acceptance or an arbitrary native-GPU guarantee. Protected activation
+completes with both memberships/settings/Heart retained and fresh animated
+speech. Live0-200/follow-ignore schema is confirmed. Source/library/installed
+skills match; earlier failed receipts remain retained.
+
+Completion log:
+- 2026-12-04: Owner specifies normal 0%, maximum 200%, and follow/ignore opacity.
+- 2026-12-04: Qualified actual Claire/policy fixtures, inspected and activated.

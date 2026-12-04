@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .engine import FaceEngine
 from .speech import (
-    MAX_SECONDS, MAX_TEXT, VoiceSettings, installed_voices, preferred_voice, synthesize, validate_text,
+    MAX_TEXT, SYNTHESIS_TIMEOUT_SECONDS, VoiceSettings, installed_voices, preferred_voice, synthesize, validate_text,
 )
 from .local_voices import validate_voice_settings, voice_pack_status
 from .idle_audio import ROUTES as IDLE_SOUND_ROUTES, read_effect
@@ -43,6 +43,8 @@ STATIC = {
     "/face-colors.mjs": ("face-colors.mjs", "text/javascript; charset=utf-8"),
     "/blinking.mjs": ("blinking.mjs", "text/javascript; charset=utf-8"),
     "/facial-features.mjs": ("facial-features.mjs", "text/javascript; charset=utf-8"),
+    "/eyebrows.mjs": ("eyebrows.mjs", "text/javascript; charset=utf-8"),
+    "/eye-opacity.mjs": ("eye-opacity.mjs", "text/javascript; charset=utf-8"),
     "/idle-life.mjs": ("idle-life.mjs", "text/javascript; charset=utf-8"),
     "/idle-sound.mjs": ("idle-sound.mjs", "text/javascript; charset=utf-8"),
     "/performance-mode.mjs": ("performance-mode.mjs", "text/javascript; charset=utf-8"),
@@ -65,12 +67,12 @@ def generation_failure(stage: str, error: Exception) -> dict[str, str]:
     if message == "Speech request was cancelled.":
         return {"error": message, "code": "cancelled", "stage": stage}
     for label in ("Local Kokoro", "Windows speech"):
-        if message == f"{label} exceeded 45 seconds; no speech was retried.":
+        if message == f"{label} exceeded {SYNTHESIS_TIMEOUT_SECONDS} seconds; no speech was retried.":
             return {"error": message, "code": "speech-worker-timeout", "stage": stage}
         if message == f"{label} worker exited; restart the named agent host.":
             return {"error": message, "code": "speech-worker-exited", "stage": stage}
     if re.fullmatch(r"Local Kokoro failed \([A-Za-z]+\)\. Check the voice setup, "
-                    r"use pitch 0/emphasis none and keep speech below 25 seconds; no voice was substituted\.", message):
+                    r"use pitch 0/emphasis none; no voice was substituted\.", message):
         return {"error": message, "code": "local-voice-failed", "stage": stage}
     return {"error": f"Local {stage} failed ({type(error).__name__}). No speech was retried. "
                      "Inspect the Verona terminal before requesting another attempt.",
@@ -221,7 +223,7 @@ class Handler(BaseHTTPRequestHandler):
                     "defaultVoice": state.default_voice,
                     "voicePack": voice_pack_status(),
                     "mesh": state.engine.mesh_metadata,
-                    "limits": {"characters": MAX_TEXT, "seconds": MAX_SECONDS},
+                    "limits": {"characters": MAX_TEXT, "seconds": None},
                     "appearance": state.agent.appearance if state.agent else state.appearance,
                 })
         elif self.path == "/api/mesh":

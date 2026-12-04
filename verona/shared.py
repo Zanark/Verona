@@ -18,7 +18,7 @@ from .speech import validate_text
 TERMINAL = {"completed", "failed", "cancelled", "uncertain"}
 
 
-def apply_profile(dispatch, profile):
+def apply_profile(dispatch, profile, *, restore=False):
     settings = dict(profile["settings"])
     hair = None
     if "hairstyle" in settings:
@@ -28,9 +28,13 @@ def apply_profile(dispatch, profile):
         if type(hair) is not bool:
             raise RuntimeError("Cannot confirm hair visibility before changing hairstyle.")
         settings["hair"] = True
-    order = ("presentation", "appearance", "colors", "hair", "hairstyle", "framing", "neck-depth")
+    order = ("presentation", "appearance", "colors", "hair", "hairstyle", "framing", "neck-depth",
+             "brow-preset")
     keys = [key for key in order if key in settings]
     keys.extend(key for key in settings if key not in order)
+    if restore and "brow-preset" in keys:
+        keys.remove("brow-preset")
+        keys.append("brow-preset")
     for key in keys:
         value = settings[key]
         result = dispatch({"action": "configure", "settings": {key: value}})
@@ -55,7 +59,6 @@ class SharedHead:
     MAX_CLIENTS = 32
     MAX_WAITING = 8
     QUEUE_SECONDS = 180
-    SPEECH_SECONDS = 180
 
     def __init__(self, dispatch):
         self.dispatch = dispatch
@@ -368,6 +371,10 @@ class SharedHead:
                 profile = {**profile, "settings": {key: value for key, value in profile["settings"].items()
                                                  if key != "head-opacity"}}
                 job["profileWarnings"] = ["Creation-time performance policy overrides profile opacity."]
+            if (status.get("appearance", {}).get("performanceMode")
+                    and profile["settings"].get("eye-glow-opacity") == "ignore"):
+                job.setdefault("profileWarnings", []).append(
+                    "Creation-time performance policy also controls eye opacity; ignore is retained but inactive.")
             job["profileStarted"] = bool(profile["settings"] or profile["colors"])
         if job["profileStarted"]:
             apply_profile(self.dispatch, profile)
@@ -378,7 +385,6 @@ class SharedHead:
             payload = job.pop("payload")
             job["dispatched"] = True
         status = self.dispatch({"action": "say", "id": job["nativeId"], **payload})
-        started = time.monotonic()
         cancel_sent = False
         while True:
             if status.get("id") != job["nativeId"]:
@@ -391,13 +397,13 @@ class SharedHead:
                     self._finish(job, status["state"], status.get("error"))
                     return
                 stopping = self.closed
-                cancel = job["cancel"] or time.monotonic() - started >= self.SPEECH_SECONDS
+                cancel = job["cancel"]
                 job["state"] = "cancelling" if cancel or stopping else status["state"]
                 self.condition.notify_all()
             if (cancel or stopping) and not cancel_sent:
                 status = self.dispatch({"action": "cancel", "id": job["nativeId"]})
                 cancel_sent = True
-                cancel_deadline = time.monotonic() + 50
+                cancel_deadline = time.monotonic() + 100
                 continue
             if stopping or (cancel_sent and time.monotonic() >= cancel_deadline):
                 raise AgentError("cancellation-unconfirmed", "Shared cancellation is not confirmed.")

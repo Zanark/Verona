@@ -90,7 +90,7 @@
         Non-neutral expressions need extra local processing; changes apply after Generate face.</p>
       </details>
       <button id="generate" class="primary" type="button" disabled>Generate face</button>
-      <p class="hint">Up to 280 characters / 25 seconds. Generate first, then press Play.
+      <p class="hint">Up to 280 characters, with no spoken-duration cutoff. Generate first, then press Play.
         Speech and motion stay in memory; no transcript history is saved.</p>
       <p id="status" role="status" aria-live="polite">Loading the verified local face...</p>
       <p id="error" role="alert" hidden></p>
@@ -132,10 +132,17 @@
         </select></label>
         <label id="mesh-detail-control" for="mesh-detail" hidden>Mesh detail <output id="mesh-detail-value">5 / 5</output>
           <input id="mesh-detail" type="range" min="1" max="5" step="1" value="5"></label>
-        <label id="eye-glow-control" for="eye-glow" hidden>FaceMesh eye glow <select id="eye-glow">
+        <label id="eye-glow-control" for="eye-glow" hidden>FaceMesh eye pattern <select id="eye-glow">
           <option value="0" selected>Center + rings + spokes (current)</option>
           <option value="1">Center + bright spokes</option><option value="2">Center + bright concentric rings</option>
         </select></label>
+        <label for="eye-glow-strength">Eye glow <output id="eye-glow-strength-value">0% (normal)</output>
+          <input id="eye-glow-strength" aria-label="Eye glow" type="range" min="0" max="200" step="1" value="0"></label>
+        <label for="eye-glow-opacity">Eye transparency <select id="eye-glow-opacity" aria-label="Eye transparency">
+          <option value="follow" selected>Follow head transparency</option>
+          <option value="ignore">Ignore head transparency</option>
+        </select></label>
+        <p id="eye-glow-policy" class="hint" hidden>Performance mode keeps eyes under its 10% idle / 100% speech opacity policy.</p>
         <fieldset id="mesh-colors-control" class="face-colors" hidden disabled>
           <legend>Appearance colors</legend>
           <div class="color-inputs">
@@ -177,6 +184,10 @@
             Live preview; no regeneration. Named desktop sessions retain their colors.</p>
           <p id="appearance-mapping" class="hint"></p>
           <p id="face-colors-error" role="alert" hidden></p>
+        </fieldset>
+        <fieldset id="eyebrow-controls" class="face-colors"><legend>Eyebrow shape</legend>
+          <p class="hint">Presets or custom shapes; live, shared across views. Original restores unchanged model cosmetics.
+            Thickness, length, arch and offsets are cosmetic guides in centimetres, not anatomical calibration.</p>
         </fieldset>
         <label id="pattern-density-control" for="pattern-density" hidden>Pattern density <output id="pattern-density-value">1.0x</output>
           <input id="pattern-density" type="range" min="0.5" max="3" step="0.1" value="1"></label>

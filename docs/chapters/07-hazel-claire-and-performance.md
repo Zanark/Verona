@@ -68,6 +68,45 @@ not update themselves. Archived source snapshots live under
 qualification; no runtime switch activates them. Historical voice reports,
 frozen books and release tags are unchanged.
 
+## Generation time is not speaking time (vr-117)
+
+The previous45second diagnostic measured how long the Kokoro worker spent
+preparing audio. It was never the duration of that audio, although separate
+25second PCM, motion and browser checks also existed. The owner explicitly
+removed every spoken-duration cutoff and selected90seconds as the threshold
+for suspiciously slow Kokoro generation.
+
+`agent_speech.SpeechWorker._call` now uses one90second deadline for the complete
+generation response, not90seconds per transport chunk. `local_voice_worker.main`
+emits at most49,152raw PCM bytes per JSON message and a final completion marker;
+the one-message parent queue supplies backpressure. Concatenation reconstructs
+the complete RAM-only audio. A malformed partial response poisons/closes the
+worker rather than letting a later request consume stale audio. No retry,
+saved audio, fallback voice or hidden utterance splitting is introduced.
+
+`speech.finish_speech`, `engine.FaceEngine.generate` and
+`agent-player.startAgent` no longer reject long audio. Playback finishes on the
+actual audio `ended` event or an explicit failure/cancellation, not a fixed35second
+timer. `SharedHead._play` no longer expires active speech; CLI `say`/`shared-say`
+have no default total deadline. Optional finite `--timeout` remains an explicit
+caller cancellation budget. Metadata loading, individual RPCs, queue readiness
+(180seconds), queue capacity and cancellation confirmation (100seconds) retain
+their separate safeguards. The280character input bound is unchanged.
+
+This removes a policy cutoff, not physical memory/compute limits. PCM, motion
+frame count, model preparation and GPU storage grow with clip length; a real
+resource/device error remains explicit. Qualification covers32second PCM
+transport/padding,26second complete mocked motion, and125second synthetic
+playback advanced beyond1,000seconds of simulated time without cancellation.
+It does not establish unlimited-length real-world performance.
+
+An isolated CPU timing probe on December4 used an otherwise unused, exclusively
+locked Kokoro Bella style, fixed public-safe lines and no playback or motion:
+cold synthesis9.530seconds for2.436seconds of padded audio; warm synthesis
+3.077seconds for2.287seconds. Audio remained in RAM and the probe released its
+voice/worker. This did not reproduce Arlo's earlier45second failure, does not
+identify that failure's cause, and is not an Arlo latency or listening guarantee.
+
 ## Measured idle performance mode (vr-73)
 
 These are historical vr-73 measurements. vr-74 keeps the same sleep/render

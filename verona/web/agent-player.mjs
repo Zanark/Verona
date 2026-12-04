@@ -14,7 +14,7 @@ function waitForAudio(audio, event, signal, milliseconds) {
     audio.addEventListener(event, done, { once: true });
     audio.addEventListener("error", failed, { once: true });
     signal.addEventListener("abort", aborted, { once: true });
-    timer = setTimeout(() => finish(new Error(`Native audio ${event} timed out.`)), milliseconds);
+    if (milliseconds !== undefined) timer = setTimeout(() => finish(new Error(`Native audio ${event} timed out.`)), milliseconds);
     if (signal.aborted) aborted();
     else if (event === "loadedmetadata" && audio.readyState >= 1) done();
   });
@@ -64,10 +64,10 @@ export async function startAgent(desktop, prepare, lock, failure, playback = nul
       lock(true);
       if (job.cancelled) throw new Error("Speech cancelled.");
       await waitForAudio(job.audio, "loadedmetadata", job.controller.signal, 15000);
-      if (!Number.isFinite(job.audio.duration) || job.audio.duration <= 0 || job.audio.duration > 25) {
+      if (!Number.isFinite(job.audio.duration) || job.audio.duration <= 0) {
         throw new Error("Native speech duration is invalid.");
       }
-      const ended = waitForAudio(job.audio, "ended", job.controller.signal, 35000);
+      const ended = waitForAudio(job.audio, "ended", job.controller.signal);
       // Attach rejection handling before play(), which can itself fail.
       ended.catch(() => {});
       if (playback) await playback.play(job.audio, job.controller.signal);

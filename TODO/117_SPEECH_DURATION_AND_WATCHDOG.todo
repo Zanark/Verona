@@ -1,0 +1,42 @@
+ID: vr-117
+Title: Uncapped spoken duration and a separate Kokoro generation watchdog
+Status: DONE
+Milestone: No clip/playback-duration cutoff; diagnose synthesis taking over 90 seconds.
+Dependencies: vr-99, vr-105
+GitHub: https://github.com/Zanark/Verona/issues/115
+Project: https://github.com/users/Zanark/projects/15
+
+Purpose:
+Separate time spent preparing audio from how long the finished voice speaks.
+
+Tasks:
+- [x] Remove 25-second PCM/model/player checks and fixed playback cancellation.
+- [x] Preserve bounded IPC messages while transporting longer audio.
+- [x] Use a 90-second Kokoro generation watchdog without speech retry.
+- [x] Remove default total CLI and active-FIFO deadlines; retain explicit cancellation.
+- [x] Qualify long synthetic clips, watchdogs, cancellation and refreshed real speech.
+- [x] Update documentation/skill; final issue/Project readback is in the tracking mapping.
+
+Acceptance criteria:
+Finite positive audio plays until its real ended event, regardless of duration.
+Long PCM reaches the motion engine without truncation. Kokoro preparation has
+a separate 90-second diagnostic watchdog, not a playback-duration limit.
+Keep existing text/request bounds, one current clip, FIFO capacity/queue-wait
+expiry, ownership, explicit Stop and no automatic speech replay.
+
+Completion evidence:
+Isolated full Python suite236passes. Native-player tests5pass, including125second
+fake audio and simulated elapsed time over1,000seconds.32second PCM transport/
+padding and26second mocked motion preserve the full result. Watchdog/partial
+response tests verify no mutation replay. Real isolated Kokoro Bella cold9.530s/
+warm3.077s synthesis; respective audio2.436s/2.287s, RAM-only/no playback.
+Arlo's prior45second failure was not reproduced or causally diagnosed.
+Protected activation preserves both memberships/current settings and Kokoro
+Heart, completing fresh animated qualification and this chat's neutral FIFO
+catch-up.32.007s-to-playback/45.749s-total are combined preparation/end-to-end,
+not isolated synthesis. No active Spotify session existed; current20%preserved.
+
+Completion log:
+- 2026-12-04: Owner distinguishes unlimited spoken-clip duration from suspected
+  abnormal Kokoro generation taking more than 90 seconds.
+- 2026-12-04: Complete candidate qualification and protected live activation.

@@ -75,3 +75,20 @@ test("autoplay/device failure is failed, never a success-shaped fallback", async
   assert.match(d.results[0].error, /fixture output unavailable/);
   assert.equal(errors.length, 1);
 });
+
+test("long speech has no duration cap or elapsed playback timer", async t => {
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const d=desktop(),audio=new Audio();
+  audio.duration=125;
+  await startAgent(d,async()=>({audio,cache:{}}),()=>{},assert.fail);
+  const task=d.receive(message);
+  await new Promise(setImmediate);
+  assert.deepEqual(d.results.map(value=>value.state),["playing"]);
+  t.mock.timers.tick(1_000_000);
+  await new Promise(setImmediate);
+  assert.equal(audio.paused,false);
+  assert.deepEqual(d.results.map(value=>value.state),["playing"]);
+  audio.dispatchEvent(new Event("ended"));
+  await task;
+  assert.deepEqual(d.results.map(value=>value.state),["playing","completed"]);
+});

@@ -281,6 +281,44 @@ app.whenReady().then(async()=>{
     assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
     await capture(`manager-${width}.png`);
   }
+  window.setContentSize(1280,1000);
+  await evaluate(`(async()=>{
+    const head=managerTest.heads.find(head=>head.session==="qual-b");
+    head.controls.push(
+      {id:"eye-glow-strength",label:"Eye glow",type:"range",value:"0",min:"0",max:"200",step:"1"},
+      {id:"eye-glow-opacity",label:"Eye transparency",type:"select-one",value:"follow",
+        options:[{label:"Follow head transparency",value:"follow"},{label:"Ignore head transparency",value:"ignore"}]},
+      {id:"brow-preset",label:"Eyebrow style",type:"select-one",value:"original",
+        options:[{label:"Original",value:"original"},{label:"Bold straight",value:"bold"}]});
+    await managerTest.refresh();
+  })()`);
+  assert.deepEqual((await rows("appearance-controls")).map(row=>row.label),
+    ["Eye glow: 0% (normal)","Eye transparency","Eyebrow style"]);
+  assert.equal(await evaluate(`document.querySelector("#appearance-controls").closest("details").id`),"appearance-panel");
+  await evaluate(`(async()=>{
+    window.glowInput=document.querySelector("#appearance-controls input");
+    glowInput.focus();glowInput.value="175";glowInput.dispatchEvent(new Event("input"));
+    await managerTest.refresh();
+  })()`);
+  assert.equal(await evaluate(`document.querySelector("#appearance-controls input")===glowInput&&glowInput.value==="175"`),true);
+  await evaluate(`glowInput.dispatchEvent(new Event("change"))`);
+  await waitFor(`managerTest.heads.find(head=>head.session==="qual-b").controls.find(c=>c.id==="eye-glow-strength").value==="175"`,"glow save");
+  await waitFor(`document.querySelector("#appearance-controls span").textContent==="Eye glow: 175%"`,"confirmed glow label");
+  await evaluate(`{
+    const select=document.querySelector("#appearance-controls select");
+    select.value="ignore";select.dispatchEvent(new Event("change"));
+  }`);
+  await waitFor(`managerTest.heads.find(head=>head.session==="qual-b").controls.find(c=>c.id==="eye-glow-opacity").value==="ignore"`,"opacity policy save");
+  assert.deepEqual(await evaluate(`managerTest.calls.filter(call=>call.action==="settings"&&
+    Object.keys(call.settings).some(id=>id.startsWith("eye-glow"))).map(call=>call.settings)`),
+    [{"eye-glow-strength":"175"},{"eye-glow-opacity":"ignore"}]);
+  await evaluate(`document.getElementById("appearance-panel").scrollIntoView()`);
+  await capture("manager-appearance.png");
+  window.setContentSize(360,920);
+  assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
+  await evaluate(`managerTest.choose(null)`);
+  assert.equal((await rows("appearance-controls")).length,0);
+  report.checks.push("Appearance contains live 0-200% glow, follow/ignore and brows; polling preserves focused drafts, each change sends one selected-head mutation, and no stale controls remain on creation.");
   await evaluate(`(async()=>{managerTest.heads.splice(0);await managerTest.refresh();})()`);
   assert.equal(await evaluate(`document.getElementById("empty-sessions").textContent`),"No heads yet. Create your first session.");
   await evaluate(`(async()=>{managerTest.transport.offline=true;await managerTest.refresh();})()`);

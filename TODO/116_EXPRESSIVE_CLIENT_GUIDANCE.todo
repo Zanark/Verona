@@ -1,0 +1,38 @@
+ID: vr-116
+Title: Let message and situation determine facial expressions in client speech
+Status: DONE
+Milestone: Use justified expressions, never a technical feature demonstration.
+Dependencies: vr-99, vr-105, vr-115
+GitHub: https://github.com/Zanark/Verona/issues/116
+Project: https://github.com/users/Zanark/projects/15
+
+Purpose:
+Address rarely used expressions without forcing them. The owner rejected
+cheekiness on a plain technical update: message and situation must determine
+the expression. Distinguish facial conditioning from unsupported vocal emotion.
+
+Tasks:
+- [x] Verify CLI defaults and actual expression support.
+- [x] Replace demonstration-oriented advice with context-authoritative guidance.
+- [x] Complete glow qualification/activation before starting this correction.
+- [x] Update and verify source, library and installed operating skills.
+- [x] Document limits; final issue/Project readback is in the tracking mapping.
+
+Acceptance criteria:
+Guidance encourages justified context-fitting expressions, not compulsory
+emotions, demonstrations, quotas, randomness or inferred user feelings.
+Keep neutral for technical facts and voice-only; preserve voice, queue and IDs.
+Existing chats are not claimed to have reloaded merely because skill files changed.
+
+Completion evidence:
+verona.agent defaults remain neutral/intensity0.35. The earlier completed
+cheekiness demonstration was explicitly rejected as inappropriate by the owner;
+completion did not establish correctness or acceptance. Corrected skill guidance
+follows actual glow activation and a fresh neutral FIFO catch-up. Source/library/
+installed skill bytes match after conflict-safe baseline inspection. The same
+issue/Project identities are retained; no host reload/adoption claim.
+
+Completion log:
+- 2026-12-04: Owner asks why clients rarely use expressions, especially cheekiness.
+- 2026-12-04: Owner corrects the technical demonstration and orders glow first.
+- 2026-12-04: Corrected and synchronised guidance after qualified glow activation.

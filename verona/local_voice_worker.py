@@ -5,7 +5,7 @@ import json
 import sys
 
 from .local_voices import MODEL_ROOT, validate_voice_settings, verify_assets, voice_metadata
-from .speech import MAX_SECONDS, SAMPLE_RATE, VoiceSettings, validate_text
+from .speech import SAMPLE_RATE, VoiceSettings, validate_text
 
 
 class LocalSynthesizer:
@@ -39,8 +39,6 @@ class LocalSynthesizer:
         if (rate != 24000 or audio.ndim != 1 or not len(audio)
                 or not np.isfinite(audio).all()):
             raise RuntimeError("Local neural voice returned invalid audio.")
-        if len(audio) > MAX_SECONDS * rate:
-            raise ValueError("Local speech exceeds 25 seconds; shorten the text or increase speed.")
         audio = soxr.resample(audio, rate, SAMPLE_RATE, quality="HQ")
         return np.rint(np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes()
 
@@ -61,13 +59,17 @@ def main():
             if request.get("action") == "voices":
                 result = {"voices": voice_metadata()}
             elif request.get("action") == "speak":
-                result = {"pcm": base64.b64encode(synth.synthesize(request)).decode("ascii")}
+                raw = synth.synthesize(request)
+                for offset in range(0, len(raw), 49152):
+                    print(json.dumps({"pcmChunk": base64.b64encode(raw[offset:offset+49152]).decode("ascii")}),
+                          flush=True)
+                result = {"pcmComplete": True}
             else:
                 raise ValueError("Unsupported local voice action.")
         except (ValueError, RuntimeError, OSError, ImportError) as error:
             # Third-party exceptions can contain the input text; never echo it.
             result = {"error": f"Local Kokoro failed ({type(error).__name__}). Check the voice setup, "
-                      "use pitch 0/emphasis none and keep speech below 25 seconds; no voice was substituted."}
+                      "use pitch 0/emphasis none; no voice was substituted."}
         print(json.dumps(result), flush=True)
 
 

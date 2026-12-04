@@ -1,5 +1,37 @@
 # 09 - Designing Verona without replacing the speech system
 
+## Eyebrows are a bounded paint shape, not a new rig (vr-114)
+
+`eyebrows.mjs:attachEyebrows` adds Original, Natural sweep, Bold straight, Fine
+high arch, Angular lift, Soft downturned and Custom. Original retains the
+previous presentation-specific paint formula; it is not an approximation of
+that formula using the new sliders. Named alternatives fill nine bounded
+controls: thickness, length, arch, outer angle, height, inner spacing, taper,
+arch position and angularity. Changing one selects Custom. Selecting a named
+preset deliberately replaces its shape fields, but never its color or voice.
+
+The fragment mask evaluates rest-space position. A smooth/triangular arch
+interpolates around the selected peak, with a linear outer angle and tapered
+width. Height/spacing position it; surface/depth gates keep paint on the face.
+The same small cached uniform array serves the shared renderer's four views
+and model-aligned heads. No new vertices, neural inference, per-frame fitting
+or unbounded preset cache is involved. These are cosmetic approximations, not
+animated eyebrow joints or anatomical acceptance.
+
+The Manager groups these controls under Appearance. Agents discover `brow-*`
+IDs and may choose the supplied presets or bounded custom values in sparse
+FIFO profiles. `shared.apply_profile` applies a preset **before** explicit
+custom overrides, regardless of JSON key order. Snapshot restoration is
+different: replaying numeric inputs selects Custom, so protected replacement
+and full recommission restore the saved preset **last**. Otherwise even an
+Original snapshot could accidentally enable the custom paint path.
+
+Isolated checks cover exact Original pixels, different preset images in all
+four presentations, all nine live fields, no geometry uploads/shader compiles
+on preset changes and validated profile snapshots. The actual Claire v2.3.1
+15,375-vertex mesh is also exercised in isolated Edge; this is not visual
+acceptance of every head or a new trained identity.
+
 ## Reference-guided fades and a curated named gallery (vr-96/97)
 
 The owner rejects the previous men cuts and supplies a textured/coily top with

@@ -224,8 +224,8 @@ class FaceEngine:
         condition = expression_condition(self.condition, expression, intensity)
         amplify = not np.array_equal(condition, self.condition)
         samples = np.frombuffer(speech.pcm, dtype="<i2").astype(np.float32) / 32768
-        if not 0 < len(samples) <= 25 * SAMPLE_RATE:
-            raise ValueError("Speech must contain 0-25 seconds of mono PCM.")
+        if not len(samples):
+            raise ValueError("Speech must contain nonempty mono PCM.")
         frames = (len(samples) * FRAME_RATE + SAMPLE_RATE - 1) // SAMPLE_RATE
         started = time.perf_counter()
         motion = bytearray()

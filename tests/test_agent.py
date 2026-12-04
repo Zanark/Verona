@@ -20,6 +20,43 @@ from verona.speech import Speech, package_pcm
 
 
 class AgentSpeechAttributionTests(unittest.TestCase):
+    def test_long_playback_waits_by_default_and_accepts_explicit_large_budgets(self):
+        for command, selector in (("say", "--session"), ("shared-say", "--client")):
+            for options in ([], ["--timeout", "1200"]):
+                playing = {"state": "playing", "version": 1}
+                completed = {"state": "completed", "version": 2}
+                with (self.subTest(command=command, options=options),
+                      patch("sys.argv", ["agent", command, selector, "b" * 32,
+                                         "--speaker", "BookMaker", "--id", "a" * 32, *options]),
+                      patch("sys.stdin", io.TextIOWrapper(io.BytesIO(b"An update."), encoding="utf-8")),
+                      patch("verona.agent.read_descriptor", return_value={"fixture": True}),
+                      patch("verona.agent.shared_client", return_value={"client": "b" * 32}),
+                      patch("verona.agent.time.monotonic", side_effect=[0, 1000, 1001]),
+                      patch("verona.agent.call", side_effect=[
+                          playing, {"request": completed} if command == "shared-say" else completed]) as request,
+                      patch("builtins.print")):
+                    main()
+                self.assertEqual([call.args[1]["action"] for call in request.call_args_list],
+                                 [command, "shared-status" if command == "shared-say" else "wait"])
+
+    def test_explicit_wait_deadline_still_cancels_only_its_request(self):
+        for command, selector in (("say", "--session"), ("shared-say", "--client")):
+            with (self.subTest(command=command),
+                  patch("sys.argv", ["agent", command, selector, "b" * 32,
+                                     "--speaker", "BookMaker", "--id", "a" * 32, "--timeout", "1"]),
+                  patch("sys.stdin", io.TextIOWrapper(io.BytesIO(b"An update."), encoding="utf-8")),
+                  patch("verona.agent.read_descriptor", return_value={"fixture": True}),
+                  patch("verona.agent.shared_client", return_value={"client": "b" * 32}),
+                  patch("verona.agent.time.monotonic", side_effect=[0, 2]),
+                  patch("verona.agent.call", side_effect=[{"state": "playing", "version": 1},
+                                                         {"state": "cancelling"}]) as request,
+                  patch("sys.stderr", new_callable=io.StringIO),
+                  self.assertRaises(SystemExit)):
+                main()
+            self.assertEqual(request.call_args.args[1]["action"],
+                             "shared-stop" if command == "shared-say" else "cancel")
+            self.assertEqual(request.call_args.args[1]["id"], "a" * 32)
+
     def test_readable_name_is_part_of_the_same_bounded_utterance(self):
         prefix = "From WorkDesk. "
         self.assertEqual(attributed_speech(" WorkDesk ", b"\xef\xbb\xbfThe build is ready.\r\n"),

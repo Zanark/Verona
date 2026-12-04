@@ -17,6 +17,9 @@ PROFILE_CONTROLS = frozenset({
     "pattern-density", "pattern-gap", "neck-depth", "edges", "points", "hair",
     "hairstyle", "tilt", "yaw", "roll", "zoom", "head-opacity", "follow-eyes",
     "cursor-mode", "natural-blink", "idle-life", "sideways-cheekiness", "cheekiness-pull",
+    "brow-preset", "brow-thickness", "brow-length", "brow-arch", "brow-angle",
+    "brow-height", "brow-spacing", "brow-taper", "brow-peak", "brow-angularity",
+    "eye-glow-strength", "eye-glow-opacity",
 })
 EXPRESSIONS = {
     "neutral": None, "happy": 6, "sad": 9, "surprised": 0, "angry": 1,

@@ -3,6 +3,7 @@
 import argparse
 import http.client
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -333,7 +334,8 @@ def main() -> None:
         command.add_argument("--intensity", type=float, default=.35)
         command.add_argument("--gain", type=int, choices=(2, 4), default=4)
         command.add_argument("--voice-only", action="store_true", help="Skip neural motion explicitly.")
-        command.add_argument("--timeout", type=float, default=180, help="Total wait budget, 1-600 seconds.")
+        command.add_argument("--timeout", type=float,
+                             help="Optional total wait budget in seconds (at least 1); default waits for completion.")
 
     for name in ("join", "shared-status", "shared-say", "shared-stop", "shared-profile",
                  "shared-recreate", "shared-watch", "shared-event-ack", "leave"):
@@ -399,8 +401,8 @@ def main() -> None:
             from .maintenance import ensure_available
             ensure_available()
         if args.command in ("say", "shared-say"):
-            if not 1 <= args.timeout <= 600:
-                raise ValueError("Speech wait budget must be 1-600 seconds.")
+            if args.timeout is not None and (not math.isfinite(args.timeout) or args.timeout < 1):
+                raise ValueError("An explicit speech wait budget must be finite and at least 1 second.")
             text = attributed_speech(args.speaker, sys.stdin.buffer.read(8193))
         if args.command == "open-manager":
             import webbrowser
@@ -475,12 +477,12 @@ def main() -> None:
                     result = call(manager, payload)
                     while result["state"] not in ("completed", "failed", "cancelled", "uncertain"):
                         pause = min(150, max(0, result.get("replacementPauseSeconds", 0)))
-                        remaining = args.timeout + pause - (time.monotonic() - started)
-                        if remaining <= 0:
+                        remaining = None if args.timeout is None else args.timeout + pause - (time.monotonic() - started)
+                        if remaining is not None and remaining <= 0:
                             call(manager, {"action": "shared-stop", **identity, "id": args.id})
                             raise RuntimeError("Shared wait timed out; own cancellation requested, not completion.")
                         result = call(manager, {"action": "shared-status", **identity,
-                                               "id": args.id, "seconds": min(10, remaining)})["request"]
+                                               "id": args.id, "seconds": 10 if remaining is None else min(10, remaining)})["request"]
                 except KeyboardInterrupt:
                     call(manager, {"action": "shared-stop", **identity, "id": args.id})
                     raise RuntimeError("Interrupted; only this client's request was cancelled.") from None
@@ -565,13 +567,13 @@ def main() -> None:
                     "mode": "voice" if args.voice_only else "face",
                 })
                 while result["state"] not in ("completed", "failed", "cancelled"):
-                    remaining = args.timeout - (time.monotonic() - started)
-                    if remaining <= 0:
+                    remaining = None if args.timeout is None else args.timeout - (time.monotonic() - started)
+                    if remaining is not None and remaining <= 0:
                         call(descriptor, {"action": "cancel", "id": args.id})
                         raise RuntimeError("Speech wait timed out; cancellation requested, not completion.")
                     result = call(descriptor, {"action": "wait", "id": args.id,
                                                "version": result["version"],
-                                               "seconds": min(10, remaining)})
+                                               "seconds": 10 if remaining is None else min(10, remaining)})
             except KeyboardInterrupt:
                 call(descriptor, {"action": "cancel", "id": args.id})
                 raise RuntimeError("Interrupted; cancellation requested for this speech only.") from None

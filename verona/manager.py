@@ -284,7 +284,7 @@ class SessionManager:
             time.sleep(.1)
         if target["performanceMode"]:
             saved["settings"].pop("head-opacity", None)
-        apply_profile(lambda request: self._broker_call(name, request), saved)
+        apply_profile(lambda request: self._broker_call(name, request), saved, restore=True)
 
     def _new_shared_head(self, options):
         from .maintenance import retired_names

@@ -1,0 +1,42 @@
+ID: vr-114
+Title: Distinct eyebrow presets and per-chat custom shapes
+Status: DONE
+Milestone: Bounded live eyebrow shaping across all six models and four views.
+Dependencies: vr-107
+GitHub: https://github.com/Zanark/Verona/issues/113
+
+Purpose:
+Allow the operator and opted-in agents to choose distinctive eyebrow presets
+or customise thickness, length, arch, angle, height, spacing, taper and shape.
+
+Tasks:
+- [x] Preserve the Original appearance and introduce distinct rendered presets.
+- [x] Expose live Appearance and discoverable Manager/agent controls.
+- [x] Apply per-client shapes through ordinary FIFO profile snapshots.
+- [x] Qualify pixels, validation, defaults, resources and protected activation.
+- [x] Update chapters, skill and development journal; project readback below.
+
+Acceptance criteria:
+Original restores the previous cosmetics. Presets visibly differ; changing
+an individual field switches to Custom. Custom fields are bounded, live and
+shared across presentations without inference, motion edits or geometry rebuild.
+Profiles apply the preset before custom overrides regardless of JSON key order.
+Keep current voice, queue, clients, colours and physical-head policies.
+No anatomical accuracy, human approval or automatic eyebrow animation claim.
+
+Completion evidence:
+Full isolated Python suite236passes. Actual Claire v2.3.1mesh and synthetic
+geometry cover five distinct authored presets, nine custom fields and all four
+presentations; Original restores exact pixels. Full graphics regression preserves
+legacy default pixel hashes. Actual isolated Electron Manager17checks pass;
+Appearance capture and20image actual-mesh contact sheet inspected.
+Snapshot restoration applies the saved preset last; regular profiles apply it
+before explicit numbers. Protected activation retains Heart/current settings
+and both joined memberships. Fresh animated Arlo qualification and neutral
+FIFO catch-up complete; actual live schema exposes the preset/nine fields.
+Source/library/installed skills match; final issue/Project readback is recorded
+by the tracking mapping, independently of implementation/human acceptance.
+
+Completion log:
+- 2026-12-04: Owner requests full eyebrow customisation and agent freedom.
+- 2026-12-04: Qualified and activated through original-owner exit barrier.

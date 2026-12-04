@@ -2,14 +2,35 @@
 
 ## Scope and startup
 
-The owner preauthorizes future qualified development refreshes of the affected,
-explicitly selected managed head without asking again. Use a fresh retained
-operation ID and protected logical replacement with the SAME model/performance/
-mouth policy. Finish active speech and preserve name, broker, clients, FIFO,
-selected voice, colors and available controls. Inspect failures, never replay.
-This is not permission to restart the manager, change creation-only choices,
-adopt unknown owners, refresh unrelated heads or recover a manually closed head.
+The owner preauthorizes qualified development refreshes of Arlo AND its Manager
+without asking again. Use a fresh retained operation ID and protected logical
+replacement or the full recommission protocol, with the SAME model/performance/
+mouth policy. Finish active speech, safely drain/fence a full recommission, and
+preserve name, clients, profiles, selected voice, colors and available controls.
+Protected head replacement retains its broker/FIFO; full recommission restores
+captured membership centrally, never old jobs. Inspect failures, never replay.
+This is not permission to change creation-only choices, adopt unknown owners,
+refresh unrelated heads or recover a manually closed head.
 Placement, current clips and inactive view caches still cannot be preserved.
+
+vr-117 removes clip/playback-duration policy limits, not the280character request
+bound or physical resource limits. Kokoro generation has one90second watchdog,
+never a speech retry. Keep bounded chunk IPC, explicit cancellation/errors,
+queue wait/capacity and owned teardown. Active FIFO speech and the default CLI
+wait have no elapsed cutoff; an explicit finite --timeout still cancels.
+
+vr-114/115 add agent-selectable brow presets and nine custom shape fields,
+plus0-200%additional eye glow (0preserves normal eyes) in Manager Appearance.
+Follow uses head alpha; Ignore preserves visible-eye brightness even at zero
+head alpha, retaining blink/depth occlusion. Physical performance opacity wins
+with a warning. Profiles apply presets before numeric overrides; snapshot
+restoration reapplies the saved preset last. Release optional composition/MSAA
+targets on resize/Follow; no inference, desktop capture or bloom pyramid.
+
+vr-116 requires the actual message and situation to determine facial expression.
+Technical progress normally stays neutral; never force cheekiness, demos,
+quotas or inferred feelings to showcase the controls. Facial conditioning is
+not Kokoro emotional prosody. Source skill edits do not reload other hosts.
 
 vr-111 ducks only desktop Spotify to an absolute10%by default during actual native speech.
 One saved Manager-only universal percentage applies to all heads and current

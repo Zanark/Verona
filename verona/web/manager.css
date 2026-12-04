@@ -72,12 +72,12 @@ summary { cursor: pointer; min-height: 32px; padding: 5px 0; }
 #error:empty { display: none; }
 .surface { margin-bottom: 20px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
 .surface h3+p { margin-top: 6px; }
-.form-grid, #palette, #controls, #readonly-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 18px 24px; }
+.form-grid, #palette, #controls, #appearance-controls, #readonly-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 18px 24px; }
 .form-grid { margin: 22px 0; }
 label { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 14px; }
 small, .control-hint { display: block; font-size: 12px; font-weight: 400; line-height: 1.5; }
-#controls, #readonly-controls { margin-top: 20px; }
-#controls>label>span, #readonly-controls>label>span { text-transform: capitalize; }
+#controls, #appearance-controls, #readonly-controls { margin-top: 20px; }
+#controls>label>span, #appearance-controls>label>span, #readonly-controls>label>span { text-transform: capitalize; }
 #readonly-controls input[readonly] { background: transparent; border-style: dashed; color: var(--muted); }
 .control-hint { color: var(--muted); }
 .readonly-section { background: transparent; }

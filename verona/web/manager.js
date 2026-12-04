@@ -126,14 +126,14 @@ function showControls(session) {
   const controls=session.controls||[];
   const signature=JSON.stringify([session.session,session.appearance,Boolean(session.ready),controls]);
   const availability=JSON.stringify([Boolean(session.ready),controls.map(spec=>[spec.id,Boolean(spec.disabled)])]);
-  const editing=$("controls").contains(document.activeElement)
+  const editing=[$("controls"),$("appearance-controls")].some(area=>area.contains(document.activeElement))
     && $("controls").dataset.session===session.session
     && $("controls").dataset.availability===availability;
   if(signature===controlSignature || editing) return;
   controlSignature=signature;
   $("controls").dataset.session=session.session;
   $("controls").dataset.availability=availability;
-  $("controls").replaceChildren();$("readonly-controls").replaceChildren();
+  $("controls").replaceChildren();$("appearance-controls").replaceChildren();$("readonly-controls").replaceChildren();
   const model=session.appearance?.model;
   const variant=[...$("model").options].find(option=>option.value===model)?.textContent||model||"Unknown";
   for(const [name,value] of [["Session name",session.session],["Head variant",variant],
@@ -154,6 +154,10 @@ function showControls(session) {
       const option=new Option(item.label,item.value);option.disabled=item.disabled;input.add(option);
     } else {input.type=spec.type;if(spec.min)input.min=spec.min;if(spec.max)input.max=spec.max;if(spec.step)input.step=spec.step;}
     if(spec.type==="checkbox")input.checked=spec.value;else input.value=spec.value;
+    if(spec.id==="eye-glow-strength") {
+      const describe=()=>{title.textContent=`${spec.label}: ${input.value}%${input.value==="0"?" (normal)":""}`;};
+      input.addEventListener("input",describe);describe();
+    }
     input.disabled=spec.disabled||!session.ready;
     if(!input.disabled) input.addEventListener("change",async()=>{
       const name=selected;input.disabled=true;
@@ -167,7 +171,10 @@ function showControls(session) {
         session.ready?"Currently unavailable for this head's mode or activity. Not necessarily fixed at creation.":
         "Currently unavailable: this head is not ready.";
       label.append(hint);$("readonly-controls").append(label);
-    } else {$("controls").append(label);editable++;}
+    } else {
+      const appearance=spec.id.startsWith("brow-")||spec.id.startsWith("eye-glow");
+      $(appearance?"appearance-controls":"controls").append(label);editable++;
+    }
   }
   $("no-editable").hidden=editable>0;
 }
@@ -220,6 +227,7 @@ function display() {
   $("colors").disabled=Boolean(selected)&&(!session?.ready||!available);
   if(session&&!editingColors)syncColors(session.appearance?.colors);
   if(session)showControls({...session,ready:Boolean(session.ready)&&available});
+  else $("appearance-controls").replaceChildren();
   $("speak").disabled=Boolean(session?.sharing)||!available||pending.has("speak")||!session?.ready||["generating","playing","cancelling"].includes(session.state);
   $("cancel").disabled=Boolean(session?.sharing)||pending.has("cancel")||!session?.id||!["generating","playing","cancelling"].includes(session.state);
   $("close").disabled=!available||pending.has("close")||!session?.ready;

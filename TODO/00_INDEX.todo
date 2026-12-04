@@ -1,6 +1,10 @@
 Verona workstream index
 
 Stable ID | File | Status | Outcome
+vr-117 | 117_SPEECH_DURATION_AND_WATCHDOG.todo | DONE | No spoken-duration cap; separate90sKokoro watchdog; qualified and active
+vr-116 | 116_EXPRESSIVE_CLIENT_GUIDANCE.todo | DONE | Context-authoritative expressions; corrected skills after glow activation
+vr-115 | 115_EYE_GLOW.todo | DONE | Normal0%-200%glow, independent eye opacity, bounded4xMSAA; qualified and active
+vr-114 | 114_EYEBROW_CUSTOMISATION.todo | DONE | Five alternatives/nine fields, FIFO profiles and preset-aware restore; qualified and active
 vr-113 | 113_HEAD_RECOMMISSION_EVENTS.todo | BLOCKED | Automatic enrollment/central recovery live; legacy existing-chat zero-prompt host delivery unresolved
 vr-112 | 112_IMMERSIVE_ERROR_ROUTING.todo | DONE | Controls-only diagnostics and popup cancellation qualified and activated through authorised Arlo refresh
 vr-111 | 111_SPOTIFY_SPEECH_DUCKING.todo | DONE | Universal Manager-only10%default; actual Kokoro speech and Spotify1->.1->1 verified

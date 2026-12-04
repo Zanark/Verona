@@ -264,7 +264,7 @@ class LocalServerTests(unittest.TestCase):
         self.assertIsNone(self.state.clip)
 
     def test_synthesis_timeout_is_actionable_without_retry(self):
-        message = "Local Kokoro exceeded 45 seconds; no speech was retried."
+        message = "Local Kokoro exceeded 90 seconds; no speech was retried."
         with patch("verona.server.synthesize", side_effect=RuntimeError(message)) as synth:
             status, _, body = self.request("POST", "/api/generate", self.payload())
         self.assertEqual(status, 503)

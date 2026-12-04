@@ -15,7 +15,7 @@ from verona.agent import (AgentError, attributed_speech, manager_path, private_d
 from verona.agent_host import AgentBridge
 from verona.manager import ManagerHandler, SessionManager
 from verona.server import LocalServer, State
-from verona.shared import SharedHead
+from verona.shared import SharedHead, apply_profile
 
 
 SPEECH = {"text": "A fixture sentence.", "voice": None, "expression": "neutral",
@@ -124,6 +124,18 @@ class SharedTests(unittest.TestCase):
         self.assertEqual(self.shared.submit(self.a, self.ta, identifier, first)["state"], "completed")
         self.assertEqual(len(self.head.started), 2)
         self.assertEqual(self.head.spoken, [first["text"], second["text"]])
+
+    def test_active_speech_has_no_fixed_elapsed_time_cutoff(self):
+        self.submit(self.a, self.ta, "1" * 32)
+        until(lambda: self.shared.status(self.a, self.ta)["request"]["state"] == "playing")
+        clock = time.monotonic
+        with patch("verona.shared.time.monotonic", side_effect=lambda:
+                   clock() + (1000 if threading.current_thread() is self.shared.worker else 0)):
+            time.sleep(.08)
+            self.assertFalse(self.head.cancelled)
+            self.assertEqual(self.shared.status(self.a, self.ta)["request"]["state"], "playing")
+        self.head.finished.add(self.head.started[0])
+        until(lambda: self.shared.status(self.a, self.ta)["request"]["state"] == "completed")
 
     def test_profile_snapshot_fifo_stickiness_dedup_and_scoped_cancel(self):
         self.shared.profile(self.a, self.ta, {"settings": {"presentation": "facemesh"},
@@ -342,6 +354,54 @@ class SharedTests(unittest.TestCase):
         self.assertFalse(self.head.applied)
         self.assertIn("performance policy", self.shared.status(self.a, self.ta)["request"]["profileWarnings"][0])
         self.assertEqual(self.shared.profile(self.a, self.ta)["profile"]["settings"]["head-opacity"], "60")
+
+    def test_brow_preset_precedes_custom_fields_and_glow_profiles_snapshot_before_speech(self):
+        self.shared.profile(self.a, self.ta, {"settings": {
+            "brow-thickness": ".16", "eye-glow-opacity": "ignore",
+            "brow-preset": "bold", "eye-glow-strength": "150"}})
+        self.submit(self.a, self.ta, "1" * 32)
+        until(lambda: len(self.head.started) == 1)
+        self.shared.profile(self.a, self.ta, {"settings": {"brow-preset": "natural"}})
+        controls = [next(iter(row["settings"])) for row in self.head.applied]
+        self.assertEqual(controls[0], "brow-preset")
+        settings = self.head.speaking_profiles[0][0]
+        self.assertEqual(settings["brow-preset"], "bold")
+        self.assertEqual(settings["brow-thickness"], ".16")
+        self.assertEqual(settings["eye-glow-opacity"], "ignore")
+        self.assertEqual(settings["eye-glow-strength"], "150")
+        self.assertEqual(self.shared.status(self.a, self.ta)["request"]["profileVersion"], 1)
+
+    def test_independent_eye_profile_warns_when_performance_policy_wins(self):
+        original = self.head
+        def dispatch(request):
+            result = original(request)
+            if request["action"] == "status":
+                result["appearance"]["performanceMode"] = True
+            return result
+        self.shared.dispatch = dispatch
+        self.shared.profile(self.a, self.ta, {"settings": {"eye-glow-opacity": "ignore"}})
+        self.submit(self.a, self.ta, "1" * 32)
+        until(lambda: len(self.head.started) == 1)
+        self.assertIn("performance policy", self.shared.status(self.a, self.ta)["request"]["profileWarnings"][0])
+        self.assertEqual(self.shared.profile(self.a, self.ta)["profile"]["settings"]["eye-glow-opacity"], "ignore")
+
+    def test_control_snapshot_restores_brow_identity_after_numeric_inputs(self):
+        for preset in ("original", "bold", "custom"):
+            with self.subTest(preset=preset):
+                settings = {}
+                def dispatch(request):
+                    patch = request["settings"]
+                    settings.update(patch)
+                    if "brow-thickness" in patch:
+                        settings["brow-preset"] = "custom"
+                    if patch.get("brow-preset") in ("original", "bold"):
+                        settings["brow-thickness"] = ".34" if patch["brow-preset"] == "original" else ".88"
+                    return {"controls": [{"id": key, "value": value} for key, value in settings.items()]}
+                apply_profile(dispatch, {"settings": {"brow-preset": preset, "brow-thickness": ".16"},
+                                         "colors": {}}, restore=True)
+                self.assertEqual(settings["brow-preset"], preset)
+                self.assertEqual(settings["brow-thickness"],
+                                 {"original": ".34", "bold": ".88", "custom": ".16"}[preset])
 
     def test_manager_profile_schema_validation_and_explicit_replacement_permission(self):
         manager = SessionManager()

@@ -9,6 +9,8 @@ import { attachBlinking, BLINK_GLSL, CLAIRE_BLINK } from "/blinking.mjs";
 import { attachIdleLife, IDLE_ACTIONS, IDLE_GLSL, idlePose } from "/idle-life.mjs";
 import { createIdleSound } from "/idle-sound.mjs";
 import { attachPerformanceMode } from "/performance-mode.mjs";
+import { attachEyebrows, EYEBROW_GLSL } from "/eyebrows.mjs";
+import { EyeOpacityLayer } from "/eye-opacity.mjs";
 
 const $ = (id) => document.getElementById(id);
 const desktop = window.veronaDesktop;
@@ -24,6 +26,19 @@ let token = window.location.hash.slice(1);
 let renderer, clip, audioUrl, previewUrl, defaultVoice, raf = 0, busy = false;
 let blinking, idleLife, agentLocked = false, agentOutput = false;
 let performanceSleeping = false;
+let physicalPerformance = false, headOpacity = 1;
+const eyebrows = attachEyebrows($("eyebrow-controls"), draw);
+function independentEyes() { return !physicalPerformance && $("eye-glow-opacity").value === "ignore"; }
+function syncEyeOpacity() {
+  $("face").style.opacity = String(independentEyes() ? 1 : headOpacity);
+  $("eye-glow-policy").hidden = !physicalPerformance || $("eye-glow-opacity").value !== "ignore";
+  draw();
+}
+for (const id of ["eye-glow-strength", "eye-glow-opacity"]) $(id).addEventListener("input", () => {
+  const strength = $("eye-glow-strength").value;
+  $("eye-glow-strength-value").value = strength === "0" ? "0% (normal)" : `${strength}%`;
+  syncEyeOpacity();
+});
 const restingIdle = idlePose();
 for (const action of IDLE_ACTIONS) $("idle-action").add(new Option(action.label, action.id));
 const appearance = createAppearance(colors => {
@@ -101,6 +116,7 @@ class FaceRenderer {
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: false });
     if (!gl) throw new Error("WebGL2 is unavailable. Use a current Edge or Chrome with graphics enabled.");
     this.gl = gl;
+    this.eyeOpacityLayer = new EyeOpacityLayer(gl);
     const vertex = `#version 300 es
       in vec3 positionA;
       in vec3 positionB;
@@ -163,9 +179,13 @@ class FaceRenderer {
       ${HAIR_FADE_GLSL}
       ${BLINK_GLSL}
       ${FACIAL_FEATURE_GLSL}
+      ${EYEBROW_GLSL}
       in vec3 viewNormal, rest;
       uniform vec3 mouthAnchor;
-      out vec4 outputColor;
+      uniform float eyeGlowStrength;
+      uniform bool independentEyePass;
+      layout(location=0) out vec4 outputColor;
+      layout(location=1) out vec4 opticalCoverage;
       vec3 featurePosition(vec3 p) {
         float weight = 1.0-smoothstep(mouthAnchor.y+2.0,mouthAnchor.y+5.0,p.y);
         p.z += weight*(3.8-mouthAnchor.z);
@@ -183,14 +203,15 @@ class FaceRenderer {
         float browY = 149.25 + 0.46 * exp(-square((x-3.65)/1.4));
         float brow = (1.0-smoothstep(0.18,0.27,abs(rest.y-browY)))
           * smoothstep(1.3,1.8,x)*(1.0-smoothstep(4.5,4.9,x))*smoothstep(1.6,2.5,rest.z);
+        if (customBrowShape) brow=shapedEyebrow(feature);
         if (customLipColor) base = mix(base, lipColor, lip);
-        if (customBrowColor) base = mix(base, browColor, brow);
+        if (customBrowColor || customBrowShape) base = mix(base, customBrowColor ? browColor : vec3(.055,.068,.08), brow);
         return base;
       }
       vec3 tint(vec3 value) {
         return monochrome ? vec3(dot(value, vec3(0.2126, 0.7152, 0.0722))) : value;
       }
-      void main() {
+      void shade() {
         clipHairFade(rest);
         if (pass == 4) {
           outputColor=vec4(0.0);
@@ -208,6 +229,13 @@ class FaceRenderer {
         if (points && distance(gl_PointCoord, vec2(0.5)) > 0.5) discard;
         if (presentationStyle > 0) {
           if (pass == 2) { outputColor = vec4(0.0); return; }
+          if (presentationStyle > 1 && material == 2 && pass == 3) {
+            vec3 local=rest-blinkCenter(rest);
+            float radius=length(local.xy-gaze);
+            float alpha=eyeGlowStrength*.32*exp(-square(radius/.72))*smoothstep(.9,1.2,local.z);
+            outputColor=vec4(customEyeColor ? eyeColor : vec3(.30,.91,.86),alpha);
+            return;
+          }
           if (presentationStyle == 1 && material == 2 && pass == 3) {
             vec3 eyeCenter = blinkCenter(rest);
             vec3 local = rest - eyeCenter;
@@ -230,6 +258,7 @@ class FaceRenderer {
             }
             float alpha = max(1.0 - smoothstep(0.58, 0.65, radius), halo)
               * smoothstep(0.9, 1.2, local.z);
+            alpha=max(alpha,eyeGlowStrength*.30*exp(-square(radius/.85))*smoothstep(.9,1.2,local.z));
             if (alpha < 0.01) discard;
             vec3 emission = mix(vec3(0.035,0.001,0.003), vec3(1.0,0.015,0.025), glow);
             vec3 irisColor = mix(emission, vec3(1.0,0.38,0.28), core);
@@ -302,6 +331,7 @@ class FaceRenderer {
             float browY=149.18+0.42*(1.0-square((x-3.1)/1.8));
             float brow=(1.0-smoothstep(0.12,0.23,abs(rest.y-browY)))
               *smoothstep(1.3,1.8,x)*(1.0-smoothstep(4.5,4.9,x))*smoothstep(1.6,2.5,rest.z);
+            if (customBrowShape) brow=shapedEyebrow(rest);
             base=mix(base,customBrowColor ? browColor : vec3(0.055,0.068,0.08),brow*0.8);
           } else {
           base = mix(base,customLipColor ? lipColor : vec3(0.32,0.095,0.105),lip * 0.86);
@@ -313,6 +343,7 @@ class FaceRenderer {
           float browWidth=mix(0.18,0.035,smoothstep(2.5,4.9,x));
           float brow = (1.0-smoothstep(browWidth,browWidth+0.07,abs(rest.y-browY)))
             * smoothstep(1.3,1.8,x)*(1.0-smoothstep(4.5,4.9,x))*smoothstep(1.6,2.5,rest.z);
+          if (customBrowShape) brow=shapedEyebrow(rest);
           float detail=1.0-smoothstep(0.35,1.0,max(fwidth(rest.x*75.0),fwidth(rest.y*75.0)));
           float grain=sin(rest.x*75.0+sin(rest.y*61.0))*sin(rest.y*75.0+rest.z*39.0);
           base*=1.0+0.018*grain*detail;
@@ -375,6 +406,27 @@ class FaceRenderer {
         vec3 lit = base * (0.23 + 0.62*diffuse + 0.18*fill) + vec3(0.065,0.040,0.027)*rim;
         lit += vec3(0.88,0.73,0.57)*specular*polish;
         outputColor = vec4(tint(pow(max(lit,vec3(0.0)),vec3(1.0/2.2))),1.0);
+      }
+      void main() {
+        shade();
+        float optic=0.0;
+        if(material==2) {
+          vec3 local=rest-blinkCenter(rest);
+          float radius=length(local.xy-gaze);
+          optic=1.0;
+          if(eyeGlowStrength>0.0) {
+            vec3 emission=customEyeColor ? eyeColor
+              : presentationStyle==1 ? vec3(1.0,.015,.025) : vec3(.30,.75,.45);
+            float halo=exp(-square(radius/.72))*smoothstep(.9,1.2,local.z);
+            outputColor.rgb+=tint(emission)*eyeGlowStrength*halo;
+          }
+        }
+        opticalCoverage=vec4(0.0);
+        if(independentEyePass) {
+          outputColor=clamp(outputColor,0.0,1.0);
+          opticalCoverage=vec4(outputColor.rgb*outputColor.a*optic,outputColor.a*optic);
+          outputColor.rgb*=outputColor.a;
+        }
       }`;
     const compile = (type, source) => {
       const shader = gl.createShader(type);
@@ -407,6 +459,9 @@ class FaceRenderer {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
     for (const name of ["hairFade", "hairFadeCenter", "hairFadeAxes"]) {
+      this.uniforms[name] = gl.getUniformLocation(program, name);
+    }
+    for (const name of ["customBrowShape", "browShape", "eyeGlowStrength", "independentEyePass"]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
     this.facialProfile = facialProfile(model);
@@ -729,7 +784,7 @@ class FaceRenderer {
     gl.colorMask(true, true, true, true);
     gl.depthMask(false);
     gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFuncSeparate(this.inkBlend, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform1i(u.pass, 1);
     gl.uniform1i(u.points, 0);
     gl.uniform1f(u.pointSize, 1.9 * ratio);
@@ -755,7 +810,7 @@ class FaceRenderer {
     this.staticSurface(this.eyes);
     gl.uniform1i(u.material, 2);
     surface(this.eyes);
-    if (style === 1) {
+    if (style === 1 || Number($("eye-glow-strength").value) > 0) {
       gl.uniform1i(u.pass, 3);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.eyes.triangles);
       gl.drawElements(gl.TRIANGLES, this.eyes.triangleCount * 3, gl.UNSIGNED_INT, 0);
@@ -929,10 +984,13 @@ class FaceRenderer {
       this.canvas.width = width;
       this.canvas.height = height;
     }
+    this.eyeOpacityLayer.begin(width, height, independentEyes());
+    this.inkBlend = independentEyes() ? gl.ONE : gl.SRC_ALPHA;
     gl.viewport(0, 0, width, height);
     if (document.documentElement.classList.contains("overlay")) gl.clearColor(0, 0, 0, 0);
     else gl.clearColor(0.016, 0.025, 0.038, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (independentEyes()) gl.clearBufferfv(gl.COLOR, 1, this.eyeOpacityLayer.zero);
     gl.useProgram(this.program);
     const frames = resting ? 0 : this.frames;
     const motion = this.drawMotion = resting ? null : this.motion;
@@ -949,6 +1007,10 @@ class FaceRenderer {
     this.attribute("normalA",this.view.style || resting ? this.neutralNormals : this.normalBuffer(left),gl.FLOAT);
     this.attribute("normalB",this.view.style || resting ? this.neutralNormals : this.normalBuffer(right),gl.FLOAT);
     const u = this.uniforms;
+    gl.uniform1i(u.independentEyePass, independentEyes());
+    gl.uniform1i(u.customBrowShape, eyebrows.custom());
+    gl.uniform1fv(u.browShape, eyebrows.values);
+    gl.uniform1f(u.eyeGlowStrength, Number($("eye-glow-strength").value)/100);
     gl.uniform1f(u.blink, Math.max(blink, idle.squeeze));
     gl.uniform2f(u.idleLids, idle.winkLeft, idle.winkRight);
     gl.uniform4f(u.idleFaceA, idle.smile, idle.smirk, idle.brow, idle.furrow);
@@ -1032,6 +1094,7 @@ class FaceRenderer {
       if ($("geometry-details").textContent !== description) $("geometry-details").textContent = description;
       this.geometryKey = null;
       this.canvas.dataset.presentation = this.presentationId;
+      this.eyeOpacityLayer.finish(headOpacity);
       return;
     }
     this.canvas.dataset.presentation = "claire";
@@ -1046,7 +1109,7 @@ class FaceRenderer {
     gl.disable(gl.POLYGON_OFFSET_FILL);
     if ($("edges").checked) {
       gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFuncSeparate(this.inkBlend,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       gl.uniform1i(u.pass,1);
       gl.uniform3f(u.color,...(polygonView?[0.68,0.88,0.89]:[0.35,0.18,0.13]));
@@ -1055,7 +1118,7 @@ class FaceRenderer {
     }
     if ($("points").checked) {
       gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFuncSeparate(this.inkBlend,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       gl.uniform1i(u.pass,1);
       gl.uniform1i(u.points, 1);
@@ -1084,7 +1147,7 @@ class FaceRenderer {
       gl.drawElements(gl.TRIANGLES, hair.triangleCount * 3, gl.UNSIGNED_INT, 0);
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFuncSeparate(this.inkBlend,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       gl.uniform1i(u.pass,1);
       gl.uniform3f(u.color,...(polygonView?[0.40,0.49,0.68]:[0.20,0.105,0.06]));
@@ -1104,6 +1167,7 @@ class FaceRenderer {
         + (this.headOnly ? `; jaw-following cut, ${this.neck.depth.toFixed(1)} cm neck.` : ".")
         + " Framing changes rendering only, not speech generation.";
     }
+    this.eyeOpacityLayer.finish(headOpacity);
   }
 }
 
@@ -1712,12 +1776,14 @@ try {
   $("reset-voice").disabled = false;
   $("status").textContent = `Ready. Verona styling / ${session.mesh.identity} motion; ${session.mesh.vertices.toLocaleString()} connected face points.`;
   const performanceOnly = session.appearance?.performanceMode === true;
+  physicalPerformance = performanceOnly;
   $("performance-badge").hidden = !performanceOnly;
   $("performance-status").hidden = !performanceOnly;
   attachPerformanceMode(performanceOnly, $("head-opacity"), [audio, preview], state => {
     const changed = performanceSleeping !== state.sleeping;
     performanceSleeping = state.sleeping;
-    $("face").style.opacity = String(state.opacity);
+    headOpacity = state.opacity;
+    syncEyeOpacity();
     $("face").dataset.performanceState = state.enabled ? state.sleeping ? "sleeping" : "speaking" : "off";
     $("performance-status").textContent = state.enabled
       ? state.sleeping ? "Sleeping at 10% opacity. Cursor tracking, blinks and idle actions stop; speech wakes the head at 100%."

@@ -13,7 +13,7 @@ from .local_voices import is_local_voice, local_voice_catalog, validate_voice_se
 
 
 MAX_TEXT = 280
-MAX_SECONDS = 25
+SYNTHESIS_TIMEOUT_SECONDS = 90
 SAMPLE_RATE = 16000
 LEAD_SAMPLES = 2880
 TAIL_SAMPLES = 6400
@@ -134,10 +134,6 @@ def synthesize(
 def finish_speech(raw: bytes, voice: str, settings: VoiceSettings) -> Speech:
     if not raw or len(raw) % 2:
         raise RuntimeError("Local speech produced empty or truncated PCM.")
-    if len(raw) > MAX_SECONDS * SAMPLE_RATE * 2:
-        raise ValueError(f"Speech must fit within {MAX_SECONDS} seconds; shorten the text.")
     raw = shape_tone(raw, settings.bass, settings.treble)
     pcm = bytes(LEAD_SAMPLES * 2) + raw + bytes(TAIL_SAMPLES * 2)
-    if len(pcm) > MAX_SECONDS * SAMPLE_RATE * 2:
-        raise ValueError(f"Speech must fit within {MAX_SECONDS} seconds; shorten the text.")
     return Speech(package_pcm(pcm), pcm, voice, settings)

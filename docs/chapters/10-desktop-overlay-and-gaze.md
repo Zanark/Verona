@@ -6,6 +6,54 @@ Only Kokoro is active; physical heads hold exclusive style locks. Native
 voice changes await confirmed ownership, and incompatible old heads are not
 silently adopted or restarted. Shared chats still share one head and FIFO.
 
+## Eye emission and head transparency are separate choices (vr-115)
+
+Appearance offers Eye glow from **0% (normal)** to **200% added glow**.
+Zero preserves the previous default pixels; it does not switch off the
+existing FaceMesh mechanical pattern. The old pattern selector remains
+separate. Surface retains its original eyes; FaceDot and UniformPolygons gain
+only soft local eye emission, not FaceMesh's rings/spokes. Blinking and depth
+occlusion still hide covered optics.
+
+Follow head transparency retains the normal canvas CSS fade. Ignore head
+transparency cannot be implemented by multiplying RGB: a faded canvas would
+still fade its final result, including already-saturated white eyes.
+`eye-opacity.mjs:EyeOpacityLayer` therefore lazily keeps two current-size RGBA8
+targets, one for the full scene and one for visible eye-material contributions.
+It combines premultiplied contributions once:
+
+```text
+combined = headOpacity * scene + (1 - headOpacity) * visibleEyes
+```
+
+The final pass converts back to straight RGBA for the existing canvas, whose
+CSS opacity stays one in Ignore mode. At zero head opacity only visible eye
+contributions remain. Preserving the whole visible eye material, not just
+the iris center, avoids fading the surrounding wire/optical features.
+Supported multisampling up to four samples preserves edge antialiasing before
+resolving the two textures. There is one renderer/audio owner and no desktop
+capture, bloom pyramid or extra neural model.
+
+This mode costs additional current-size GPU render targets and, where
+available, multisample color/depth renderbuffers. They do not form a cache:
+resize deletes/replaces them and returning to Follow releases them. A cached
+fullscreen program remains reusable. Allocation/shader failures are explicit,
+not a silent fallback. The selected physical performance policy always wins:
+10% idle/100% speech also controls eyes, with a visible warning while preserving
+the requested Ignore selection. Normal heads retain their chosen opacity.
+
+`session_config.PROFILE_CONTROLS` admits `eye-glow-strength` and
+`eye-glow-opacity` as sparse FIFO settings. The Manager must load the new
+schema too; refreshing only a head cannot update an old imported whitelist.
+An authorised full recommission preserves memberships/profiles centrally,
+qualifies fresh Kokoro/animated playback and publishes lifecycle metadata as
+described below. It never restores or replays old jobs.
+
+Actual Claire geometry in isolated software WebGL verifies glow levels,
+independent eye brightness, face fading, blink occlusion and resource release.
+This is cosmetic intensity, not calibrated luminance, universal GPU performance
+or independent human/phonetic acceptance.
+
 ## A refreshed head is an event, not a replay (vr-113)
 
 The owner requires each participating chat to learn about an authorised head

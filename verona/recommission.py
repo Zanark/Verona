@@ -229,7 +229,7 @@ def run(identifier, *, stay_with_manager=False):
                 "inspect" if request["action"] == "status" else request["action"])
             return call(new, {**request, "action": action, "session": name,
                               "maintenanceOperation": identifier}, timeout=20)
-        apply_profile(dispatch, head["profile"])
+        apply_profile(dispatch, head["profile"], restore=True)
         proof = qualify(new, head, identifier)
         proof["instance"] = after["instance"]
         for member in head["members"]:

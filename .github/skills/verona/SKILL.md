@@ -128,7 +128,7 @@ privately. Never guess a project/persona title or pronounce the UUID instead.
 Labels must be printable single-line names of 1-60 characters with a letter;
 UUID-shaped labels, including embedded UUIDs, fail. If a real title exceeds
 the bound, request an approved shorter spoken label rather than truncate it.
-Attribution counts toward the combined280character/25second speech limits.
+Attribution counts toward the combined280character request limit.
 Shorten the update when needed; no splitting or silent truncation.
 A renamed chat uses its new label only for future jobs with new request IDs;
 queued work/current-ID fingerprints are not rewritten. Existing managers/heads
@@ -143,7 +143,8 @@ Each head's RAM-only FIFO admits32clients, eight waiting jobs plus one active, a
 outstanding request per client. Speak concise summaries and await completion.
 Queue full/busy is explicit backpressure: report it, do not loop/replay,
 interrupt a peer, chunk a backlog or start another head. Queue/readiness expires
-after180seconds; active work has a180second budget plus bounded cancellation.
+after180seconds; active speech has no fixed duration budget. Explicit Stop,
+leave and shutdown still cancel, with a100second cleanup watchdog.
 `shared-say` has the normal speech flags and waits for terminal playback;
 exit0 means completed, not merely queued. Omitted voice uses the shared native
 selection; participants should not override it without the user's direction.
@@ -608,8 +609,9 @@ $JobId = [guid]::NewGuid().ToString('N')
 ```
 
 Keep the request ID before submitting. Safely quote text; never evaluate
-speech as a shell command. Use 1-280 characters and at most 25 seconds of padded
-speech. Summarize longer answers; no automatic chunker/backlog is provided.
+speech as a shell command. Use 1-280 characters. There is no spoken-duration
+cutoff; Kokoro audio generation has a separate90second watchdog. Summarize
+longer answers; no automatic chunker/backlog is provided.
 The head is busy while generating/playing/cancelling and rejects overlap.
 Serialize your own replies instead of interrupting another request.
 
@@ -736,13 +738,50 @@ neck, hairstyle, gaze, zoom and blinking inputs. Lip/brow masks and native hair
 placement remain approximate; a setting existing is not aesthetic acceptance.
 Discover each live control rather than guessing its availability.
 
+**Eyebrows and eye glow:** the owner permits agents to choose distinctive
+eyebrows for their speech. Prefer a sparse per-client visual profile rather
+than racing global settings. `brow-preset` supports `original`, `natural`,
+`bold`, `fine-arch`, `angular`, `downturned` and `custom`. Custom fields cover
+thickness, length, arch, angle, height, spacing, taper, peak and angularity;
+discover their actual bounds first. A numeric edit selects Custom. Profiles
+apply a named preset first, then explicit numeric overrides. Omitted values
+remain sticky/shared. This permission does not change voice/model ownership.
+
+The Manager's Appearance section includes `eye-glow-strength` ("0".."200",
+0 means the unchanged normal eyes) and `eye-glow-opacity` (`follow`/`ignore`).
+Ignore preserves visible-eye brightness even at zero head opacity, without
+defeating blink/depth occlusion. Physical performance mode still wins with an
+explicit warning. Additional glow is authored optics, not calibrated light
+output or emotional inference. These are eligible visual profile settings.
+
 Per-utterance CLI flags include `--voice` (exact installed English voice name),
 `--expression`, `--intensity` (0..0.6), `--gain` (2 or 4), `--voice-only` and
-`--timeout` (1..600 seconds, default180). Neutral/intensity0.35/gain4 are CLI
+`--timeout` (optional finite seconds, at least1; no default total deadline).
+Neutral/intensity0.35/gain4 are CLI
 defaults; omitted `--voice` keeps the head's current voice. Voice-only requires neutral.
 Expressions are `neutral`, `surprised`, `angry`, `cheekiness`, `disgust`, `fear`,
 `grief`, `happy`, `outofbreath`, `pain`, `sad`. Do not invent emotion combinations.
 Expression conditioning changes the face, not the voice's emotion.
+
+**The message and situation define the expression.** Do not select an emotion
+just to demonstrate the feature or avoid looking monotone. Plain technical
+progress, diagnostics and maintenance summaries normally use `neutral`.
+Choose a supported non-neutral expression when the actual words and context
+justify it: `happy` for a genuine celebration, `surprised` for genuine surprise,
+or `cheekiness` for an actually mischievous/playful remark, not an ordinary
+technical update. The owner explicitly rejected cheekiness used merely as a
+technical feature demonstration. There is no expression quota, random selector,
+forced banter or requirement to exaggerate.
+
+This is deliberate authored presentation, never inference about the user's
+feelings or evidence that the agent feels something. Preserve the voice/gain;
+normally retain the bounded0.35intensity default. Cheekiness includes the
+reversible sideways lip cue when enabled. Kokoro does not implement emotional
+prosody, so facial expression does not make the voice emotionally expressive.
+Voice-only speech requires neutral. Do not silently regenerate/replay an old
+update to add emotion. Existing active
+chats must actually load this guidance; editing a skill cannot rewrite their
+current instructions or wake them.
 
 For volume, supported rate/bass/treble, orientation/zoom, presentation or pinning,
 use `settings --session ... --set`, the GUI or the protected manager API. Kokoro
@@ -840,7 +879,7 @@ to apply the optimization; use the next normally requested owned launch.
 Cancel only your known request ID. A stop acknowledgement requests cancellation;
 it is not proof cleanup has ended. Wait for terminal state. Native playback
 pauses after delivery; generation reaches its batch checkpoint; synchronous
-Kokoro synthesis must return (worker timeout45seconds). A busy head remains
+Kokoro synthesis must return (generation watchdog90seconds). A busy head remains
 busy until terminal acknowledgement. Ctrl+C/timeout in `say` requests
 cancellation for that same request; it does not close all heads.
 
