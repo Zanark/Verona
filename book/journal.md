@@ -5,6 +5,23 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-04 - Make the exit visible before the settings (vr-118)
+
+The owner's screenshot identifies a discoverability problem: Close lives below
+the selected head's settings instead of beside its name. Move the existing
+button into the workspace heading, keep status on its own row and let long
+names wrap. Hide Close during creation, but show it while a selected head starts.
+Readiness still gates the mutation; this is not early-startup cancellation.
+Shared confirmation, pending deduplication and exact selected targeting remain.
+
+Twenty isolated software-composited Electron checks pass; the new placement
+assertion fails against the old assets. Desktop/startup and narrow long-name
+captures are inspected. Preserve the earlier failed `UnknownVizError` receipt.
+The fixture's candidate override now includes CSS, not only HTML/JavaScript.
+Promote only exact qualified bytes and verify all three assets through the
+existing ready Manager. No head or Manager restarts; an existing browser page
+needs a reload. No actual user head is closed and no visual approval is implied.
+
 ## 2026-12-04 - Adjustable optics, expressive brows and two different clocks (vr-114..117)
 
 The owner asks for freely customisable eyebrows and an Appearance slider from

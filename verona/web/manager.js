@@ -214,6 +214,7 @@ function display() {
   const session=sessions.find(item=>item.session===selected);
   $("create").hidden=Boolean(selected);$("selected").hidden=!session;
   $("head-settings").hidden=!session;
+  $("close").hidden=!session;
   $("heading").textContent=session?session.session:"Create a head";
   $("status").textContent=stopped?"Closing manager-owned heads. This page can now be closed.":
     session?`${session.state}${session.error?": "+session.error:""}${session.sharing ? ` / Shared by ${session.sharing.clients} chats; ${session.sharing.queued} queued. Speech/Stop use shared-client CLI; settings and Close affect everyone.${session.sharing.error ? " "+session.sharing.error : ""}` : ""}`:"Choose a name, variant and optional colors.";

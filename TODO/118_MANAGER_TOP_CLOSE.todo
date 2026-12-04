@@ -1,0 +1,47 @@
+ID: vr-118
+Title: Immediately visible selected-head Close in the Manager heading
+Status: DONE
+Milestone: Close is beside the selected name, not below the settings.
+Dependencies: vr-45, vr-47, vr-99
+GitHub: https://github.com/Zanark/Verona/issues/117
+Project: https://github.com/users/Zanark/projects/15
+
+Purpose:
+Make the selected head's destructive action discoverable at the start of its
+workspace, including while its startup state is shown.
+
+Tasks:
+- [x] Move the existing sole Close button into the workspace heading.
+- [x] Hide it during creation; preserve readiness/offline/pending guards.
+- [x] Preserve shared-head confirmation, original target and explicit errors.
+- [x] Qualify isolated Electron fixtures and inspect desktop/narrow captures.
+- [x] Promote the qualified assets without restarting any head or Manager.
+- [x] Update chapter10, the development ledger, journal and issue/Project mapping.
+
+Acceptance criteria:
+Close is visible beside a selected head's name without scrolling past settings.
+It remains visible but disabled while starting; this does not add early-startup
+cancellation or weaken descriptor/ownership safeguards. Creation has no Close.
+Long names and 360/560px widths do not overlap or overflow. A confirmed Close
+retains its selected target, suppresses duplicate pending dispatch, surfaces
+failure and preserves every other head. Declining shared Close sends nothing.
+
+Completion evidence:
+Isolated software-composited Electron passes20checks, including existing
+controls, drafts, shared confirmation, failures and selected-target safety.
+The new placement assertion fails against the exact pre-change assets.
+Desktop startup and360px long-name captures inspected. The first capture run
+failed with UnknownVizError; retained separately, not called a passing run.
+Receipts: .local/qualification/manager-close-top-118.
+No actual user head was closed and no human visual acceptance is claimed.
+All three exact qualified assets read back from the existing ready Manager.
+An already-open browser page needs a reload; no head/Manager restart is needed.
+Source publication is established by Git/remote-ref verification, not this
+managed working-tree issue projection.
+
+Completion log:
+- 2026-12-04: Owner requests Close at the beginning of the selected workspace.
+- 2026-12-04: Qualify all three candidate assets in an isolated disposable
+  Electron profile; do not confuse a process launcher return with its exit.
+- 2026-12-04: Promote exact qualified bytes and verify existing live static
+  responses; preserve all running heads, voices, memberships and browser drafts.

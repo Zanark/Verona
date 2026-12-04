@@ -26,7 +26,8 @@
     <p class="sidebar-note">Use a head individually or share it across chats.<br>Settings affect everyone using that head.</p>
   </aside>
   <section id="workspace" class="studio" tabindex="-1" aria-labelledby="heading">
-    <div class="studio-heading"><p class="eyebrow">YOUR WORKSPACE</p><h2 id="heading">Create a head</h2>
+    <div class="studio-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2 id="heading">Create a head</h2></div>
+      <button id="close" class="danger" type="button" hidden>Close this head</button>
       <p id="status" role="status"></p></div>
     <p id="error" role="alert"></p>
     <section id="head-choices" class="surface" aria-label="Chats choosing a head" hidden></section>
@@ -101,7 +102,7 @@
         <div id="readonly-controls"></div>
       </section>
       <div class="head-footer"><p class="hint">Closing releases this head's speech and unsaved settings.</p>
-        <button id="close" class="danger" type="button">Close this head</button></div>
+        </div>
     </div>
     <details class="runtime-note"><summary>Local ownership and limits</summary>
       <p>Each head retains its own model, colors, latest speech and audio clock in RAM.

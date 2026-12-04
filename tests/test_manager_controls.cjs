@@ -13,7 +13,7 @@ app.whenReady().then(async()=>{
   const web=path.join(__dirname,"..","verona","web");
   const candidate=process.argv.find(value=>value.startsWith("--manager-source="))?.slice("--manager-source=".length);
   const [html,css,source]=await Promise.all(["manager.html","manager.css","manager.js"]
-    .map(name=>fs.readFile(path.join(candidate&&name!=="manager.css"?candidate:web,name),"utf8")));
+    .map(name=>fs.readFile(path.join(candidate||web,name),"utf8")));
   const window=new BrowserWindow({show:false,width:1280,height:1000,webPreferences:{
     sandbox:true,nodeIntegration:false,contextIsolation:true,backgroundThrottling:false}});
   if(process.argv.includes("--capture-visible"))window.showInactive();
@@ -73,6 +73,10 @@ app.whenReady().then(async()=>{
       }else if(payload.action==="say"){
         const head=fixtureHeads.find(head=>head.session===payload.session);
         head.id="1".repeat(32);head.state="generating";value=head;
+      }else if(payload.action==="close"){
+        const index=fixtureHeads.findIndex(head=>head.session===payload.session);
+        if(index<0)throw new Error("Fixture head no longer exists.");
+        fixtureHeads.splice(index,1);value={state:"closing"};
       }else if(payload.action==="create"){
         value={session:payload.session,ready:true,state:"idle",
           appearance:{model:payload.model,colors:payload.colors,performanceMode:payload.performanceMode===true,
@@ -95,6 +99,27 @@ app.whenReady().then(async()=>{
     while(Date.now()<until){if(await evaluate(code))return;await new Promise(resolve=>setTimeout(resolve,20));}
     throw new Error("Timed out: "+label);
   }
+  assert.equal(await evaluate(`document.getElementById("close").getClientRects().length`),0);
+  assert.equal(await evaluate(`document.querySelectorAll("#close").length`),1);
+  await evaluate(`(async()=>{
+    const head=managerTest.heads[0];head.ready=false;head.state="starting";
+    managerTest.choose(head.session);await managerTest.refresh();
+  })()`);
+  assert.equal(await evaluate(`Boolean(document.getElementById("close").closest(".studio-heading"))`),true);
+  assert.equal(await evaluate(`document.getElementById("close").getClientRects().length`),1);
+  assert.equal(await evaluate(`document.getElementById("close").disabled`),true);
+  assert.equal(await evaluate(`(()=>{
+    const button=document.getElementById("close").getBoundingClientRect();
+    const heading=document.getElementById("heading").getBoundingClientRect();
+    return button.top>=0&&button.bottom<innerHeight&&button.left>heading.right;
+  })()`),true);
+  await capture("manager-starting-close.png");
+  await evaluate(`(async()=>{
+    const head=managerTest.heads[0];head.ready=true;head.state="idle";await managerTest.refresh();
+  })()`);
+  assert.equal(await evaluate(`document.getElementById("close").disabled`),false);
+  report.checks.push("One Close action sits beside the selected head name in the initial workspace viewport, including startup; creation hides it and readiness still gates unsafe mutations.");
+  await evaluate(`managerTest.choose(null)`);
   assert.equal(await evaluate(`document.getElementById("spotify-duck-value").textContent`),"10%");
   await evaluate(`const percent=document.getElementById("spotify-duck-percent");
     percent.value="23";percent.dispatchEvent(new Event("input"));
@@ -190,6 +215,7 @@ app.whenReady().then(async()=>{
   await evaluate(`(async()=>{managerTest.transport.offline=true;await managerTest.refresh();})()`);
   assert.equal(await evaluate(`document.getElementById("connection").dataset.state`),"stale");
   assert.equal(await evaluate(`document.getElementById("speak").disabled`),true);
+  assert.equal(await evaluate(`document.getElementById("close").disabled`),true);
   assert.equal(await evaluate(`document.getElementById("readonly-controls").textContent.includes("refresh the manager connection")`),true);
   assert.equal(await evaluate(`document.getElementById("mesh-hex").value`),"#F08020");
   await evaluate(`(async()=>{managerTest.transport.offline=false;await managerTest.refresh();})()`);
@@ -319,6 +345,44 @@ app.whenReady().then(async()=>{
   await evaluate(`managerTest.choose(null)`);
   assert.equal((await rows("appearance-controls")).length,0);
   report.checks.push("Appearance contains live 0-200% glow, follow/ignore and brows; polling preserves focused drafts, each change sends one selected-head mutation, and no stale controls remain on creation.");
+  assert.equal(await evaluate(`document.getElementById("close").getClientRects().length`),0);
+  await evaluate(`(async()=>{
+    window.longHeadName="A".repeat(48);
+    managerTest.heads.push({session:longHeadName,ready:true,state:"idle",
+      appearance:{model:"claire",colors:{}},controls:[]});
+    managerTest.choose(longHeadName);await managerTest.refresh();
+    document.querySelector(".studio-heading").scrollIntoView();
+  })()`);
+  assert.equal(await evaluate(`(()=>{
+    const button=document.getElementById("close").getBoundingClientRect();
+    const heading=document.getElementById("heading").getBoundingClientRect();
+    return document.documentElement.scrollWidth<=innerWidth&&button.left>=0&&button.right<=innerWidth&&
+      button.top>=0&&button.bottom<=innerHeight&&heading.right<=button.left;
+  })()`),true);
+  await capture("manager-narrow-close.png");
+  report.checks.push("At 360px, a long selected name wraps without overlapping or pushing Close outside the first workspace viewport.");
+  await evaluate(`(async()=>{
+    managerTest.heads.splice(managerTest.heads.findIndex(head=>head.session===longHeadName),1);
+    const head=managerTest.heads.find(head=>head.session==="qual-a");
+    head.sharing={clients:2,queued:0};managerTest.choose(head.session);await managerTest.refresh();
+    window.confirm=message=>{window.sharedClosePrompt=message;return true;};
+    managerTest.transport.reject="close";document.getElementById("close").click();
+  })()`);
+  await waitFor(`document.getElementById("error").textContent.includes("Fixture rejected")&&
+    !document.getElementById("close").disabled`,"explicit close failure");
+  assert.equal(await evaluate(`document.getElementById("heading").textContent`),"qual-a");
+  assert.equal(await evaluate(`managerTest.heads.some(head=>head.session==="qual-a")`),true);
+  await evaluate(`managerTest.transport.hold="close";document.getElementById("close").click();
+    document.getElementById("close").click();managerTest.choose("qual-b");`);
+  assert.equal(await evaluate(`document.getElementById("close").disabled`),true);
+  await evaluate(`managerTest.transport.release()`);
+  await waitFor(`!document.getElementById("close").disabled`,"selected-head close acknowledgement");
+  assert.deepEqual(await evaluate(`managerTest.calls.filter(call=>call.action==="close")`),
+    [{action:"close",session:"qual-a"},{action:"close",session:"qual-a"}]);
+  assert.match(await evaluate(`window.sharedClosePrompt`),/every joined chat/);
+  assert.equal(await evaluate(`managerTest.heads.some(head=>head.session==="qual-a")`),false);
+  assert.equal(await evaluate(`document.getElementById("heading").textContent`),"qual-b");
+  report.checks.push("Close failure stays visible without removing a head; a separately confirmed retry sends once while pending, retains its original target across selection changes and preserves the other head.");
   await evaluate(`(async()=>{managerTest.heads.splice(0);await managerTest.refresh();})()`);
   assert.equal(await evaluate(`document.getElementById("empty-sessions").textContent`),"No heads yet. Create your first session.");
   await evaluate(`(async()=>{managerTest.transport.offline=true;await managerTest.refresh();})()`);

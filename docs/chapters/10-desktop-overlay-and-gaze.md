@@ -909,6 +909,30 @@ Each model exposes its own real controls; native MPFB does not pretend to
 support Claire's hair rig, gaze or every presentation.
 Changing models means close/recreate, not a hidden live identity substitution.
 
+### Close belongs beside the selected identity (vr-118)
+
+The owner wants **Close this head** visible at the beginning of the selected
+workspace, not below all its settings. `manager.html` moves the existing sole
+button into `.studio-heading`, beside the name. A bounded two-column grid in
+`manager.css` lets long names wrap without overlapping the action; status keeps
+its own full-width row. Creation hides Close because there is no selected head.
+
+Discoverability is not permission to bypass readiness. `manager.js:display`
+shows the button during startup but preserves the existing ready/online/pending
+guards. Early-startup cancellation is not added. The original handler retains
+its selected target across an asynchronous response, suppresses duplicate
+pending dispatch and explicitly confirms shared closure for every joined chat.
+Failures remain visible; operator closure is terminal, not a recovery request.
+
+`tests/test_manager_controls.cjs` qualifies all three candidate assets,
+including candidate CSS, in disposable Electron fixtures. Twenty checks pass
+with software composition; the placement regression fails on the old assets.
+Desktop startup and360px long-name captures are inspected. The first capture
+attempt failed with `UnknownVizError` and is retained, not counted as passing.
+No actual user head is closed. Exact qualified assets are read back from the
+existing Manager without a process restart. Reload the Manager browser page
+to load the new layout; heads, memberships and voice remain untouched.
+
 ### Editable versus read-only manager settings (vr-47)
 
 `manager.js:showControls` partitions each actual control snapshot into two

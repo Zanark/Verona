@@ -1516,6 +1516,19 @@
       "issueStateReason": "COMPLETED",
       "verified": true,
       "projectStatus": "Done"
+    },
+    "vr-118": {
+      "source": "TODO/118_MANAGER_TOP_CLOSE.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABlOjJyA",
+      "number": 117,
+      "url": "https://github.com/Zanark/Verona/issues/117",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhOcpKI",
+      "title": "Immediately visible selected-head Close in the Manager heading",
+      "managedBody": "\n<!-- verona-workstream:vr-118 -->\nWorkstream source: `TODO/118_MANAGER_TOP_CLOSE.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-118\nTitle: Immediately visible selected-head Close in the Manager heading\nStatus: DONE\nMilestone: Close is beside the selected name, not below the settings.\nDependencies: vr-45, vr-47, vr-99\nGitHub: https://github.com/Zanark/Verona/issues/117\nProject: https://github.com/users/Zanark/projects/15\n\nPurpose:\nMake the selected head's destructive action discoverable at the start of its\nworkspace, including while its startup state is shown.\n\nTasks:\n- [x] Move the existing sole Close button into the workspace heading.\n- [x] Hide it during creation; preserve readiness/offline/pending guards.\n- [x] Preserve shared-head confirmation, original target and explicit errors.\n- [x] Qualify isolated Electron fixtures and inspect desktop/narrow captures.\n- [x] Promote the qualified assets without restarting any head or Manager.\n- [x] Update chapter10, the development ledger, journal and issue/Project mapping.\n\nAcceptance criteria:\nClose is visible beside a selected head's name without scrolling past settings.\nIt remains visible but disabled while starting; this does not add early-startup\ncancellation or weaken descriptor/ownership safeguards. Creation has no Close.\nLong names and 360/560px widths do not overlap or overflow. A confirmed Close\nretains its selected target, suppresses duplicate pending dispatch, surfaces\nfailure and preserves every other head. Declining shared Close sends nothing.\n\nCompletion evidence:\nIsolated software-composited Electron passes20checks, including existing\ncontrols, drafts, shared confirmation, failures and selected-target safety.\nThe new placement assertion fails against the exact pre-change assets.\nDesktop startup and360px long-name captures inspected. The first capture run\nfailed with UnknownVizError; retained separately, not called a passing run.\nReceipts: .local/qualification/manager-close-top-118.\nNo actual user head was closed and no human visual acceptance is claimed.\nAll three exact qualified assets read back from the existing ready Manager.\nAn already-open browser page needs a reload; no head/Manager restart is needed.\nSource publication is established by Git/remote-ref verification, not this\nmanaged working-tree issue projection.\n\nCompletion log:\n- 2026-12-04: Owner requests Close at the beginning of the selected workspace.\n- 2026-12-04: Qualify all three candidate assets in an isolated disposable\n  Electron profile; do not confuse a process launcher return with its exit.\n- 2026-12-04: Promote exact qualified bytes and verify existing live static\n  responses; preserve all running heads, voices, memberships and browser drafts.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "verified": true,
+      "projectStatus": "Done"
     }
   },
   "verifiedAt": "2026-12-03T10:22:03.314046+00:00"
