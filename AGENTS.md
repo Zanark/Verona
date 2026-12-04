@@ -2,6 +2,12 @@
 
 ## Scope and startup
 
+vr-121 replaces the first-free32-name pool with stateless four-CV-syllable
+composition over65.6millioncoined names. Keep uniform available-rank selection,
+case-insensitive descriptor/live-child/retired exclusions and atomic creation.
+No new generated-name history, counter, suffix or retry loop. Existing heads
+keep their names; historical uniqueness is probabilistic, not perpetual.
+
 vr-119 supersedes Akari's review-only status: `akari` is the seventh selectable
 head over unchanged Claire inference. Preserve the authored coordinated warp,
 attached brows/lashes, teal optics, violet layered bob and toon shading.

@@ -5,6 +5,31 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-04 - Variety without a growing name history (vr-121)
+
+The32-name allocator was deterministic: always use the first free name.
+Replace it with four consonant-vowel syllables and one uniform available
+rank. Eighteen consonants and five vowels give65,610,000eight-letter coined
+proper names. Encode matching occupied names into base90IDs, skip the sorted
+blocked IDs, then decode. The mapping is bijective, so it avoids both
+first-free bias and collision-retry stalls without constructing the full pool.
+
+No new history, counter, database or saved seed is retained. Existing
+descriptor/retirement safety records still prevent taking an unavailable
+name, and an existing shared head never changes name during speech. Without
+historical state, perpetual uniqueness is impossible. The500-draw birthday
+union bound is about0.19014%at the full space, not1/500perpair; exclusions
+change the denominator. Chapter10 explains the distinction and limits.
+248Python cases pass, including exhaustive reduced-space allocation and
+actual shared-CLI fixtures. Names are pronounceable constructions, not
+culturally checked names or owner-approved choices. No frozen book is rebuilt.
+
+A fresh guarded two-file promotion activates the qualified Manager only after
+the original owners exit. Arlo keeps Claire/Heart, its available controls and
+both captured memberships; fixed-line qualification and one new lifecycle
+catch-up complete. This is not a request to rename an existing shared head or
+create a permanent test head merely to display the new naming scheme.
+
 ## 2026-12-04 - Prove facial changes without inventing a mood (vr-120)
 
 The owner wants expressions to fit the message, not decorate a technical

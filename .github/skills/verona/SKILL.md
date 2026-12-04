@@ -18,8 +18,11 @@ chat retains private membership and cancellation identity. This avoids
 duplicating those resources, not the inference work for each new sentence.
 If no head is named, the manager asks which existing head to use for120seconds,
 then creates a new one if unanswered. No existing heads means create immediately.
-New automatic names are unique one-word proper names such as Arlo or Cleo,
-never a GUID. Client/job UUIDs stay private machine identifiers, not head names.
+New automatic names are eight-letter, pronounceable coined proper names from
+65.6millioncombinations, not a short fixed list or GUID. The generator keeps no
+name history; existing/retired names are excluded, historical repeats remain
+probabilistic. Existing heads such as Arlo keep their names. Client/job UUIDs
+stay private machine identifiers, not head names.
 
 It is **not** a built-in assistant, microphone listener, transcription service,
 conversation scraper or cloud TTS service. It does not automatically narrate

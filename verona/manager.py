@@ -22,13 +22,10 @@ from .speech import installed_voices
 from .local_voices import choose_session_voice
 from .shared import SharedHead, apply_profile
 from .audio_settings import read_settings, save_settings
+from .head_names import automatic_head_name
 
 
 ROOT = Path(__file__).resolve().parents[1]
-HEAD_NAMES = ("Ada", "Arlo", "Cleo", "Felix", "Hugo", "Iris", "Jasper", "Nora",
-              "Oscar", "Silas", "Vera", "Theo", "Luca", "Elsie", "Milo", "Zara",
-              "Alice", "Bruno", "Clara", "Dante", "Edith", "Flora", "Gideon", "Hazel",
-              "Isaac", "Jonah", "Keira", "Leo", "Mabel", "Naomi", "Otis", "Phoebe")
 
 
 def existing_manager():
@@ -294,9 +291,7 @@ class SessionManager:
         with self.lock:
             occupied.update(name.casefold() for name, child in self.children.items()
                             if child["process"].poll() is None)
-        name = next((name for name in HEAD_NAMES if name.casefold() not in occupied), None)
-        if name is None:
-            raise RuntimeError("The bounded proper-name pool is occupied; close an unused owned head.")
+        name = automatic_head_name(occupied)
         config = appearance(options.get("model", "claire"), options.get("colors", {}),
                             name, performance_mode=options.get("performanceMode", False),
                             mouth_transparency=options.get("mouthTransparency", False))

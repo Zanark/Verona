@@ -44,7 +44,10 @@ share its voice. Microsoft speech is archived, not a fallback. A fresh checkout 
 
 **Multiple chats, one warm head:** name the head you want. Otherwise choose in
 the manager within two minutes; no answer creates a new head. No heads yet?
-One is created immediately, with a unique one-word name such as **Arlo**.
+One is created immediately, with a generated one-word name from65.6million
+pronounceable combinations, without saving a name history. Existing and retired
+names are excluded; historical repeats remain probabilistic. Existing heads
+such as **Arlo** keep their names.
 Shared speech queues instead of overlapping; each chat can cancel only its own.
 User-directed chats can now save visual profiles for their FIFO turns; the
 last-used appearance stays. Explicitly authorised model/policy replacement

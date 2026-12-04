@@ -58,13 +58,16 @@ class MaintenanceTests(unittest.TestCase):
         ensure_head_allowed("Ada")
 
     def test_automatic_names_skip_removed_heads(self):
-        path = retired_path("Ada")
+        path = retired_path("Babababa")
         path.parent.mkdir(parents=True)
         path.write_text("{}", encoding="utf-8")
         manager = SessionManager()
-        with patch.object(manager, "create") as create, patch("verona.manager.HEAD_NAMES", ("Ada", "Iris")):
-            self.assertEqual(manager._new_shared_head({}), "Iris")
-        self.assertEqual(create.call_args.args[0], "Iris")
+        with patch.object(manager, "create") as create, patch(
+                "verona.head_names.secrets.randbelow", return_value=0):
+            name = manager._new_shared_head({})
+        self.addCleanup(manager.brokers[name].close)
+        self.assertEqual(name, "Babababe")
+        self.assertEqual(create.call_args.args[0], name)
 
     def test_invalid_retirement_name_cannot_escape_private_directory(self):
         with self.assertRaises(ValueError):

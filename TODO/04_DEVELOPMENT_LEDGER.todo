@@ -1,6 +1,25 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-04 - vr121 replaces first-free naming without a name-history service
+Cause: the ordered32-name pool repeatedly picks the earliest free name.
+Action: compose four fixed-width CV syllables; uniform rank/unrank over
+65,610,000coined names, skipping sorted case-insensitive occupied IDs.
+Existing descriptors, live/starting children and retirement guards remain.
+No new generated-name list, counter, saved seed, numeric suffix or retry loop.
+Evidence:248Python cases, including exhaustive reduced-space bijections,
+single-available/exhausted spaces, actual retirement records, occupied sources,
+concurrent joins and two-process CLI/timed-choice fixtures. Retain initial
+fixture-directory and obsolete HEAD_NAMES-patch failures; corrected cases pass.
+Math: per-pair1/N; birthday union bound for500draws is124750/N, about0.19014%
+at the full space. This is not perpetual uniqueness or verified human names.
+Existing shared heads retain identity; this changes new automatic creation.
+Activation: fresh two-file guarded promotion after original-owner exit;
+ready successor preserves Arlo/Claire/Heart/settings/Spotify20%and both
+memberships. Fixed-line qualification and one new lifecycle FIFO catch-up
+complete. Three skill copies match and library validation passes. No new
+permanent test head, unsolicited rename, release or frozen-edition rewrite.
+
 2026-12-04 - vr120 verifies authored expressions; vr119 catches native startup
 Cause: owner prioritizes real facial emotion delivery and rejects arbitrary
 cheekiness on technical updates. Guidance alone does not prove runtime output.

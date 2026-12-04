@@ -647,13 +647,59 @@ separate from instance names: Ada can use any selectable model.
 
 `SessionManager.join/choose/_new_shared_head` serialize assignment under the
 shared-selection lock. Existing membership is reused; explicit reassignment
-requires leave first. A bounded proper-name pool is checked against descriptors
-and live owned children, case-insensitively. Creation still performs its atomic
+requires leave first. Automatic names are checked against descriptors,
+retired names and live owned children, case-insensitively. Creation still performs its atomic
 name/resource checks. Nothing overwrites a descriptor merely to obtain a name.
 Pending choices expose a public request ID and remaining seconds, not private
 client tokens. `manager.js:showHeadChoices` keeps the choice UI separate from
 the selected head's settings. The live requesting CLI advances the timeout;
 a dead CLI cannot create later until an explicit same-client resume.
+
+### Names without a growing name history (vr-121)
+
+The original allocator always took the first free entry from32ordered names.
+Repeated use of Ada/Arlo was first-free bias, not evidence that the generator
+had randomly repeated. `head_names.automatic_head_name` now composes four
+consonant-vowel syllables:18consonants times five vowels gives90syllables,
+and90^4 =65,610,000distinct eight-letter, title-cased coined names. These are
+pronounceable constructions, not a dictionary of culturally verified names.
+Explicit names remain supported. An existing shared head such as Arlo keeps
+its identity when clients join, speak or resume; this only changes automatic
+allocation for a new physical head.
+
+The fixed-width encoding is injective: each name identifies exactly one
+base90integer. Convert existing occupied names matching that format into a
+deduplicated set of blocked integers, draw one uniform rank from the remaining
+space using `secrets.randbelow`, then scan the sorted blocked IDs. Each ID at or
+below the current candidate shifts it up once. Decode the resulting integer
+back into four syllables. This is a bijection over available names, not a
+retry loop that could become biased, stall or fail after unlucky collisions.
+Work is O(k log k) and temporary memory O(k) for k matching exclusions; neither
+enumerates65million names nor saves generated names between calls. No new
+counter, name-history file, database or saved random seed is introduced.
+The existing descriptor and retirement safety records are preserved, not
+replaced with a new history. Allocation remains in the shared-selection lock;
+final creation still handles a competing descriptor/resource claim explicitly,
+without overwriting it or silently creating another head.
+
+Randomness cannot promise perpetual historical uniqueness without state.
+For N available names, repeating one particular previous available name has
+probability1/N. The probability of *any* repeat in500independent draws from
+the same available set is at most500*499/(2*N), the birthday union bound.
+With the full space this is0.19014%, about1in526, below1in500 even for the
+whole500-draw batch; a single pair is about1in65.6million. The batch bound
+stays below0.2%while fewer than3,235,000names are blocked. Changing exclusions
+changes the denominator; unavailable names cannot be chosen. This is a
+mathematical bound under uniform draws, not a guarantee of500unique samples
+or human name quality. Exhaustion raises an explicit error before creation.
+
+`tests.test_head_names` exhausts a reduced alphabet: every random rank yields
+one distinct available name, including first/last/adjacent blocks and a
+single remaining name. It also checks case-insensitive duplicates, exhaustion
+and no retained history. Manager/shared-CLI/maintenance regressions preserve
+descriptor/live/retired exclusions, timed selection, explicit reuse and
+concurrent joins. This deterministic proof-oriented fixture is stronger than
+asserting that a few random samples happened not to repeat.
 
 `_bind` can claim a previously individual head only after explicit selection.
 `AgentBridge.command` changes speech ownership under the same condition lock

@@ -1,6 +1,7 @@
 Verona workstream index
 
 Stable ID | File | Status | Outcome
+vr-121 | 121_STATELESS_HEAD_NAMES.todo | DONE |65.6millionstateless coined names;248Python cases, protected Manager activation
 vr-120 | 120_EXPRESSION_DELIVERY_QUALIFICATION.todo | DONE |243Python cases; real fixed-audio facial/cue differences, no dropped expression or forced mood
 vr-119 | 119_AKARI_SELECTABLE_HEAD.todo | DONE | Akari selectable;241Python/21Electron checks, protected live refresh preserves Arlo
 vr-118 | 118_MANAGER_TOP_CLOSE.todo | DONE | Close beside the head name;20Electron checks, exact assets served without restart

@@ -587,15 +587,31 @@ class SharedTests(unittest.TestCase):
         with patch.object(manager, "create", side_effect=create) as spawn, patch.object(
                 manager, "inspect", return_value={"ready": True}):
             first = manager.join("0" * 32, self.ta, {}, new=True)
+            name = first["session"]
             with ThreadPoolExecutor(max_workers=8) as pool:
                 results = list(pool.map(lambda i: manager.join(f"{i:032x}", self.ta, {},
                                                               name=first["session"]), range(16)))
             spawn.assert_called_once()
-            self.assertTrue(all(result["session"] == "Ada" for result in results))
-            self.assertEqual(manager.brokers["Ada"].summary()["clients"], 16)
+            self.assertTrue(all(result["session"] == name for result in results))
+            self.assertEqual(manager.brokers[name].summary()["clients"], 16)
             with self.assertRaisesRegex(ValueError, "without creation overrides"):
-                manager.join(self.b, self.tb, {"model": "mark"}, name="Ada")
-        manager.brokers["Ada"].close()
+                manager.join(self.b, self.tb, {"model": "mark"}, name=name)
+        manager.brokers[name].close()
+
+    def test_generated_names_exclude_descriptors_live_children_and_retired_names(self):
+        manager = SessionManager()
+        descriptor = session_path("BABABABE")
+        descriptor.parent.mkdir(parents=True, exist_ok=True)
+        descriptor.write_text("{}", encoding="utf-8")
+        manager.children["BABABABA"] = {"process": Mock(poll=Mock(return_value=None))}
+        manager.children["Babababo"] = {"process": Mock(poll=Mock(return_value=0))}
+        with patch("verona.maintenance.retired_names", return_value={"BABABABI"}), patch(
+                "verona.head_names.secrets.randbelow", return_value=0), patch.object(
+                manager, "create") as spawn:
+            name = manager._new_shared_head({})
+        self.addCleanup(manager.brokers[name].close)
+        self.assertEqual(name, "Babababo")
+        self.assertEqual(spawn.call_args.args[0], name)
 
     def test_legacy_head_without_exclusive_voices_is_not_adopted_or_restarted(self):
         manager = SessionManager()
@@ -614,8 +630,9 @@ class SharedTests(unittest.TestCase):
                 manager, "inspect", return_value={"ready": True, "sharing": False, "voiceOwnership": 1}), patch.object(
                 manager, "list", return_value=[]) as inventory:
             first = manager.join(self.a, self.ta, {})
-            self.assertEqual(first["session"], "Ada")
-            inventory.return_value = [{"session": "Ada", "ready": True}]
+            first_name = first["session"]
+            self.assertRegex(first_name, r"^[A-Z][a-z]{7}$")
+            inventory.return_value = [{"session": first_name, "ready": True}]
             choice = manager.join(self.b, self.tb, {})
             self.assertEqual(choice["state"], "choosing")
             self.assertGreaterEqual(choice["secondsRemaining"], 119)
@@ -628,13 +645,13 @@ class SharedTests(unittest.TestCase):
             self.assertEqual(spawn.call_count, 1)
             manager.choices[self.b]["deadline"] = time.monotonic() - .01
             second = manager.join(self.b, self.tb, {})
-            self.assertEqual(second["session"], "Arlo")
+            self.assertNotEqual(second["session"], first_name)
             third_client = "c" * 32
             choice = manager.join(third_client, self.ta, {})
-            manager.choose(choice["choice"], "Ada")
-            self.assertEqual(manager.join(third_client, self.ta, {})["session"], "Ada")
+            manager.choose(choice["choice"], first_name)
+            self.assertEqual(manager.join(third_client, self.ta, {})["session"], first_name)
             with self.assertRaises(ValueError):
-                manager.choose(choice["choice"], "Ada")
+                manager.choose(choice["choice"], first_name)
             self.assertEqual(spawn.call_count, 2)
             self.assertTrue(all(name.isalpha() for name in manager.brokers))
             fourth = "d" * 32
@@ -643,10 +660,10 @@ class SharedTests(unittest.TestCase):
             self.assertNotIn(fourth, manager.choices)
             fifth = "e" * 32
             pending = manager.join(fifth, self.ta, {})
-            manager.join(fifth, self.ta, {}, name="Ada")
+            manager.join(fifth, self.ta, {}, name=first_name)
             self.assertNotIn(fifth, manager.choices)
             with self.assertRaises(ValueError):
-                manager.choose(pending["choice"], "Arlo")
+                manager.choose(pending["choice"], second["session"])
         for broker in manager.brokers.values():
             broker.close()
 
@@ -685,7 +702,7 @@ class SharedTests(unittest.TestCase):
                     def cli(client, action, choose=False):
                         args = [sys.executable, "-m", "verona.agent", action, "--client", client]
                         if action == "join":
-                            args += ["--no-open"] if choose else ["--head", "Ada"]
+                            args += ["--no-open"] if choose else ["--head", created_name]
                         if action == "shared-say":
                             args += ["--id", "1" * 32, "--timeout", "8",
                                      "--speaker", "WorkDesk" if client == self.a else "BookMaker"]
@@ -697,7 +714,7 @@ class SharedTests(unittest.TestCase):
                         self.assertEqual(result.returncode, 0, result.stderr)
                         self.assertNotIn("clientToken", result.stdout)
                         return json.loads(result.stdout)
-                    manager.join("0" * 32, self.ta, {}, new=True)
+                    created_name = manager.join("0" * 32, self.ta, {}, new=True)["session"]
                     with ThreadPoolExecutor(max_workers=2) as pool:
                         joined = list(pool.map(lambda c: cli(c, "join"), (self.a, self.b)))
                         self.assertEqual(len(creations), 1)
@@ -710,7 +727,7 @@ class SharedTests(unittest.TestCase):
                     self.assertTrue(all(profile[0]["zoom"] == "0.8" for profile in head.speaking_profiles))
                     self.assertCountEqual(head.spoken, [
                         "From WorkDesk. Fixture speech.", "From BookMaker. Fixture speech."])
-                    self.assertEqual(joined[1]["session"], "Ada")
+                    self.assertEqual(joined[1]["session"], created_name)
                     token = shared_client(self.a)["clientToken"]
                     self.assertNotIn(token, json.dumps(spoken + joined))
                     self.assertFalse(cli(self.a, "leave")["headClosed"])
@@ -723,8 +740,8 @@ class SharedTests(unittest.TestCase):
                         return result
                     with patch.object(manager, "join", side_effect=expire_choice):
                         timed = cli("c" * 32, "join", choose=True)
-                    self.assertEqual(timed["session"], "Arlo")
-                    self.assertEqual(creations, ["Ada", "Arlo"])
+                    self.assertNotEqual(timed["session"], created_name)
+                    self.assertEqual(creations, [created_name, timed["session"]])
             finally:
                 for broker in manager.brokers.values():
                     broker.close()
