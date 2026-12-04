@@ -1,0 +1,60 @@
+ID: vr-111
+Title: Spotify-only volume ducking during native speech
+Status: DONE
+Milestone: Default desktop Spotify to10%during actual speech, with one saved universal Manager setting and safe restoration.
+Dependencies: vr-99, vr-105, vr-107
+GitHub: https://github.com/Zanark/Verona/issues/110
+
+Purpose:
+Make spoken updates audible over Spotify without changing Windows master volume,
+other apps, browser tabs, mute or Spotify playback.
+
+Tasks:
+- [x] Qualify a dependency-free Windows render-session adapter read-only.
+- [x] Coordinate overlapping heads with OS-held leases and a bounded guardian.
+- [x] Gate face/voice-only playback after generation and release on cancellation/errors.
+- [x] Test original-volume restoration, manual overrides, EOF, crashes and timeout.
+- [x] Add one persisted universal Manager-only percentage, default10%, range0-100%.
+- [x] Retarget active speech safely; recover either uncertain write outcome and historical5%journals.
+- [x] Promote the qualified candidate and verify the authorised Arlo refresh.
+- [x] Verify actual speech-bound Spotify volume and preserve delivery evidence.
+
+Acceptance criteria:
+Active desktop Spotify sessions above the selected percentage fall to that
+absolute percentage, not a fraction of their previous level. Default10%;
+one universal Manager setting persists across restarts, not per-head controls.
+Quiet sessions never exceed their original volume. Last overlapping speaker
+restores the saved original only while the observed volume still matches
+Verona's setting; distinguishable manual changes take precedence.
+No capture, Spotify login/API, master-volume change, cloud or new dependency.
+Do not duck during synthesis. A missing Spotify session is valid absence,
+not an enumeration failure. Unconfirmed acquisition blocks speech; restoration
+failure remains explicit. Browser-only playback has no OS-volume capability.
+Protected refresh preserves the logical head and client/FIFO state; no replay.
+
+Completion evidence:
+Isolated candidate:9Python cases exercise original/quiet/manual/disappearing
+sessions, actual cross-process locks, overlapping heads, killed guardian,
+pipe EOF and a bounded hung caller. Sixteen playback/native/agent Node cases
+pass;3popup lifecycle cases are tracked separately in vr-112.
+The original Windows COM adapter identifies the active desktop Spotify session
+and reads its volume. Historical isolated native fixture confirms1->.05->1
+with production preload/renderer/controller and silent synthetic RAM audio;
+this is not Arlo/Kokoro speech or independent listening acceptance.
+The universal-audio-111-01real Electron Manager fixture confirms default10%,
+head-independent save, draft preservation and no per-head duplicate.
+Source Python suite passes220cases before final first-adoption addition.
+Authorised full Arlo refresh completed actual animated Kokoro Heart speech.
+Actual Spotify measured1.0 ->0.10000000149->1.0. A later corrective refresh
+also completed fresh Kokoro speech, with no active Spotify session then.
+Universal Manager root fixture verifies16checks. Full Python suite passes225;
+the later11broadcast regressions additionally cover Windows errno-only denial.
+
+Completion log:
+- 2026-12-04: Owner selects only Spotify after the app-scope clarification.
+  Implement/test in a copied candidate without disturbing Arlo or Spotify.
+- 2026-12-04: Owner explicitly permits one protected Arlo refresh, then grants
+  standing future qualified same-configuration refresh authority. Preserve
+  queue/clients and the terminal semantics of manual Close.
+- 2026-12-04: Universal10%setting and real native speech/Spotify restoration
+  activated. Source publication remains separate from runtime qualification.

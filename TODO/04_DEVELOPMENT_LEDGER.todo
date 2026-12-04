@@ -1,6 +1,49 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-04 - vr113 corrects client-owned subscription and records legacy blocker
+Cause: owner requires joining itself to subscribe every session, and no prompt
+to existing clients. Also requests a completely new per-chat speaking palette.
+Action: automatic join records, one bounded head feed and service-owned planned
+membership/profile-version restore; passive host delivery only. Fix Windows
+errno13reads lacking winerror; retain failed receipts, never replay speech.
+Evidence:225Python cases,11later focused broadcast cases,32member no-listener
+restore fixture, actual corrective Arlo/Kokoro speech, one central client
+restore, retained event acknowledgement and fresh completed FIFO catch-up.
+Actual native palette matches this chat's new five-color profile.
+Limit: first refresh lost a legacy peer's unregistered membership; its host
+had no adapter. Zero-prompt catch-up for that older chat remains BLOCKED.
+No arbitrary-host wake, sibling credential access or session injection.
+
+2026-12-04 - vr111/113 add universal audio and actual refresh subscribers
+Cause: owner changes Spotify target to10%and requests a single universal
+Manager setting, then authorises full refresh and requires subscribed clients
+to enqueue fresh progress summaries. Actual Kokoro must work after activation.
+Action: atomic global policy; journal old/new levels around live retarget.
+Add owned native change waiters, signed owner-bound lifecycle metadata,
+explicit awareness receipts and exact planned successor rejoin/profile restore.
+Checkpoint/fence full recommission; prove old exits and qualify fresh animated
+speech before event publication. Preserve manual Close and bounded FIFO.
+Evidence:220Python/21focused Node cases and actual isolated Manager DOM pass
+before the final first-adoption test. Fixed-line Kokoro Bella produces2.457s
+of16kHzWAV in RAM in12.218s. This is not Arlo playback or listening acceptance.
+First adoption cannot retrofit subscriptions into another running host.
+Live activation and final delivery remain pending.
+
+2026-12-04 - vr111/112 couple speech volume with non-intrusive diagnostics
+Cause: owner selects only Spotify for5%ducking during Verona speech, then
+rejects a raw popup-load error covering the floating face.
+Action: gate native playback after preparation; coordinate originals/last
+speaker with bounded pipe guardians, OS-held leases and a private journal.
+Route the latest RAM diagnostic into controls, not the floating face.
+Deliberate dismissal of a loading owned popup is cancellation, not failure;
+real navigation errors still reject. Owner grants future qualified protected
+same-configuration head refreshes while preserving clients/queue/settings.
+Evidence so far:9Python and19Node cases pass in copied candidates; original
+Core Audio adapter reads the real Spotify session without mutation. Combined
+actual Electron immersion-duck-111-112-01passes normal380x243, diagnostics and
+existing interactions. Live activation/restoration are still pending.
+
 2026-12-04 - vr110 shows the selected variant without enlarging controls
 Cause: owner wants to recognize the selected Manager Head variant in controls,
 then rejects the wrapped draft and explicitly requires one line/no size change.

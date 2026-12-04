@@ -119,12 +119,27 @@ export function attachSessionControls(desktop, failure) {
     toggle.setAttribute("aria-label", "Expand floating controls");
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-haspopup", "dialog");
-    const snapshot = () => ({title: document.title, controls: elements()
+    let diagnostic = "";
+    const snapshot = () => ({title: document.title, ...(diagnostic ? {diagnostic} : {}), controls: elements()
       .filter(element => ["zoom", "head-opacity", "pin-overlay"].includes(element.id))
       .map(element => ({id: element.id, disabled: element.disabled,
         value: element.type === "checkbox" ? element.checked : Number(element.value),
         ...(element.type === "checkbox" ? {} : {min: Number(element.min),
           max: Number(element.max), step: Number(element.step)})}))});
+    const errorPanel = document.getElementById("error");
+    const captureDiagnostic = () => {
+      if (!errorPanel || errorPanel.hidden || !errorPanel.textContent.trim()) return;
+      diagnostic = errorPanel.textContent.length > 1000
+        ? errorPanel.textContent.slice(0, 997) + "..." : errorPanel.textContent;
+      toggle.title = "Head controls - last issue available inside";
+      desktop.menuState(snapshot()).catch(error => console.error(error));
+    };
+    if (errorPanel) {
+      new MutationObserver(captureDiagnostic).observe(errorPanel, {
+        attributes: true, attributeFilter: ["hidden"], childList: true, subtree: true, characterData: true,
+      });
+      captureDiagnostic();
+    }
     toggle.addEventListener("click", event => {
       event.preventDefault(); event.stopImmediatePropagation();
       const {x, y, width, height} = toggle.getBoundingClientRect();

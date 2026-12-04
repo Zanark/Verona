@@ -4,7 +4,26 @@ const defaults = {mesh:"#4DE8DB",eyes:"#FF0406",hair:"#331B0F",lips:"#A83252",ey
 let selected = null, sessions = [], polling = false, refreshAgain = false, editingColors = false, controlSignature = "";
 let connection = "loading", errorKind = "", stopped = false;
 let revision = 0, timer;
+let globalAudioSupported = false, globalAudioEditing = false, globalAudioLoaded = false;
 const drafts = new Map(), pending = new Set();
+function globalAudioConfirmed(result) {
+  const percent = result.audioSettings?.spotifyDuckingPercent;
+  if (!Number.isInteger(percent) || percent < 0 || percent > 100)
+    throw new Error("Manager returned an invalid universal Spotify volume; inspect before saving.");
+  $("spotify-duck-percent").value = String(percent);
+  $("spotify-duck-value").textContent = `${percent}%`;
+  $("global-audio-state").textContent = "Saved for all heads, including after restart.";
+  globalAudioLoaded = true; globalAudioEditing = false;
+}
+async function refreshGlobalAudio() {
+  if (!globalAudioSupported || globalAudioEditing || pending.has("save-global-audio")) return;
+  try { globalAudioConfirmed(await request({action:"global-audio"})); }
+  catch(error) {
+    globalAudioLoaded = false;
+    $("spotify-duck-value").textContent = "Unconfirmed";
+    $("global-audio-state").textContent = error.message || String(error);
+  }
+}
 function showHeadChoices(choices) {
   const root=$("head-choices");
   root.hidden=choices.length===0;
@@ -192,6 +211,9 @@ function display() {
   $("status").textContent=stopped?"Closing manager-owned heads. This page can now be closed.":
     session?`${session.state}${session.error?": "+session.error:""}${session.sharing ? ` / Shared by ${session.sharing.clients} chats; ${session.sharing.queued} queued. Speech/Stop use shared-client CLI; settings and Close affect everyone.${session.sharing.error ? " "+session.sharing.error : ""}` : ""}`:"Choose a name, variant and optional colors.";
   const available=connection==="online"&&!stopped;
+  const audioAvailable=available&&globalAudioSupported&&globalAudioLoaded&&!pending.has("save-global-audio");
+  $("spotify-duck-percent").disabled=!audioAvailable;
+  $("save-global-audio").disabled=!audioAvailable;
   if(!available)for(const button of $("head-choices").querySelectorAll("button"))button.disabled=true;
   $("create-head").disabled=!available||pending.has("create-head");
   $("save-colors").disabled=!selected||!session?.ready||!available||pending.has("save-colors");
@@ -233,12 +255,18 @@ async function refresh() {
     if(stopped)return;
     if(started!==revision){refreshAgain=true;return;}
     sessions=rows;
+    globalAudioSupported=result.globalAudioSettings===1;
+    if(!globalAudioSupported) {
+      globalAudioLoaded=false;
+      $("global-audio-state").textContent="The running Manager needs an authorised upgrade to edit universal audio.";
+    }
     const active=new Set(rows.map(session=>session.session));
     for(const name of drafts.keys())if(name!==null&&!active.has(name))drafts.delete(name);
     if(!$("model").options.length)for(const [id,label] of Object.entries(result.models))$("model").add(new Option(label,id));
     connection="online";
     showHeadChoices(result.choices||[]);
     if(errorKind==="refresh"){$("error").textContent="";errorKind="";}
+    await refreshGlobalAudio();
     display();
   } catch(error){
     if(!stopped){connection="stale";fail(error,"refresh");display();}
@@ -248,6 +276,25 @@ async function refresh() {
   }
 }
 $("new").addEventListener("click",()=>{choose(null);$("name").focus();});
+$("spotify-duck-percent").addEventListener("input",()=>{
+  globalAudioEditing=true;
+  $("spotify-duck-value").textContent=`${$("spotify-duck-percent").value}%`;
+  $("global-audio-state").textContent="Unsaved change for all heads.";
+});
+$("global-audio").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!globalAudioSupported||!globalAudioLoaded)return;
+  const spotifyDuckingPercent=Number($("spotify-duck-percent").value);
+  await act("save-global-audio","Saving...",async()=>{
+    try {
+      globalAudioConfirmed(await request({action:"global-audio",settings:{spotifyDuckingPercent}}));
+    } catch(error) {
+      globalAudioLoaded=false;
+      $("global-audio-state").textContent="Save unconfirmed. Refresh to inspect before another change.";
+      throw error;
+    }
+  });
+});
 $("create").addEventListener("submit",async event=>{
   event.preventDefault();
   await act("create-head","Creating head...",async()=>{

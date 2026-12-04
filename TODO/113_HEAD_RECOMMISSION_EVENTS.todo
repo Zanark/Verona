@@ -1,0 +1,65 @@
+ID: vr-113
+Title: Automatic head broadcasts and queued catch-up
+Status: BLOCKED
+Milestone: Automatically enroll joined clients and restore them centrally; legacy host zero-prompt delivery remains unresolved.
+Dependencies: vr-99, vr-103, vr-105, vr-107, vr-111, vr-112
+GitHub: https://github.com/Zanark/Verona/issues/112
+
+Purpose:
+Make authorised head replacement and planned full Manager recommission visible
+to participating chats without transcript scraping, speech replay or guessing
+from a later failed command. Verify real Kokoro speech before this activation.
+
+Tasks:
+- [x] Automatically enroll every joined client, independently of listeners.
+- [x] Add one bounded per-head broadcast and passive native delivery waiters.
+- [x] Sign metadata with the original manager capability and bind both owner instances.
+- [x] Restore all captured memberships and sparse profile versions inside Verona.
+- [x] Separate manual Close/leave/failure from successful recommission.
+- [x] Add a private one-shot checkpoint, original-owner proof and real speech qualification.
+- [x] Qualify32-member enrollment/restoration without listeners and actual Arlo speech.
+- [x] Deliver/acknowledge a retained real event and complete a fresh scoped FIFO summary.
+- [x] Correct skill/source documentation: no explicit subscription or client-side rejoin.
+- [ ] Resolve automatic conversational delivery for previously running legacy chats.
+
+Acceptance criteria:
+Every successful join enrolls automatically; no explicit subscription action.
+Verona restores all captured members before broadcasting, even without listeners.
+Normal delivery waiters occupy no HTTP request slots and do not poll or create
+model turns. A completed owned background command is the host notification
+transport; hosts without that facility cannot promise automatic awareness.
+Each host explicitly acknowledges the exact event, authors a new short safe
+summary and submits one normal FIFO request. Eight-waiter backpressure and
+one-outstanding-job-per-client remain unchanged. No autonomous speech replay.
+Manual Close/leave and failed/stale/changed-owner events cannot auto-rejoin.
+Only explicitly prepared full maintenance restores the same named successor.
+Unknown owners, retained descriptors and unconfirmed mutations block progress.
+No transcript/audio persistence, hidden daemon, cross-session injection,
+fallback voice/head, process killing or automatic runtime download.
+Old unregistered chats cannot be retroactively subscribed or woken by this host.
+
+Completion evidence:
+Full Python suite passes225cases;11focused broadcast cases additionally cover
+Windows errno-only PermissionError retries. Source supports32members/head,
+one64-event feed and central bootstrap restore, with no listener recovery RPCs.
+Two authorised full refreshes completed real animated Kokoro Heart speech.
+The corrective refresh restored this chat's membership/profile before one
+broadcast. Its first waiter failed on Windows errno13without winerror;
+the corrected waiter delivered the retained unacknowledged event, which was
+acknowledged before one fresh completed FIFO catch-up. No speech was replayed.
+A new passive host adapter remains active for this chat.
+BLOCKER: the first refresh lost a legacy peer's unregistered RAM membership.
+That host had no event adapter. Editing Verona/skills cannot retroactively
+wake it, recover its identity or make it author a summary without host support.
+The requested zero-prompt summaries from every previously running chat are
+NOT verified or fulfilled. No other session files were mutated or injected.
+
+Completion log:
+- 2026-12-04: Owner authorises closing/restarting all current heads and Manager,
+  requires actual lifecycle subscriptions and fresh queued per-chat catch-up.
+  Earlier Arlo replacement preserved clients but its real speech worker had
+  exited. The cause of that old exit is unproven; do not claim a diagnosed crash.
+- 2026-12-04: Owner rejects separate subscription/client-owned recovery.
+  Automatic join enrollment and one-to-many service recovery are activated.
+  Owner explicitly reiterates zero-prompt delivery for existing chats; retained
+  as a real blocker, not silently reduced to future-client support.

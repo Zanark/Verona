@@ -21,6 +21,7 @@ from .session_config import MODELS, PROFILE_CONTROLS, appearance, colors_patch, 
 from .speech import installed_voices
 from .local_voices import choose_session_voice
 from .shared import SharedHead, apply_profile
+from .audio_settings import read_settings, save_settings
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,6 +62,8 @@ class SessionManager:
         self.shared_keys = {}
         self.memberships = {}
         self.choices = {}
+        self.events = None
+        self.recommission = None
 
     def create(self, name, model, colors, voice=None, *, performance_mode=False,
                mouth_transparency=False, _shared_key=None):
@@ -71,6 +74,7 @@ class SessionManager:
         config = appearance(model, colors, name, performance_mode=performance_mode,
                             mouth_transparency=mouth_transparency)
         with self.lock:
+            ensure_available()
             if self.closing:
                 raise RuntimeError("Manager is closing; no head was created.")
             for old in [key for key, value in self.children.items()
@@ -133,6 +137,8 @@ class SessionManager:
             slot = next(index for index in range(8) if index not in used)
             env["VERONA_HEAD_SLOT"] = str(slot)
             env["VERONA_MANAGER_PID"] = str(os.getpid())
+            if os.environ.get("VERONA_RECOMMISSION_ID"):
+                env["VERONA_RECOMMISSION_ID"] = os.environ["VERONA_RECOMMISSION_ID"]
             if _shared_key is not None:
                 env["VERONA_SHARED_KEY"] = _shared_key
             child = subprocess.Popen(args, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
@@ -194,7 +200,22 @@ class SessionManager:
                     valid = False
             if not valid:
                 raise ValueError(f"Invalid {key} profile value; follow its actual control schema.")
-        return broker.profile(client, token, profile)
+        result = broker.profile(client, token, profile)
+        if self.events is not None:
+            self.events.profile(client, result["profile"], result["profileVersion"])
+        return result
+
+    def _replace_notifying(self, name, options, identifier):
+        before = read_descriptor(session_path(name))["instance"] if self.events else None
+        try:
+            self._replace_head(name, options)
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError):
+            if self.events:
+                self.events.publish(name, before, "refresh-failed", identifier)
+            raise
+        if self.events:
+            self.events.publish(name, before, "recommissioned", identifier,
+                                after=read_descriptor(session_path(name))["instance"])
 
     def _replace_head(self, name, options):
         from .maintenance import ensure_available, ensure_head_allowed
@@ -314,7 +335,13 @@ class SessionManager:
             raise ValueError("Existing heads keep their choices; join without creation overrides.")
         sharing = self.brokers[name].join(client, token)
         self.memberships[client] = name
-        return {"session": name, "sharing": sharing, "head": self.inspect(name)}
+        lifecycle = None
+        if self.events is not None:
+            profile = self.brokers[name].profile(client, token)
+            lifecycle = self.events.attach({"client": client, "clientToken": token}, name,
+                                           profile["profile"], version=profile["profileVersion"])
+        return {"session": name, "sharing": sharing, "head": self.inspect(name),
+                **({"lifecycle": lifecycle} if lifecycle else {})}
 
     def join(self, client, token, options, name=None, new=False):
         SharedHead.validate_client(client, token)
@@ -436,17 +463,75 @@ class SessionManager:
         if not isinstance(value, dict):
             raise ValueError("Supply one manager action.")
         action = value.get("action")
+        planned_close = (self.recommission is not None and action == "close"
+                         and value.get("maintenanceOperation") == self.recommission)
+        planned_shutdown = (self.recommission is not None and action == "shutdown"
+                           and value.get("maintenanceOperation") == self.recommission)
+        if planned_close or planned_shutdown:
+            value = {key: item for key, item in value.items() if key != "maintenanceOperation"}
+        if self.recommission and action not in {
+                "status", "list", "inspect", "shared-status", "shared-stop", "leave", "close", "shutdown"}:
+            raise RuntimeError("Manager recommission is prepared; no new work was accepted.")
+        from .maintenance import maintenance_path
+        if (maintenance_path().exists() and os.environ.get("VERONA_RECOMMISSION_ID")
+                and json.loads(maintenance_path().read_bytes()).get("owner") == os.environ["VERONA_RECOMMISSION_ID"]):
+            value = dict(value)
+            authority = value.pop("maintenanceOperation", None)
+            if authority not in (None, os.environ["VERONA_RECOMMISSION_ID"]):
+                raise RuntimeError("Recommission operation changed; no action was accepted.")
+            if action not in {"status", "list", "inspect", "global-audio"} or "settings" in value:
+                if authority != os.environ["VERONA_RECOMMISSION_ID"]:
+                    raise RuntimeError("Manager is restoring a planned recommission; no new work was accepted.")
+        if action == "prepare-recommission":
+            if set(value) != {"action", "id"} or self.events is None:
+                raise ValueError("Supply the exact recommission operation.")
+            from .recommission import prepare
+            with self.shared_lock:
+                result = prepare(self.events.descriptor, lambda: [
+                    self.inspect(row["session"]) for row in self.list()], value["id"])
+                self.recommission = value["id"]
+                return result
+        if action == "restore-membership":
+            if (set(value) != {"action", "session", "member"}
+                    or not os.environ.get("VERONA_RECOMMISSION_ID")
+                    or not maintenance_path().exists() or self.events is None):
+                raise ValueError("Membership restoration requires the prepared maintenance operation.")
+            member = value["member"]
+            SharedHead.validate_client(member["client"], member["clientToken"])
+            with self.shared_lock:
+                if member["client"] in self.memberships:
+                    raise RuntimeError("Membership already exists; inspect without replaying restoration.")
+                name = value["session"]
+                result = self._bind(member["client"], member["clientToken"], name, {})
+                self._profile(name, self.brokers[name], member["client"], member["clientToken"], member["profile"])
+                with self.brokers[name].condition:
+                    self.brokers[name].clients[member["client"]]["profileVersion"] = member["profileVersion"]
+                self.events.attach({"client": member["client"], "clientToken": member["clientToken"]},
+                                   name, member["profile"], saved=member)
+                return {"restored": True, "session": result["session"]}
+        if action == "global-audio":
+            if set(value) not in ({"action"}, {"action", "settings"}):
+                raise ValueError("Invalid global audio action fields.")
+            if "settings" in value:
+                from .maintenance import ensure_available
+                ensure_available()
+            with self.lock:
+                if self.closing:
+                    raise RuntimeError("Manager is closing; no global audio setting was changed.")
+                settings = save_settings(value["settings"]) if "settings" in value else read_settings()
+            return {"audioSettings": settings}
         if (action in ("join", "shared-say", "shared-recreate", "choose", "create",
                        "configure", "settings", "say")
                 or (action == "shared-profile" and "profile" in value)):
             from .maintenance import ensure_available
             ensure_available()
         if action in ("join", "shared-status", "shared-say", "shared-stop", "shared-profile",
-                      "shared-recreate", "leave"):
+                      "shared-recreate", "shared-event-ack", "leave"):
             required = {"action", "client", "clientToken"}
             required |= {"options"} if action == "join" else {"id", "speech"} if action == "shared-say" else (
                 {"id"} if action == "shared-stop" else
-                {"id", "options", "confirmed"} if action == "shared-recreate" else set())
+                {"id", "options", "confirmed"} if action == "shared-recreate" else
+                {"event"} if action == "shared-event-ack" else set())
             optional = ({"id", "seconds"} if action == "shared-status" else
                         {"session", "new"} if action == "join" else
                         {"profile"} if action == "shared-profile" else set())
@@ -467,11 +552,22 @@ class SessionManager:
             if shared is None:
                 raise RuntimeError("No shared head is joined; explicitly join before submitting speech.")
             if action == "shared-status":
-                return {"session": name, **shared.status(client, token, value.get("id"), value.get("seconds", 0))}
+                result = shared.status(client, token, value.get("id"), value.get("seconds", 0))
+                lifecycle = None
+                if self.events:
+                    profile = shared.profile(client, token)
+                    lifecycle = self.events.attach({"client": client, "clientToken": token}, name,
+                                                   profile["profile"], version=profile["profileVersion"])
+                return {"session": name, **result, **({"lifecycle": lifecycle} if lifecycle else {})}
             if action == "shared-profile":
                 if "profile" in value:
                     return self._profile(name, shared, client, token, value["profile"])
                 return shared.profile(client, token)
+            if action == "shared-event-ack":
+                if self.events is None:
+                    raise RuntimeError("This Manager does not provide automatic lifecycle enrollment.")
+                shared.profile(client, token)
+                return self.events.acknowledge(client, value["event"])
             if action == "shared-recreate":
                 options = value["options"]
                 if (value["confirmed"] is not True or not isinstance(options, dict) or not options
@@ -481,11 +577,15 @@ class SessionManager:
                            mouth_transparency=options.get("mouthTransparency", False))
                 options = dict(options)
                 return shared.replace(client, token, value["id"], options,
-                                      lambda: self._replace_head(name, options))
+                                      lambda: self._replace_notifying(name, options, value["id"]))
             if action == "shared-say":
                 return shared.submit(client, token, value["id"], value["speech"])
             if action == "shared-stop":
                 return shared.cancel(client, token, value["id"])
+            shared.profile(client, token)
+            if self.events:
+                self.events.publish(name, read_descriptor(session_path(name))["instance"],
+                                    "left", uuid.uuid4().hex, client=client)
             result = shared.leave(client, token)
             self.memberships.pop(client, None)
             return result
@@ -503,13 +603,16 @@ class SessionManager:
         if action == "status":
             return {"ready": True, "manager": True,
                     "voiceProvider": "kokoro", "voiceOwnership": 1,
-                    "sharedProfiles": 1, "sharedReplacement": 1,
+                    "sharedProfiles": 1, "sharedReplacement": 1, "globalAudioSettings": 1,
+                    "lifecycleEvents": 1 if self.events else 0,
+                    "joinSubscriptions": 1 if self.events else 0,
                     "profileControls": sorted(PROFILE_CONTROLS)}
         if action == "list":
             from .maintenance import retired_names
             with self.shared_lock:
                 choices = [self._choice_snapshot(choice) for choice in self.choices.values()]
             return {"sessions": self.list(), "models": MODELS, "choices": choices,
+                    "globalAudioSettings": 1,
                     "retiredHeads": sorted(retired_names())}
         if action == "choose":
             return self.choose(value["choice"], value["session"])
@@ -520,18 +623,28 @@ class SessionManager:
                                value.get("voice"), performance_mode=value.get("performanceMode", False),
                                mouth_transparency=value.get("mouthTransparency", False))
         if action == "shutdown":
+            if self.recommission and not planned_shutdown:
+                from .recommission import cancel_head
+                for name in self.brokers.keys() | self.children.keys():
+                    cancel_head(self.recommission, name)
             return {"state": "closing"}
         name = value["session"]
+        if action == "close" and self.recommission and not planned_close:
+            from .recommission import cancel_head
+            cancel_head(self.recommission, name)
         if name in self.shared_keys:
             if action in ("say", "cancel"):
                 raise ValueError("Shared speech uses joined client commands; this prevents cross-chat interruption.")
             if action == "close":
                 with self.shared_lock:
+                    before = read_descriptor(session_path(name))["instance"] if self.events else None
                     if name in self.brokers:
                         self.brokers[name].close()
                     result = self._head_call(name, {"action": "close"})
                     if result.get("state") != "closing":
                         raise RuntimeError("Shared head did not acknowledge close; inspect before joining again.")
+                    if self.events and not planned_close:
+                        self.events.publish(name, before, "closed", uuid.uuid4().hex)
                     self.brokers.pop(name, None)
                     self.shared_keys.pop(name, None)
                     self.memberships = {client: head for client, head in self.memberships.items() if head != name}
@@ -553,6 +666,9 @@ class SessionManager:
             brokers = list(self.brokers.items())
         for name, broker in brokers:
             try:
+                if self.events and not self.recommission:
+                    self.events.publish(name, read_descriptor(session_path(name))["instance"],
+                                        "closed", uuid.uuid4().hex)
                 broker.close()
                 if name not in self.children:
                     self._head_call(name, {"action": "unshare"})
@@ -625,6 +741,9 @@ def main():
     args = parser.parse_args()
     from .maintenance import ensure_available
     ensure_available()
+    if os.environ.get("VERONA_RECOMMISSION_ID"):
+        from .recommission import validate_bootstrap
+        validate_bootstrap(os.environ["VERONA_RECOMMISSION_ID"])
     path = manager_path()
     descriptor = existing_manager()
     if descriptor is not None:
@@ -641,6 +760,8 @@ def main():
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": .05})
     try:
         private_descriptor(path, descriptor)
+        from .head_events import HeadEvents
+        server.manager.events = HeadEvents(descriptor)
         thread.start()
         print("Verona session manager ready. Use its GUI to create heads; Ctrl+C or Exit stops owned heads.", flush=True)
         if not args.no_open and not webbrowser.open(server.url):

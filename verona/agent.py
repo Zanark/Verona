@@ -336,7 +336,7 @@ def main() -> None:
         command.add_argument("--timeout", type=float, default=180, help="Total wait budget, 1-600 seconds.")
 
     for name in ("join", "shared-status", "shared-say", "shared-stop", "shared-profile",
-                 "shared-recreate", "leave"):
+                 "shared-recreate", "shared-watch", "shared-event-ack", "leave"):
         command = commands.add_parser(name)
         command.add_argument("--client", required=True, help="This chat's UUID without hyphens.")
         if name == "join":
@@ -356,6 +356,13 @@ def main() -> None:
             command.add_argument("--id", required=name == "shared-stop")
         elif name == "shared-profile":
             command.add_argument("--set", action="store_true", help="Replace your visual patch from JSON stdin.")
+        elif name == "shared-watch":
+            command.add_argument("--seconds", type=float, default=28800,
+                                 help="Passive delivery for automatic join enrollment; 1-86400 seconds.")
+            command.add_argument("--adopt-legacy", action="store_true",
+                                 help="Explicit first-adoption listener for a planned operator recommission only.")
+        elif name == "shared-event-ack":
+            command.add_argument("--event", required=True, help="Acknowledge this exact lifecycle event before catch-up.")
         elif name == "shared-recreate":
             command.add_argument("--id", required=True, help="Retain this operation ID; inspect, never resubmit on loss.")
             command.add_argument("--confirm", action="store_true", required=True,
@@ -386,7 +393,8 @@ def main() -> None:
     args = parser.parse_args()
     try:
         if (args.command not in ("list", "doctor", "status", "controls", "shared-status",
-                                 "shared-profile", "stop", "shared-stop", "leave", "close")
+                                 "shared-profile", "shared-watch", "shared-event-ack",
+                                 "stop", "shared-stop", "leave", "close")
                 or (args.command == "shared-profile" and args.set)):
             from .maintenance import ensure_available
             ensure_available()
@@ -415,6 +423,13 @@ def main() -> None:
             return
         if args.command == "list":
             print(json.dumps(call(read_descriptor(manager_path()), {"action": "list"})), flush=True)
+            return
+        if args.command in ("shared-watch", "shared-event-ack"):
+            from .head_events import acknowledge, watch
+            identity = shared_client(args.client)
+            result = (watch(read_descriptor(manager_path()), identity, args.seconds, adopt_legacy=args.adopt_legacy)
+                      if args.command == "shared-watch" else acknowledge(identity, args.event))
+            print(json.dumps(result, allow_nan=False), flush=True)
             return
         if args.command in ("join", "shared-status", "shared-say", "shared-stop",
                             "shared-profile", "shared-recreate", "leave"):

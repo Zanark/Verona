@@ -160,17 +160,91 @@ Only the latest result/input fingerprint per client survives in RAM. Lost or
 replaced IDs are unsafe to replay; there is no durable exactly-once history.
 A post-dispatch transport/protocol failure marks `uncertain` and halts the queue;
 inspect and coordinate operator recovery, never assume nothing was spoken.
-Manager restart loses membership/queue/results: explicitly rejoin, do not
-replay old speech. No automatic fallback, retry or dedicated-head migration.
+Unplanned Manager restart loses membership/queue/results. Only the explicitly
+prepared recommission protocol below lets Verona restore every captured joined
+membership and sparse profile centrally. Clients never rejoin themselves.
+It never restores old jobs.
+No automatic fallback, retry or dedicated-head migration.
 
-**An operator's close/removal is not a request to recover.** Other chats do not
-receive a pushed conversational notification. Their next command reports lost
-membership, closure or maintenance; stop narration and report that state.
+**An operator's close/removal is not a request to recover.** Every joined client
+is enrolled automatically; supported host transports deliver terminal lifecycle
+metadata. A host without delivery discovers closure on its next command.
+Stop narration and report that state.
 Do not run plain `join`, `join --new`, create a substitute, restore a retired
 name or replay the interrupted text without a fresh user request. The updated
 manager lists `retiredHeads`; named creation/join reject those names and
 automatic naming skips them, including after restart. An old running host
 cannot be made aware by merely updating a skill.
+
+### Joining subscribes automatically; host transport delivers fresh FIFO catch-up
+
+Every successful join automatically subscribes that client on the Manager.
+There is no second subscription action, and membership recovery never depends
+on a client listener. Verona publishes one bounded per-head feed to all members
+and centrally restores all captured memberships/profiles during planned refresh.
+
+As part of using the head, the host adapter must establish one passive delivery
+waiter using **this host's approved background-command completion facility**.
+Do this automatically, not as another user opt-in or manual subscription step:
+
+```powershell
+& $Agent shared-watch --client $Client --seconds 86400
+```
+
+Keep its returned host task ID privately. Confirm `listening:true`; enrollment
+already happened at join, even without a waiter. This is a
+bounded Windows directory-change wait, not HTTP polling, a scheduler, a
+microphone or a hidden daemon. It occupies no Manager request slot. Do not
+start a second listener, repeatedly poll it, or block the current task waiting
+for an event. Keep it running across user turns using the host's supported
+long-lived facility, with required approval. The skill does not invent an
+Agency callback, OS-notification injection, outbound ACP prompt transport or
+authority to wake some other host. If this host cannot resume on completion,
+say automatic catch-up is unsupported there; do not promise it or install hooks.
+
+On background completion, read the complete final JSON. For
+`kind:recommissioned` with `summaryRequired:true`, the listener has verified
+the signed old/new manager and head instances. Protected replacement retains
+membership; planned full recommission restores memberships and profiles inside
+Verona **before** publication, including members whose transports are absent.
+The waiter only verifies and delivers; it never calls join, edits profiles or
+speaks. Private membership metadata includes credentials, never transcript/audio.
+No other head is created on failure. Lost replies/changed owners/stale events require
+inspection, never replay.
+
+Retain `eventId`, acknowledge awareness once, then author **one new, short,
+public-safe summary of this chat's relevant progress so far**:
+
+```powershell
+& $Agent shared-event-ack --client $Client --event $EventId
+# Retain a fresh speech request ID, then submit your newly authored summary:
+'A fresh concise catch-up, not a replay of earlier speech.' |
+  & $Agent shared-say --client $Client --speaker $Speaker --id $JobId
+```
+
+Acknowledgement records awareness, **not playback or user acceptance**. Await
+normal FIFO completion. Preserve the eight-waiter bound and one outstanding
+job/client: on explicit queue-full defer/report rather than spin, interrupt,
+split a backlog or create another head. On uncertain acceptance inspect the
+retained speech ID. Never derive catch-up from saved audio, scrape another
+chat, submit a cached sentence or narrate secrets. A host crash can lose a
+notification; the latest local receipt aids inspection, not exactly-once
+conversational delivery. Do not repeat an already acknowledged event's summary.
+
+After handling one event, re-arm one listener while this chat remains opted
+in. On `subscription-expired`, re-arm only at a natural active boundary; no
+timer/model polling. On `closed`, `left` or `refresh-failed`, do not rejoin,
+create/replay or narrate a success. Report/inspect the terminal state.
+Manual Close remains terminal. All clients joining an updated Manager are
+automatically subscribed, but an already-running host still needs to load its
+delivery adapter. Editing a skill cannot make an arbitrary chat host wake.
+
+For explicitly coordinated **first adoption only**, an operator may use
+`shared-watch --client $Client --adopt-legacy --seconds 1800` before the old
+Manager is upgraded. It verifies only this client's existing membership/profile
+and covers the next explicit full recommission. It cannot retrofit old
+protected-replacement events or recover already-lost legacy identities. Do not silently fall
+back to this flag after ordinary subscription failure.
 
 During operator maintenance, ordinary startup/join/speech/configuration fail
 explicitly. `list`, `doctor`, status and scoped cleanup remain available where
@@ -614,10 +688,30 @@ to its wait budget. No voice fallback, descriptor deletion, process kill or
 unsafe adoption of unknown/live owners. A failed/uncertain replacement halts
 for inspection and never replays speech. Current clips, placement and inactive
 per-view UI caches are not restored. Ordinary trash/Close remains terminal,
-and manager restart still loses RAM state; do not treat either as replacement.
+and an unplanned Manager restart still loses RAM state. Only the explicit
+full recommission below restores all captured joined membership/profile metadata.
+
+An operator-authorised full Manager/head recommission uses the prepared
+Python's `-m verona.recommission --id $Operation --confirm`. This is not
+permission granted merely by joining. It checkpoints configuration privately,
+requires drained owned heads, fences new work, proves old owners' exit/removal,
+restores exact names/model/voice/policies/available controls and qualifies a
+fresh fixed-line animated utterance before lifecycle publication. Use the
+host's approved persistent process lane; `--stay-with-manager` keeps the
+coordinator alive for that Manager's lifetime when required by host process
+ownership. Verify the operation's redacted completed output/readiness, not
+merely a running launcher. Never print its private checkpoint, which contains
+runtime capabilities. A failed/interrupted checkpoint and retained maintenance
+latch require inspection; do not rerun or manually remove them.
 
 The single manager GUI discovers sessions and exposes five color pickers/hex
 fields, speech controls and each selected model's actual native controls.
+Its **Universal audio** setting saves one whole Spotify speech-volume
+percentage0-100for all native heads, default10%, including current speech.
+It is not a per-chat profile or head-panel setting. Other apps/master/mute/
+playback remain unchanged; quieter sessions are not raised above their original
+level. Live retarget and uncertain restoration preserve the original journal.
+Unconfirmed saves require readback, not automatic mutation replay.
 **Editable now** contains available live inputs. **Read-only settings**
 distinguishes immutable session/model from temporarily unavailable controls;
 the latter may unlock in a different mode or after speech.

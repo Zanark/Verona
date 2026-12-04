@@ -20,7 +20,7 @@ function waitForAudio(audio, event, signal, milliseconds) {
   });
 }
 
-export async function startAgent(desktop, prepare, lock, failure) {
+export async function startAgent(desktop, prepare, lock, failure, playback = null) {
   let active = null;
   let controls = null;
   desktop.onAgent(async (message) => {
@@ -70,7 +70,8 @@ export async function startAgent(desktop, prepare, lock, failure) {
       const ended = waitForAudio(job.audio, "ended", job.controller.signal, 35000);
       // Attach rejection handling before play(), which can itself fail.
       ended.catch(() => {});
-      await job.audio.play();
+      if (playback) await playback.play(job.audio, job.controller.signal);
+      else await job.audio.play();
       await desktop.agentResult({ id: job.id, state: "playing", ...prepared.cache });
       await ended;
       result = { id: job.id, state: "completed", ...prepared.cache };
@@ -81,6 +82,13 @@ export async function startAgent(desktop, prepare, lock, failure) {
     } finally {
       job.audio?.pause();
       job.controller.abort();
+      if (playback && job.audio) {
+        try { await playback.stop(job.audio); }
+        catch (error) {
+          result = {id: job.id, state: "failed", error: error.message || String(error)};
+          failure(error);
+        }
+      }
       active = null;
       lock(false);
       if (controls) await controls.report(null);

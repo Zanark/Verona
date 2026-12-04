@@ -12,6 +12,7 @@ app.commandLine.appendSwitch("host-resolver-rules", "MAP * ~NOTFOUND, EXCLUDE 12
 
 let window, timer, parentWatch, overlay = false, pinned = true, follow = true, controlBounds, overlayBounds;
 let agentSocket;
+let speechDucking;
 let headZoom = 1, overlayAreaKey = "";
 let dormant = false;
 const endpoint = process.env.VERONA_LOCAL_URL;
@@ -99,6 +100,17 @@ async function start(config) {
     if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame
         || new URL(event.senderFrame.url).origin !== url.origin) throw new Error("Untrusted desktop command.");
   }
+  speechDucking = require("./speech-ducking.cjs").createSpeechDucking({
+    python,
+    notify: error => {
+      console.error(error.message);
+      if (!window.isDestroyed()) window.webContents.send("verona:speech-ducking-error", error.message);
+    },
+  });
+  ipcMain.handle("verona:speech-ducking", (event, active) => {
+    trusted(event);
+    return speechDucking.setActive(active);
+  });
   const headMenu = require("./head-menu.cjs").installHeadMenu({
     BrowserWindow, ipcMain, screen, window, isolated, origin: url.origin, python, trusted,
   });
@@ -238,5 +250,6 @@ async function start(config) {
 
 app.on("window-all-closed", () => app.quit());
 app.on("before-quit", () => {
+  speechDucking?.close();
   clearInterval(timer); clearInterval(parentWatch); agentSocket?.destroy();
 });

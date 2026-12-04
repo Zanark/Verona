@@ -11,8 +11,9 @@ report.captures=process.argv.includes("--no-captures")?"Explicitly omitted; DOM/
 app.whenReady().then(async()=>{
   await fs.mkdir(output,{recursive:true});
   const web=path.join(__dirname,"..","verona","web");
+  const candidate=process.argv.find(value=>value.startsWith("--manager-source="))?.slice("--manager-source=".length);
   const [html,css,source]=await Promise.all(["manager.html","manager.css","manager.js"]
-    .map(name=>fs.readFile(path.join(web,name),"utf8")));
+    .map(name=>fs.readFile(path.join(candidate&&name!=="manager.css"?candidate:web,name),"utf8")));
   const window=new BrowserWindow({show:false,width:1280,height:1000,webPreferences:{
     sandbox:true,nodeIntegration:false,contextIsolation:true,backgroundThrottling:false}});
   if(process.argv.includes("--capture-visible"))window.showInactive();
@@ -36,6 +37,7 @@ app.whenReady().then(async()=>{
         control("framing","select-one","face",true,[{label:"Face only",value:"face"}]),
         control("volume","range","0.8")]}));
     const fixtureCalls=[],fixtureChoices=[];
+    let fixtureAudio={spotifyDuckingPercent:10};
     const transport={offline:false,hold:null,release:null,reject:null};
     window.fetch=async(_,options)=>{
       const payload=JSON.parse(options.body);fixtureCalls.push(payload);
@@ -45,7 +47,11 @@ app.whenReady().then(async()=>{
       const blocked=held?new Promise(resolve=>{transport.release=resolve;transport.hold=null;}):null;
       if(blocked&&payload.action!=="list")await blocked;
       let value;
-      if(payload.action==="list")value={models:fixtureModels,choices:fixtureChoices,sessions:fixtureHeads.map(({controls,...head})=>head)};
+      if(payload.action==="list")value={globalAudioSettings:1,models:fixtureModels,choices:fixtureChoices,sessions:fixtureHeads.map(({controls,...head})=>head)};
+      else if(payload.action==="global-audio"){
+        if(payload.settings)fixtureAudio={...payload.settings};
+        value={audioSettings:fixtureAudio};
+      }
       else if(payload.action==="choose"){
         const index=fixtureChoices.findIndex(choice=>choice.choice===payload.choice);
         if(index<0)throw new Error("Fixture choice expired.");
@@ -89,6 +95,17 @@ app.whenReady().then(async()=>{
     while(Date.now()<until){if(await evaluate(code))return;await new Promise(resolve=>setTimeout(resolve,20));}
     throw new Error("Timed out: "+label);
   }
+  assert.equal(await evaluate(`document.getElementById("spotify-duck-value").textContent`),"10%");
+  await evaluate(`const percent=document.getElementById("spotify-duck-percent");
+    percent.value="23";percent.dispatchEvent(new Event("input"));
+    managerTest.refresh()`);
+  assert.equal(await evaluate(`document.getElementById("spotify-duck-percent").value`),"23");
+  await evaluate(`document.getElementById("global-audio").requestSubmit()`);
+  await waitFor(`document.getElementById("global-audio-state").textContent.startsWith("Saved")`,"global audio save");
+  assert.deepEqual(await evaluate(`managerTest.calls.filter(call=>call.action==="global-audio"&&call.settings)`),
+    [{action:"global-audio",settings:{spotifyDuckingPercent:23}}]);
+  assert.equal(await evaluate(`document.getElementById("spotify-duck-percent").closest("#controls")===null`),true);
+  report.checks.push("One saved universal Spotify percentage works with no selected head; polling preserves its draft.");
   await evaluate(`managerTest.choose("qual-a");managerTest.refresh()`);
   assert.deepEqual((await rows("controls")).map(row=>row.label),["voice","presentation","volume"]);
   const readonly=await rows("readonly-controls");

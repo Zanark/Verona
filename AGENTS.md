@@ -2,6 +2,42 @@
 
 ## Scope and startup
 
+The owner preauthorizes future qualified development refreshes of the affected,
+explicitly selected managed head without asking again. Use a fresh retained
+operation ID and protected logical replacement with the SAME model/performance/
+mouth policy. Finish active speech and preserve name, broker, clients, FIFO,
+selected voice, colors and available controls. Inspect failures, never replay.
+This is not permission to restart the manager, change creation-only choices,
+adopt unknown owners, refresh unrelated heads or recover a manually closed head.
+Placement, current clips and inactive view caches still cannot be preserved.
+
+vr-111 ducks only desktop Spotify to an absolute10%by default during actual native speech.
+One saved Manager-only universal percentage applies to all heads and current
+speech; no head-panel duplicate. Preserve original volumes through live target
+changes and uncertain native writes. Migrate historical5%journals correctly.
+Keep Windows master volume, other apps, mute and playback untouched. Acquire
+after preparation/before speech; last overlapping head restores the saved level
+unless a distinguishable user volume change took precedence. Keep bounded
+guardians/OS leases and explicit inspection/recovery for uncertain restoration.
+vr-112 forbids raw failure banners over the floating face. Preserve diagnostics
+inside controls, not silent success; intentional popup dismissal is cancellation.
+
+vr-113 automatically enrolls every joined client, with one bounded per-head
+broadcast and passive native host-delivery waiters, not explicit subscription
+or client-side recovery. Planned full recommission drains/fences new work,
+privately checkpoints configuration/membership metadata, proves original owner
+exit/removal, qualifies fresh Kokoro/face playback and restores all captured
+memberships/profiles/versions centrally before publishing success. Each host
+acknowledges awareness, authors one new safe catch-up and uses normal FIFO.
+No transcript/audio replay, hidden daemon or injection into another session.
+Native background-completion support is a delivery requirement, not enrollment.
+Old unregistered chats cannot be retroactively woken or their identities guessed.
+The owner's zero-prompt catch-up requirement for those legacy chats is BLOCKED,
+not fulfilled by source changes or a working event for this chat.
+Close/leave/failure/stale or changed-owner events never auto-rejoin. First
+adoption still loses unregistered RAM membership. A retained maintenance
+checkpoint is an inspection boundary, never permission to rerun an operation.
+
 vr-107 permits explicitly user-directed shared customisation. Live operator
 settings use the keyed idle broker lane; per-client sparse visual profiles
 snapshot with each new FIFO utterance and apply before speech, staying until

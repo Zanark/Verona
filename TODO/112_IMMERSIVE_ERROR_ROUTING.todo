@@ -1,0 +1,45 @@
+ID: vr-112
+Title: Keep technical diagnostics out of the floating face
+Status: DONE
+Milestone: An error cannot cover the face; the latest diagnostic remains inspectable in controls.
+Dependencies: vr-108, vr-110
+GitHub: https://github.com/Zanark/Verona/issues/111
+
+Purpose:
+Preserve immersion without disguising failures as success or deleting diagnostics.
+
+Tasks:
+- [x] Keep floating-face error text hidden while preserving full-controls errors.
+- [x] Retain the latest bounded RAM diagnostic in the native controls.
+- [x] Treat deliberate dismiss-during-load as cancellation, not a navigation failure.
+- [x] Qualify actual Electron error routing and existing compact controls.
+- [x] Apply through the authorised same-configuration Arlo refresh.
+- [x] Preserve source/runtime evidence for tracking and delivery.
+
+Acceptance criteria:
+No automatic raw failure banner over the floating face. The controls retain the
+latest issue even after ordinary inline errors clear; reopening them can show
+it. No transcript/error history is persisted. Keep normal380x243controls,
+50x28entry, slider material and accessibility. An intentionally closed loading
+popup is not a failure; genuine navigation failures still reject explicitly.
+Do not automatically reopen controls, retry mutations or restart a head on error.
+
+Completion evidence:
+Copied candidate immersion-112-02and combined immersion-duck-111-112-01pass
+the actual isolated Electron fixture: real failure() hides the overlay error,
+latest diagnostic appears in controls and survives inline-alert clearing.
+Existing layout/native interactions pass at380x243. Three Node lifecycle
+regressions distinguish rapid-toggle/dismiss cancellation from real failure.
+An earlier fixture run lacked its unchanged stylesheet; retain that failed
+receipt. The reported live navigation failure's exact cause is not established:
+the reproduced dismissal race can emit the same ERR_FAILED message.
+Source was activated through the authorised full Manager/Arlo refresh;
+fresh animated Kokoro Heart speech and subsequent scoped FIFO updates completed.
+
+Completion log:
+- 2026-12-04: Owner rejects an error banner covering Arlo because it ruins
+  immersion. Prioritise routing/errors while Spotify work stays isolated.
+- 2026-12-04: A concise requested Arlo update completes normally; no reload,
+  replacement or speech replay has occurred yet.
+- 2026-12-04: Later authorised full refresh activates controls-only diagnostics.
+  The earlier no-refresh entry is historical, not current runtime state.

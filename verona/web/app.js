@@ -3,6 +3,7 @@ import { JAW_CROP, trimJawTopology } from "/framing.mjs";
 import { PRESENTATIONS, presentation, frontFaceTopology, topologyEdges, presentationFit } from "/presentations.mjs";
 import { HAIRSTYLES, hairstyle, createHairstyle, HAIR_FADE_GLSL } from "/hairstyles.mjs";
 import { startAgent } from "/agent-player.mjs";
+import { attachSpeechDucking } from "/speech-ducking.mjs";
 import { APPEARANCE_KEYS, COLOR_SWATCHES, createAppearance, parseFaceColor } from "/face-colors.mjs";
 import { attachBlinking, BLINK_GLSL, CLAIRE_BLINK } from "/blinking.mjs";
 import { attachIdleLife, IDLE_ACTIONS, IDLE_GLSL, idlePose } from "/idle-life.mjs";
@@ -40,9 +41,11 @@ window.veronaAppearance = appearance;
 function failure(error) {
   $("error").textContent = error instanceof Error ? error.message : String(error);
   $("error").hidden = false;
-  $("overlay-error").textContent = $("error").textContent;
-  $("overlay-error").hidden = false;
+  $("overlay-error").hidden = true;
+  console.error(error);
 }
+
+const speechPlayback = attachSpeechDucking(desktop, [audio, preview], failure);
 
 async function request(path, options = {}) {
   let response;
@@ -1394,7 +1397,7 @@ $("play").addEventListener("click", async () => {
   preview.pause();
   if (!audio.paused) { audio.pause(); return; }
   if (audio.ended) audio.currentTime = 0;
-  try { await audio.play(); } catch (error) { failure(error); }
+  try { await speechPlayback.play(audio); } catch (error) { failure(error); }
 });
 $("restart").addEventListener("click", () => {
   agentOutput = false;
@@ -1785,7 +1788,7 @@ try {
       for (const id of editing) $(id).disabled = locked || busy;
       syncVoiceControls(locked);
       for (const id of controls) $(id).disabled = locked || busy || !clip;
-    }, failure);
+    }, failure, speechPlayback);
     draw();
   }
 } catch (error) {

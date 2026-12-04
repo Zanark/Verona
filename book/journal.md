@@ -5,6 +5,72 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-04 - Enrollment belongs to Verona; delivery still needs a host (vr-113)
+
+The owner corrects the first design: using a head must automatically subscribe
+the client; separate enrollment cannot scale. Every Manager join now registers
+membership. One bounded head feed broadcasts to all members. Planned refresh
+restores memberships and sparse profile versions inside Verona before publication,
+including members without listeners. Host waiters deliver metadata only.
+
+The corrective full refresh completes fresh Kokoro Heart animated speech and
+restores this chat centrally. A Windows read fails with errno13but no winerror,
+which the first retry guard missed. A focused regression fixes that mapping;
+the retained event is delivered/acknowledged and a new FIFO catch-up completes.
+This does not prove every older chat received anything: a legacy peer's RAM
+membership was lost in the first refresh and it had no host adapter. Its
+requested zero-prompt summary remains blocked, not fulfilled by new enrollment.
+
+The owner also requests an entirely new speaking palette for this chat.
+Its sparse FIFO profile now uses emerald mesh, gold eyes, cyan hair, orange
+lips and burgundy eyebrows. Actual native values and completed speech confirm
+application; colors remain sticky until another profile/settings change.
+
+## 2026-12-04 - Initial refresh awareness design (superseded by automatic enrollment)
+
+The owner expands Spotify's initial5%request to a saved universal Manager-only
+10%default, then requires actual subscribed refresh events and fresh per-chat
+catch-ups. Live retargeting retains both possible native write outcomes before
+committing a new level; the original restore value is never replaced by a
+new target. Historical5%journals remain recoverable.
+
+Native directory-change waiters avoid tying up HTTP workers. Signed instance-
+bound metadata is delivered through each host's own background completion
+facility, not transcript injection or a fictional global chat hook. Planned
+full recommission checkpoints configuration only, fences/drains work, proves
+owner exit/removal and qualifies fresh head speech before publishing success.
+Each chat authors its own summary and uses the ordinary bounded FIFO. The first
+upgrade cannot retroactively notify unregistered chats or recover old jobs.
+An independent fixed-line Kokoro synthesis probe succeeds in RAM; Arlo's old
+worker exit remains undiagnosed. Later full activation succeeds, including
+measured actual Spotify1.0 ->0.10->1.0; see the correction above.
+
+## 2026-12-04 - A face is not a console; music is not master volume (vr-111/112)
+
+The owner wants Spotify at5%during speech and explicitly limits the target to
+that desktop app. Session-specific Core Audio controls leave master volume,
+mute, playback and other applications alone. A saved original is journalled
+before mutation; OS-held speaker leases prevent one head restoring early while
+another speaks. A pipe-lifetime guardian and a35secondceiling bound ordinary
+closure and hung-caller cases. Manual changes win when distinguishable;
+disappeared sessions and simultaneous guardian loss remain explicit recovery
+limits, not an all-crash guarantee.
+
+Preparation must not lower music for tens of seconds before the voice starts.
+The renderer gates actual agent/main playback on native confirmation and waits
+for restoration before completing an agent job. Browser-native preview controls
+need an intercepted pause/resume; that is not proof of zero initial samples.
+Browser-only operation and idle sound remain unchanged.
+
+A separate screenshot correction rejects raw errors covering the face.
+The latest bounded diagnostic stays inside controls even after the ordinary
+alert clears. Intentional dismiss-during-load is cancellation, while genuine
+navigation failures remain explicit; the reproduced race is not claimed as the
+proven cause of the user's particular error. Isolated Electron checks preserve
+the normal380x243panel and circular slider. The owner additionally permits future
+qualified same-configuration protected head refreshes without asking again;
+client/FIFO continuity remains an invariant, not permission to restart a manager.
+
 ## 2026-12-04 - A secondary label is not a new layout (vr-110)
 
 The owner asked which Manager Head variant a compact controls panel represented.

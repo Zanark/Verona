@@ -17,6 +17,9 @@ def ensure_available() -> None:
         maintenance_path().stat()
     except FileNotFoundError:
         return
+    owner = os.environ.get("VERONA_RECOMMISSION_ID")
+    if owner and json.loads(maintenance_path().read_bytes()).get("owner") == owner:
+        return
     raise RuntimeError("Verona is offline for operator maintenance. No head or speech was started. "
                        "Wait for the operator to reopen it; do not remove the maintenance latch.")
 

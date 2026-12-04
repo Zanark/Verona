@@ -1,3 +1,4 @@
+.managed-head #overlay-error{display:none!important}
 .managed-head .session-label{flex-basis:100%;min-width:0;max-width:100%;padding:4px 0;border-top:1px solid #33505a;color:#d9eeeb;font:12px "Segoe UI",sans-serif;overflow-wrap:anywhere;pointer-events:none}
 .managed-head .session-pin{display:flex;flex-direction:row;align-items:center;gap:8px;width:max-content;max-width:100%;min-height:32px;margin:0;padding:4px;color:#edf2f7;font:14px "Segoe UI",sans-serif;cursor:pointer;-webkit-app-region:no-drag}
 .managed-head .session-pin input{width:16px;height:16px;margin:0;accent-color:#4de8db}

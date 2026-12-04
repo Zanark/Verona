@@ -30,6 +30,19 @@
       <p id="status" role="status"></p></div>
     <p id="error" role="alert"></p>
     <section id="head-choices" class="surface" aria-label="Chats choosing a head" hidden></section>
+    <form id="global-audio" class="surface">
+      <h3>Universal audio</h3>
+      <label for="spotify-duck-percent">Spotify volume during Verona speech
+        <input id="spotify-duck-percent" type="range" min="0" max="100" step="1" value="10"
+          disabled aria-describedby="global-audio-hint global-audio-state">
+        <output id="spotify-duck-value" for="spotify-duck-percent">Not loaded</output>
+      </label>
+      <p id="global-audio-hint" class="hint">One saved setting for all heads. Default 10%.
+        Applies to current speech; quieter sessions are never raised above their original volume.
+        Other apps and master volume are unchanged.</p>
+      <p id="global-audio-state" class="hint" role="status">Waiting for the Manager.</p>
+      <button id="save-global-audio" type="submit" disabled>Save universal audio</button>
+    </form>
     <form id="create" class="surface">
       <h3>A face for this session</h3><p class="hint">Choose its identity once. Customize its colors below before creating.
         New sessions automatically choose an unused installed voice, preferring the optional offline Kokoro pack.

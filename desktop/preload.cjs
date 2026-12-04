@@ -6,6 +6,12 @@ contextBridge.exposeInMainWorld("veronaDesktop", {
   agentResult: (value) => ipcRenderer.invoke("verona:agent-result", value),
   agentAppearance: (value) => ipcRenderer.invoke("verona:agent-appearance", value),
   agentControls: (value) => ipcRenderer.invoke("verona:agent-controls", value),
+  speechDucking: active => ipcRenderer.invoke("verona:speech-ducking", active),
+  onSpeechDuckingError: callback => {
+    const handler = (_event, message) => callback(message);
+    ipcRenderer.on("verona:speech-ducking-error", handler);
+    return () => ipcRenderer.removeListener("verona:speech-ducking-error", handler);
+  },
   onAgent: (callback) => {
     const handler = (_event, value) => callback(value);
     ipcRenderer.on("verona:agent", handler);

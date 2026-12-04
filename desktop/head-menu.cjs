@@ -5,7 +5,9 @@ const CONTROL_IDS = new Set(["zoom", "head-opacity", "pin-overlay"]);
 
 function menuState(value) {
   if (!value || typeof value.title !== "string" || value.title.length > 200
-      || !Array.isArray(value.controls) || value.controls.length > 3) throw Error("Invalid head menu state.");
+      || !Array.isArray(value.controls) || value.controls.length > 3
+      || (value.diagnostic !== undefined && (typeof value.diagnostic !== "string"
+        || value.diagnostic.length > 1000))) throw Error("Invalid head menu state.");
   const seen = new Set();
   for (const control of value.controls) {
     if (!control || !CONTROL_IDS.has(control.id) || seen.has(control.id)
@@ -99,7 +101,12 @@ function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, orig
         window.webContents.send("verona:menu-action", {id: "visibility", open: true});
       }
     }
-    catch (error) { dismiss(); throw Error(`Head controls could not open: ${error.message}`); }
+    catch (error) {
+      if (popup !== owned && owned.isDestroyed()) return;
+      dismiss();
+      console.error(`Head controls could not open: ${error.message}`);
+      throw Error(`Head controls could not open: ${error.message}`);
+    }
     finally { opening = null; }
   });
   ipcMain.handle("verona:menu-publish", (event, value) => { trusted(event); publish(value); });

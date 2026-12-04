@@ -10,6 +10,7 @@ const headVariants = new Map([
 ]);
 let state, busy = false;
 let drag;
+let lastDiagnostic = "";
 function opacityPreview() {
   const slider = $("opacity");
   slider.style.setProperty("--range-fill", `${(Number(slider.value) - Number(slider.min)) /
@@ -22,6 +23,10 @@ function failure(error) {
 }
 function draw(value) {
   state = value;
+  if (value.diagnostic && value.diagnostic !== lastDiagnostic) {
+    lastDiagnostic = value.diagnostic;
+    failure(Error(`Last head issue: ${value.diagnostic}`));
+  }
   const parts = value.title.split(" | ");
   const structured = parts.length >= 3 && parts[0] === "Verona";
   const model = structured ? parts.at(-1) : "";

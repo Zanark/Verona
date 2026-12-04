@@ -58,6 +58,7 @@ app.whenReady().then(async () => {
     <div id="overlay-toolbar"><button id="overlay-toggle">...</button><div id="overlay-options" hidden></div></div>
     <input id="zoom" type="range" min=".35" max="2.3" step=".05" value=".8">
     <input id="head-opacity" type="range" min="0" max="100" step="5" value="85">
+    <p id="error" hidden></p><p id="overlay-error" hidden></p>
     <script type="module">import {attachSessionControls} from "/session-controls.mjs";
     window.errors=[];const desktop=window.veronaDesktop;
     document.getElementById("zoom").oninput=()=>desktop.command("zoom",Number(document.getElementById("zoom").value));
@@ -397,10 +398,30 @@ app.whenReady().then(async () => {
   popup.emit("blur");
   await waitFor(() => BrowserWindow.getAllWindows().length === 1);
   assert.equal(head.webContents.id, headId);
+  const failureSource = (await fs.readFile(path.join(web, "app.js"), "utf8"))
+    .match(/function failure\(error\) \{[\s\S]*?\n\}/)[0];
+  await head.webContents.insertCSS(await fs.readFile(path.join(web, "style.css"), "utf8"));
+  await head.webContents.insertCSS(await fs.readFile(path.join(web, "session-controls.css"), "utf8"));
+  await head.webContents.executeJavaScript(`document.documentElement.classList.add("desktop","overlay");
+    { const $=id=>document.getElementById(id); ${failureSource};
+      failure(new Error("Fixture controls unavailable; inspect before retrying.")); }`);
+  await waitFor(() => head.webContents.executeJavaScript(
+    'document.getElementById("overlay-toggle").title.includes("last issue")'));
+  assert.equal(await head.webContents.executeJavaScript(
+    'getComputedStyle(document.getElementById("overlay-error")).display'), "none");
+  assert.equal(await head.webContents.executeJavaScript(
+    'document.getElementById("overlay-error").hidden'), true);
   await head.webContents.executeJavaScript('document.getElementById("overlay-toggle").click()');
   await waitFor(() => BrowserWindow.getAllWindows().length === 2);
   popup = BrowserWindow.getAllWindows().find(item => item !== head);
   await waitFor(() => read('document.activeElement?.id==="manager"'));
+  assert.equal(await read('document.getElementById("error").hidden'), false);
+  assert.match(await read('document.getElementById("error").textContent'),
+    /Last head issue: Fixture controls unavailable/);
+  await head.webContents.executeJavaScript('document.getElementById("error").hidden=true');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.match(await read('document.getElementById("error").textContent'), /Last head issue:/);
+  report.checks.push("Actual failure() keeps raw diagnostics out of the floating face; latest issue remains inspectable inside controls after its original inline alert clears.");
   let headClosed = false;
   head.once("closed", () => { headClosed = true; });
   await read('document.getElementById("close").click()').catch(error => {

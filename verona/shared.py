@@ -220,6 +220,8 @@ class SharedHead:
                 raise BlockingIOError("This client already has an outstanding shared request.")
             if len(self.queue) >= self.MAX_WAITING:
                 raise BlockingIOError("Shared speech queue is full (eight waiting); nothing was queued.")
+            from .maintenance import ensure_available
+            ensure_available()
             job = {"id": identifier, "nativeId": uuid.uuid4().hex, "client": client,
                    "state": "queued", "payload": dict(payload), "fingerprint": fingerprint,
                    "accepted": time.monotonic(), "cancel": False,

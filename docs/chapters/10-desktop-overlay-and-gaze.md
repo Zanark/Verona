@@ -6,6 +6,186 @@ Only Kokoro is active; physical heads hold exclusive style locks. Native
 voice changes await confirmed ownership, and incompatible old heads are not
 silently adopted or restarted. Shared chats still share one head and FIFO.
 
+## A refreshed head is an event, not a replay (vr-113)
+
+The owner requires each participating chat to learn about an authorised head
+refresh and give a fresh brief catch-up through the existing FIFO. A skill
+paragraph alone cannot deliver that event. Joining automatically enrolls each
+client through `SessionManager._bind` and `HeadEvents.attach`, without a separate
+subscription action. `head_events.py:watch` holds one
+OS-locked delivery waiter per host client and waits on Windows directory notifications,
+without occupying the Manager's eight HTTP request slots or polling the model.
+Bounded private records retain scoped client credentials, instance IDs, sparse
+visual profiles/versions and event cursors, never text/audio. Profile changes
+update the service-owned snapshot. One per-head feed retains at most64signed
+events, not one publication per listener. Membership is bounded to32/head and
+256overall. Planned transitions carry old/new Manager signatures, exact owner
+instances and stable audience membership IDs. No listener is required to remain
+enrolled or have its membership restored.
+
+```mermaid
+flowchart TD
+    J[Join automatically enrolls every client] --> R[Authorised head refresh]
+    R --> P[Prove old owner exit and restore exact successor]
+    P --> V[Full recommission qualifies fresh Kokoro and face playback]
+    V --> M[Verona restores every captured member and sparse profile]
+    M --> E[One signed head broadcast to all members]
+    E --> W[Passive host waiters verify and deliver only]
+    W --> H[Host command-completion notification]
+    H --> A[Acknowledge exact event and author fresh safe catch-up]
+    A --> Q[Normal bounded shared FIFO]
+```
+
+`SessionManager._replace_notifying` emits success only after protected
+replacement; membership/profile/FIFO remain in that broker. For an explicitly
+authorised **full** Manager refresh, `python -m verona.recommission --id
+<retained-new-operation-id> --confirm` prepares a private one-shot checkpoint.
+It fences new work, requires drained owned heads, confirms each Close and proves
+all original owners exited and removed their descriptors. No process is killed
+and no unknown/external owner is adopted. The successor remains maintenance-
+gated while the coordinator recreates only captured names/model/voice/policies,
+restores available controls and completes a fresh fixed-line animated speech
+job on each head. It checks observed Spotify lowering/restoration too. Only then
+does it release its own latch and publish owner-bound completion. A retained
+or failed checkpoint requires inspection, never rerunning the same operation.
+Public output is redacted; the private checkpoint includes runtime capabilities
+and must never be copied into docs, issues, book output or conversations.
+
+Verona restores each captured membership and profile/version before releasing
+maintenance and committing the broadcast. This is service-side one-to-many
+recovery, independent of active listeners. Leave during maintenance is respected.
+The listener only emits an event, **not speech or a rejoin mutation**.
+The host acknowledges `eventId` with `shared-event-ack`, authors a new concise
+summary from its own context and uses `shared-say` with a retained fresh job ID.
+No transcript store, inference from lost commands or replay of missed audio.
+The eight-waiter bound and one-outstanding-job/client rule are unchanged.
+Queue-full means defer/report, not automatic loops, interruption or fallback.
+Acknowledgement proves awareness, not playback. Host/transport crashes can
+lose conversational delivery; local receipts aid inspection, not exactly-once
+claims. Events older than ten minutes or changed owners require inspection.
+
+Close/leave/failure are terminal and cannot create a head. Each already-open
+chat needs compatible host delivery, automatically established by its adapter
+when using the head. Joining alone enrolls it; this host
+cannot wake arbitrary other hosts by editing their files. Automatic conversational
+awareness requires a host with approved background-command completion
+notifications. OS notifications and outbound ACP events are not prompt injection.
+The explicit `--adopt-legacy` path verifies only the requesting chat before its
+first planned full recommission; it cannot retrofit old replacement callbacks.
+Unregistered legacy clients still lose RAM membership on this first upgrade.
+
+## Let the face speak, not its diagnostics (vr-112)
+
+The owner rejected technical failure text covering the floating face. Hiding
+failures altogether would break the error contract, so `app.js:failure` still
+sets the ordinary controls alert and logs the error, but never opens the
+floating-face banner. Shared managed-head CSS also suppresses that banner.
+`session-controls.mjs:attachSessionControls` observes the existing alert and
+retains one latest diagnostic in RAM, bounded to1000characters with a visible
+ellipsis if shortened. A controls-button tooltip says an issue is available;
+opening the native controls shows it as **Last head issue**, even after the
+ordinary alert clears. No history, transcript or error file is created.
+
+The controls remain the existing380x243panel in their normal state; an actual
+diagnostic uses the existing monitor-bounded error region. Controls do not open
+themselves, and errors do not trigger recovery, repeated mutations or speech.
+If the popup itself cannot load, its error remains in the ordinary controls/
+renderer diagnostic path for inspection rather than covering the face.
+
+`desktop/head-menu.cjs:installHeadMenu` also distinguishes intentionally
+dismissing a still-loading owned popup from an actual navigation failure.
+Destroying that popup can reject `loadURL` with `ERR_FAILED`; deliberate
+cancellation is not another failure. A real failure still rejects and logs.
+This reproduces one cause of the reported message, not proof of the exact
+cause on the user's desktop. Three lifecycle regressions plus actual isolated
+Electron tests qualify cancellation, error routing, retained diagnostics and
+unchanged controls geometry without capturing the desktop.
+
+## Spotify yields only while native speech is playing (vr-111)
+
+The owner explicitly selected **desktop Spotify only**, not all audio apps.
+The later selected default is **10%**, with one saved **Universal audio**
+percentage in Manager, available without selecting a head. There is deliberately
+no per-head panel duplicate. `audio_settings.py` validates whole percentages
+0-100 and atomically persists the policy; malformed data fails rather than
+silently resetting. Manager's authenticated `global-audio` action reads/saves
+the setting independently of head state and imports no numerical engine.
+Unconfirmed saves require readback, not automatic mutation retry.
+`speech-ducking.mjs:attachSpeechDucking` acquires native confirmation after
+generation/metadata and before face or voice-only agent playback. Ordinary Play
+uses the same path. The preview's built-in browser controls are intercepted:
+pause their initial play request, acquire, then resume. That interception is
+not a guarantee that the browser emits no initial audio samples before its
+play-event task. Browser-only Verona has no Windows-volume bridge and is
+unchanged. Idle yawn/sneeze effects do not acquire a speech lease.
+
+The sandboxed preload exposes only a boolean speech-active IPC to the trusted
+original renderer, not arbitrary app names, volumes, paths or process control.
+`desktop/speech-ducking.cjs:createSpeechDucking` launches one standard-library
+Python guardian for each speaking head. There are no new packages, neural
+imports, cloud requests, capture devices or persistent service.
+
+```mermaid
+flowchart TD
+    P[Prepare speech without changing Spotify] --> A[Acquire and confirm speech lease]
+    A --> D[Identify active desktop Spotify render sessions]
+    D --> V[Journal originals before lowering to the configured percentage]
+    V --> S[Play Verona speech]
+    S --> E[Ended, paused, cancelled, failed or native pipe closed]
+    E --> L{Another head still holds a speech lease?}
+    L -->|Yes| K[Keep the shared duck]
+    L -->|No| R[Restore unchanged ducked sessions to their originals]
+```
+
+`windows_audio.py:SpotifyAudio` enumerates active **render** endpoints, including
+non-default devices, and checks session process-image basenames against
+`Spotify.exe`. Unknown/inaccessible processes are reported and not changed.
+`ISimpleAudioVolume` changes the per-session scalar to an absolute0.10by default; it never
+uses endpoint/master volume, changes mute, controls playback or affects browser
+Spotify tabs. Already quieter sessions are not raised. The endpoint plus
+Windows session identifier keeps saved originals separate; no PID-only restore.
+Session identifiers can outlive individual streams, unlike instance IDs.
+
+`spotify_duck.py:run_guardian` coordinates heads with an OS-held per-speaker
+lease and a serialized, atomically replaced restoration journal under
+`%LOCALAPPDATA%\Verona\spotify-duck`. The journal contains only session identities,
+original levels, restoration flags and one or two expected owned levels, never
+spoken text/audio or capabilities. A live policy change journals both old/new
+possible levels before the native write, then commits the confirmed new level.
+Thus an uncertain retarget can restore either outcome without losing the
+original or misclassifying the prior target as a manual override. Version1
+restoration records explicitly retain the historical0.05expectation on migration.
+At most64lease files and128session records are admitted; files are not ownership
+proof without their OS locks. A250msbounded inspection interval handles new
+Spotify sessions and distinguishable manual volume adjustments. Once a user
+changes a level away from Verona's expected value, that session is left alone
+and its original is not forced back. A manual change to exactly the expected level
+cannot be distinguished from Verona's own setting.
+
+Only the last live speaker restores. Pauses/errors/cancellation release, native
+process loss closes the guardian pipe, and a35secondceiling bounds a hung caller
+against the existing25secondspeech limit. An unavailable Spotify session is
+not the same as a failed enumeration. Acquisition failure blocks playback;
+restoration failure makes an agent result fail rather than report completion.
+A disappearing endpoint/session or simultaneous loss of all guardians can
+leave a pending original in the journal: there is no all-crash restoration
+guarantee, guessed replacement session or automatic mutation replay.
+
+Use the prepared Python's `-m verona.spotify_duck --inspect` for read-only
+saved-session/live-lease counts. After inspecting a failure, an explicit
+`--restore` refuses while any head holds a speech lease, restores only matching
+sessions still at Verona's level, and reports unavailable pending records.
+Do not delete the journal or voice/head descriptors to hide a failure.
+Ordinary speech does not run that recovery command.
+
+The owner preauthorizes future qualified development refreshes of the affected
+selected head through `shared-recreate` and a fresh retained operation ID.
+Keep the same model/performance/mouth policy, logical name, voice, broker,
+clients, FIFO and available settings. This does not authorize manager restarts,
+unknown-owner adoption, unrelated-head refresh or recovery after manual Close.
+Current clip, placement and inactive-view caches are still lost. Qualification
+and a passing replacement are not a promise of zero pause or human acceptance.
+
 ## Attribute the chat, not the shared mouth (vr-104)
 
 The owner asked to hear which Agency session sent each voice update, using
