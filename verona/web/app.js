@@ -1924,7 +1924,6 @@ try {
   if (desktop?.agentEnabled) {
     $("follow-eyes").checked = false;
     $("pin-overlay").checked = true;
-    renderer.setPresentation("facemesh");
     $("eye-glow").value = "1";
     $("expression-gain").value = "4";
     syncPresentationControls();

@@ -41,6 +41,17 @@ Retain failed fixture-transport receipts; a passing isolated rendering test is
 not native-GPU performance, listening acceptance or owner visual approval.
 The public Akari GIF remains the earlier study, not this qualification run.
 
+A follow-up catches a startup-path gap: the renderer constructor selected
+Akari's Surface correctly, but the later native-agent block unconditionally
+selected FaceMesh again. Remove that redundant override; the constructor
+already chooses FaceMesh for other native models. The new `--agent-startup`
+browser fixture enters that actual branch with a stub IPC bridge and waits
+for `agentReady` before checking defaults. It fails on the previous source
+and passes for Akari Surface/shaded/bob and unchanged Claire FaceMesh.
+This is branch qualification, not an additional actual-Electron creation test.
+The single-file correction activates through a fresh protected recommission,
+preserving Arlo's model, voice, controls and both memberships.
+
 ## Eyebrows are a bounded paint shape, not a new rig (vr-114)
 
 `eyebrows.mjs:attachEyebrows` adds Original, Natural sweep, Bold straight, Fine

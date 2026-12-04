@@ -1,0 +1,49 @@
+ID: vr-120
+Title: Verify explicit client expressions through FIFO and real neural rendering
+Status: DONE
+Milestone: Separate working facial conditioning from client adoption and meaning.
+Dependencies: vr-99, vr-105, vr-116, vr-119
+GitHub: https://github.com/Zanark/Verona/issues/119
+Project: https://github.com/users/Zanark/projects/15
+
+Purpose:
+Follow the owner's report of monotone updates beyond guidance changes. Trace
+actual client settings and qualify real visible output without inventing a
+runtime drop, forcing emotions or classifying the owner's feelings.
+
+Tasks:
+- [x] Trace CLI, Manager, FIFO, native bridge, browser request and engine.
+- [x] Cover both CLI routes and per-utterance FIFO expression preservation.
+- [x] Compare complete neutral/happy/cheekiness clips over identical fixed PCM.
+- [x] Qualify visible same-time differences and reversible cheekiness cleanup.
+- [x] Complete source checks and documentation; tracking readback is retained
+  in the original issue/Project mapping.
+
+Acceptance criteria:
+Expression, strength and gain reach face generation unchanged. Different
+explicit neural conditions produce distinct complete clips over the same PCM,
+with visible software-WebGL differences. Optional cheekiness clears on Stop/
+clip removal and can be disabled without regenerating speech. Preserve scoped
+queue ownership, errors, voice and neutral defaults. No random selector,
+emotion quota, semantic/human acceptance or already-open-host adoption claim.
+
+Completion evidence:
+243 Python tests pass, including both CLI routes and FIFO settings/snapshot
+regressions. Fixed public-safe PCM drives134frames each of actual neutral,
+happy and cheekiness inference at0.35/4x, with distinct full motion hashes.
+Neutral-relative maxima: happy1.1653cm, cheekiness0.4756cm. At1.2s, actual
+software-WebGL FaceMesh differs by123179/129329pixels; reversible cheekiness
+cue changes22759pixels, restores exactly, and clears with speech.
+End-to-end qualifier: .local/qualification/expression-120-final.txt;
+browser receipt: .local/qualification/appearance-1796396929981/report.json.
+Retain the initial canceled-fetch receipt; eager exact-length loading passes,
+without proving the earlier abort's cause. No runtime drop is found. Guidance
+adoption by other hosts, recognizable emotions, expressive vocal synthesis,
+listening and human accuracy remain unverified, not fixed by test completion.
+
+Completion log:
+- 2026-12-04: Trace actual delivery after corrected vr116 guidance and completed
+  glow/Akari activation. Add bounded fixed-audio qualification, not an emotion
+  classifier or forced celebratory narration.
+- 2026-12-04: Complete actual neural/browser qualification and243Python cases.
+  Neutral remains an authored choice/default; no random emotion or replay.

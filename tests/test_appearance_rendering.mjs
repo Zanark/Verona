@@ -15,6 +15,8 @@ const baselineRef=process.argv.find(arg=>arg.startsWith("--baseline="))?.slice(1
 const realMesh=process.argv.find(arg=>arg.startsWith("--real-mesh="))?.slice(12);
 const cosmeticsOnly=process.argv.includes("--cosmetics-only");
 const akariMode=process.argv.includes("--akari");
+const agentStartup=process.argv.includes("--agent-startup");
+const expressionMode=process.argv.includes("--expressions");
 const nativeMesh=process.argv.find(arg=>arg.startsWith("--native-mesh="))?.slice(14);
 const baseline=baselineRef?Object.fromEntries(["app.js","mpfb.js","mpfb-renderer.mjs"].map(name=>
   [name,execFileSync("git",["show",`${baselineRef}:verona/web/${name}`],{encoding:"utf8"})])):null;
@@ -94,6 +96,12 @@ const server=http.createServer(async(req,res)=>{
       res.on("close",()=>{if(!res.writableFinished)httpErrors.push({path:url.pathname,error:"Fixture response closed before completion",bytes:data.length});});
       res.end(data);return;
     }
+    if(expressionMode && ["/fixture-neutral","/fixture-happy","/fixture-cheekiness"].includes(url.pathname)){
+      const data=await fs.readFile(path.join(realMesh,url.pathname.slice(9)+".bin"));
+      res.setHeader("Content-Type","application/octet-stream");
+      res.setHeader("Content-Length",data.length);
+      res.end(data);return;
+    }
     let name=url.pathname.slice(1)||"index.html";
     if(name==="retired"){retiredMode=true;nativeMode=false;name="index.html";}
     if(name==="performance"){performanceOnly=true;retiredMode=false;markMode=false;nativeMode=false;name="index.html";}
@@ -125,7 +133,9 @@ let browserLog="";edge.stderr.on("data",data=>browserLog+=data);
 let ws;
 const pending=new Map(),errors=[],networkRequests=new Map(),networkFailures=[],
   report={fixture:"Synthetic geometry, software WebGL; no human/identity acceptance",views:[]};
-if(realMesh)report.fixture=`Actual ${meta.identity} mesh, synthetic motion and legacy MPFB fixture, software WebGL; no human/identity acceptance`;
+if(realMesh)report.fixture=expressionMode
+  ?`Actual ${meta.identity} mesh and complete fixed-audio neural clips, software WebGL; no semantic/human acceptance`
+  :`Actual ${meta.identity} mesh, synthetic motion and legacy MPFB fixture, software WebGL; no human/identity acceptance`;
 let sequence=0;
 function cdp(method,params={}){
   return new Promise((resolve,reject)=>{
@@ -236,6 +246,12 @@ try{
       networkFailures.push({url:networkRequests.get(data.params.requestId),...data.params});
   });
   await cdp("Runtime.enable");await cdp("Page.enable");await cdp("Network.enable");
+  if(agentStartup)await cdp("Page.addScriptToEvaluateOnNewDocument",{source:`
+    window.agentFixture={ready:false};
+    window.veronaDesktop={agentEnabled:true,onCursor(){},onMode(){},onAgent(){},
+      command:async()=>{},agentControls:async()=>{},agentAppearance:async()=>{},
+      agentReady:async()=>{agentFixture.ready=true;}};
+  `});
   await cdp("Page.addScriptToEvaluateOnNewDocument",{source:`(()=>{
     const sizes=new Map(),bound=new Map();
     let draws=0,uploads=0;
@@ -289,6 +305,19 @@ try{
   }
   await cdp("Page.navigate",{url:`${origin}/#${"a".repeat(43)}`});
   await waitFor('window.veronaAppearance && !document.getElementById("generate").disabled');
+  if(agentStartup){
+    await waitFor("window.agentFixture.ready");
+    report.agentStartup=await evaluate(`({
+      presentation:document.getElementById("presentation").value,
+      appearance:document.getElementById("appearance").value,
+      hair:document.getElementById("hair").checked})`);
+    assert.equal(report.agentStartup.presentation,akariMode?"claire":"facemesh",
+      "Agent startup must preserve the model-specific initial presentation.");
+    if(akariMode){
+      assert.equal(report.agentStartup.appearance,"shaded");
+      assert.equal(report.agentStartup.hair,true);
+    }
+  }
   await disableBlinking();
   report.resources=cosmeticsOnly?[]:await sweep();
   for(const sample of report.resources){
@@ -312,7 +341,14 @@ try{
     difference:(a,b)=>{let count=0;for(let i=0;i<a.length;i+=4)
       if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])count++;return count;}
   };`);
-  if(akariMode) {
+  if(expressionMode){
+    const {qualifyExpressions}=await import("./expression_checks.mjs");
+    const metadata=JSON.parse(await fs.readFile(path.join(realMesh,"expressions.json"),"utf8"));
+    report.expressions=await qualifyExpressions(evaluate,metadata);
+    for(const image of report.expressions.images)await fs.writeFile(path.join(output,image.name+".png"),
+      Buffer.from(image.data.split(",")[1],"base64"));
+    delete report.expressions.images;
+  } else if(akariMode) {
     const {qualifyAkari}=await import("./anime_checks.mjs");
     const motion=JSON.parse(await fs.readFile(path.join(realMesh,"motion.json"),"utf8"));
     report.akari=await qualifyAkari(evaluate,motion);
@@ -575,7 +611,9 @@ try{
     selected:"ignore",offscreen:false,media:"Synthetic playback events, no audio inference"});
   }
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify(akariMode ? {output,akari:report.akari.qualification,errors,httpErrors,networkFailures} : report));
+  console.log(JSON.stringify(expressionMode
+    ?{output,expressions:report.expressions,errors,httpErrors,networkFailures}
+    :akariMode ? {output,akari:report.akari.qualification,errors,httpErrors,networkFailures} : report));
 }catch(error){
   report.failure={name:error.name,message:error.message};
   throw error;

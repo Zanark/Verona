@@ -36,7 +36,7 @@ Verona says "From WorkDesk." before the update in the same queued utterance;
 missing names and UUID labels fail instead of being spoken. Chats supply their
 names explicitly; this does not automatically discover Agency titles.
 
-One manager, individual or shared heads. Six selectable models; **Kokoro-only
+One manager, individual or shared heads. Seven selectable models; **Kokoro-only
 offline speech**, with 28 English styles labelled female/male by the voice pack.
 Different physical heads cannot reserve the same voice; chats sharing one head
 share its voice. Microsoft speech is archived, not a fallback. A fresh checkout needs

@@ -20,6 +20,25 @@ from verona.speech import Speech, package_pcm
 
 
 class AgentSpeechAttributionTests(unittest.TestCase):
+    def test_explicit_expressions_survive_both_cli_routes(self):
+        for command, selector in (("say", "--session"), ("shared-say", "--client")):
+            for expression in ("happy", "cheekiness"):
+                with (self.subTest(command=command, expression=expression),
+                      patch("sys.argv", ["agent", command, selector, "b" * 32,
+                                         "--speaker", "Qualification", "--id", "a" * 32,
+                                         "--expression", expression, "--intensity", ".4", "--gain", "2"]),
+                      patch("sys.stdin", io.TextIOWrapper(io.BytesIO(b"A fixed fixture."), encoding="utf-8")),
+                      patch("verona.agent.read_descriptor", return_value={"fixture": True}),
+                      patch("verona.agent.shared_client", return_value={"client": "b" * 32}),
+                      patch("verona.agent.call", return_value={"state": "completed"}) as request,
+                      patch("builtins.print")):
+                    main()
+                sent = request.call_args.args[1]
+                speech = sent["speech"] if command == "shared-say" else sent
+                self.assertEqual((speech["expression"], speech["intensity"], speech["gain"]),
+                                 (expression, .4, 2))
+                self.assertEqual(speech["text"], "From Qualification. A fixed fixture.")
+
     def test_long_playback_waits_by_default_and_accepts_explicit_large_budgets(self):
         for command, selector in (("say", "--session"), ("shared-say", "--client")):
             for options in ([], ["--timeout", "1200"]):

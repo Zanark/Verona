@@ -12,6 +12,60 @@ follow remain historical, not current latency or memory promises.
 adds fixed 10% idle / 100% speaking opacity and event-driven suspension.
 The measurements below are new, separate from the older startup/latency probes.
 
+## An expression needs an author, not an automatic mood (vr-120)
+
+The owner reports monotone client updates, then rejects cheekiness on an
+ordinary technical update: the message and situation must justify the face.
+The CLI defaults to `neutral`; text is not automatically classified.
+The vr-116 guidance encourages a fitting explicit expression, not a quota,
+randomness or a performance demonstration. Changing a skill cannot make an
+already-open chat load it or establish what that chat requested previously.
+
+The actual path preserves the caller's choice:
+
+```mermaid
+flowchart TD
+    A["agent.main: expression / intensity / gain"] --> B["Manager shared-say"]
+    B --> C["SharedHead.submit: snapshot this FIFO utterance"]
+    C --> D["SharedHead._play: native say payload"]
+    D --> E["AgentBridge.command: validate and send"]
+    E --> F["app.js native prepare: controls to /api/generate"]
+    F --> G["FaceEngine.generate: explicit neural conditioning"]
+    G --> H["FaceRenderer.setClip / draw: audio-clocked geometry"]
+```
+
+`engine.expression_condition` preserves the learned base conditioning and
+sets the chosen explicit channel. Non-neutral generation compares the same
+audio under neutral conditioning and amplifies only the difference; native
+adapters fit both geometries before amplification. `Handler.do_POST` includes
+expression, strength and gain in the complete-clip key, while its speech key
+does not: changing the face can reuse identical synthesized audio, not the
+wrong expression's motion. Kokoro does not implement emotional prosody.
+
+`FaceRenderer.setClip` also enables the optional sideways lip cue only for
+cheekiness metadata. Its checkbox can remove/restore that cue without neural
+regeneration. `clearClip` removes both motion and cue; a label alone does not
+keep a facial expression active after Stop. Other expressions rely on actual
+conditioned geometry, not that extra cue.
+
+`tests.run_expression_smoke` takes an explicitly exported public-safe WAV,
+never a conversation recording, and generates complete neutral, happy and
+cheekiness clips with identical PCM, strength0.35 and gain4. The December4
+fixture has134frames per clip and distinct motion hashes. Maximum quantized
+neutral-relative displacement is1.1653cm for happy and0.4756cm for cheekiness.
+At the same1.2second speech time, muted software-WebGL FaceMesh captures differ
+by123,179and129,329pixels respectively; toggling the cheekiness cue changes
+22,759pixels and restores exactly. Clip removal restores the rest face.
+The new CLI/FIFO regressions preserve explicit settings and per-job snapshots;
+the complete Python suite passes243cases.
+
+These are technical differences, not proof that a person recognizes or likes
+an emotion, hears expressive speech, or accepts phonetic accuracy. There is
+no observed expression-dropping bug in this traced path and no new emotion
+inference policy. The first browser fixture fetch was canceled with
+`net::ERR_ABORTED` and no handler error; retain its receipt. Eager exact-length
+fixture loading passes end to end, without proving that earlier abort's cause.
+
 ## Kokoro-only speech and exclusive voice ownership (vr-105)
 
 The owner selected Kokoro after listening to the voices, asked to archive

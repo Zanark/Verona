@@ -137,6 +137,29 @@ class SharedTests(unittest.TestCase):
         self.head.finished.add(self.head.started[0])
         until(lambda: self.shared.status(self.a, self.ta)["request"]["state"] == "completed")
 
+    def test_expression_is_snapshotted_per_fifo_utterance_and_forwarded_unchanged(self):
+        requests = []
+        original = self.shared.dispatch
+
+        def dispatch(request):
+            if request["action"] == "say":
+                requests.append(dict(request))
+            return original(request)
+
+        self.shared.dispatch = dispatch
+        first = {**SPEECH, "expression": "happy", "intensity": .4, "gain": 2}
+        second = {**SPEECH, "expression": "cheekiness", "intensity": .25}
+        self.shared.submit(self.a, self.ta, "1" * 32, first)
+        until(lambda: len(self.head.started) == 1)
+        self.shared.submit(self.b, self.tb, "2" * 32, second)
+        second["expression"] = "neutral"
+        self.head.finished.add(self.head.started[0])
+        until(lambda: len(self.head.started) == 2)
+        self.head.finished.add(self.head.started[1])
+        until(lambda: self.shared.status(self.b, self.tb)["request"]["state"] == "completed")
+        self.assertEqual([(r["expression"], r["intensity"], r["gain"]) for r in requests],
+                         [("happy", .4, 2), ("cheekiness", .25, 4)])
+
     def test_profile_snapshot_fifo_stickiness_dedup_and_scoped_cancel(self):
         self.shared.profile(self.a, self.ta, {"settings": {"presentation": "facemesh"},
                                              "colors": {"mesh": "#123"}})

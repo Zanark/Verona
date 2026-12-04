@@ -5,6 +5,31 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-04 - Prove facial changes without inventing a mood (vr-120)
+
+The owner wants expressions to fit the message, not decorate a technical
+update. Following CLI flags through FIFO, native delivery, browser generation
+and inference finds preserved settings, not an expression-dropping bug.
+Neutral is the CLI default, not an automatic reading of the text.
+
+The new fixed-audio qualifier generates134frames each of neutral, happy and
+cheekiness from identical public-safe PCM. The actual neural clips have
+distinct hashes and visible same-time FaceMesh differences in software WebGL;
+the extra cheekiness lip pull switches off/on exactly and clears with motion.
+243Python cases pass. This does not establish recognizable emotional acting,
+Kokoro vocal emotion, listening approval or other hosts' guidance adoption.
+Retain the first canceled fixture fetch; eager exact-length loading passes,
+without a proven explanation for that earlier abort.
+
+The broader startup-path check also finds a real Akari defect missed by the
+ordinary web fixture: native-agent startup overwrites her shaded Surface with
+FaceMesh. Removing the redundant late selection preserves the constructor's
+model-aware choice and other heads' native default. A stub-IPC browser
+regression fails before/passes after; do not call it a new Electron-host test.
+A fresh protected one-file activation preserves Arlo's Heart, settings and both
+memberships. This chat acknowledges the lifecycle event once and completes a
+new neutral FIFO catch-up. No old utterance is replayed.
+
 ## 2026-12-04 - A real Akari option, not a renamed Claire (vr-119)
 
 The previously separate anime study becomes the seventh creation choice.

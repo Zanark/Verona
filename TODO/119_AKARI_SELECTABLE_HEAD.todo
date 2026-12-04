@@ -47,6 +47,12 @@ is ready with Claire, Heart, current controls/audio policy and both members.
 One delivered lifecycle event is acknowledged; a fresh FIFO catch-up completes.
 Three skill copies match; existing library validation passes. No permanent
 Akari head, new neural model, Japanese voice, release or human acceptance.
+Follow-up native-agent startup regression fails against the original override,
+then passes for Akari Surface/shaded/bob and unchanged Claire FaceMesh after
+removing the redundant late FaceMesh selection. Stub IPC exercises the actual
+agentEnabled browser branch; it is not another Electron-host creation receipt.
+The single-file correction completes a fresh protected recommission preserving
+Arlo/Heart/settings/two clients. The fresh lifecycle catch-up completes.
 
 Completion log:
 - 2026-12-04: Owner explicitly requests the previously review-only Japanese/
@@ -57,3 +63,5 @@ Completion log:
 - 2026-12-04: Complete isolated implementation/qualification, then use the
   preauthorised same-configuration Arlo/Manager refresh. Open only the verified
   successor Manager. Document the seven-model option and historical GIF limits.
+- 2026-12-04: Correct the separately exercised native-agent startup override;
+  preserve both model defaults and activate only the qualified one-file fix.
