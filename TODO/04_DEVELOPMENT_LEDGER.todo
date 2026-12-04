@@ -1,6 +1,28 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-04 - vr122 makes resource attribution inspectable
+Cause: owner wants head stills, expandable CPU/RAM details and a combined
+Manager/head view to identify expensive processes.
+Action: demand-only Windows counters, verified PID/creation roots, bounded
+descendants, deduplicated Overall, explicit warming/partial/stale errors and
+RAM-only histories. Separate private commit from resident/shared-page sums.
+Native own-webContents stills stay160px/20KB, one in flight and30s/latest-only
+per instance. Do not capture the desktop, move focus or interfere with speech.
+Evidence:260Python cases,23actual Electron Manager fixture checks and four
+native capture checks; expanded desktop/360px captures inspected.
+Actual live readonly browser displays the owned-head still and confirms
+complete14PID Overall attribution:11Arlo plus threeManager/support processes.
+Corrections: verify a root even when reached first via its ancestor; account
+for the actual Windows venv Manager launcher with bounded proven ancestry.
+Live browser checking catches a valid API image blocked by CSP; permit inline
+images only in the Manager, preserve the head/script/connect policy and show
+decode errors explicitly. Retain all earlier failures rather than replaying
+an activation or equating fixture success with live acceptance.
+Limits: exclude shared browser rendering, arbitrary CLI ancestors and driver
+GPU/VRAM. No universal resource/performance/listening acceptance or new media
+recording, dependency, release, quality reduction or permanent test head.
+
 2026-12-04 - vr121 replaces first-free naming without a name-history service
 Cause: the ordered32-name pool repeatedly picks the earliest free name.
 Action: compose four fixed-width CV syllables; uniform rank/unrank over

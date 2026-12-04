@@ -6,6 +6,87 @@ Only Kokoro is active; physical heads hold exclusive style locks. Native
 voice changes await confirmed ownership, and incompatible old heads are not
 silently adopted or restarted. Shared chats still share one head and FIFO.
 
+## Which head is using the machine? (vr-122)
+
+The Manager sidebar's **Performance consumption** view shows Overall Verona,
+Manager/shared support and one card per head. Each head card uses a small
+actual still of that head; expand it for resident RAM, private commit,
+whole-machine CPU, process counts/table, threads, handles, lifetime peak
+resident memory, uptime, I/O rates and recent trends. Sorting by CPU or RAM
+helps find expensive heads without changing their quality or configuration.
+
+`SessionManager.performance` resolves owned roots through their actual child
+handles and checks exit both before and after reading creation identity.
+External updated heads must authenticate a matching descriptor instance and
+report their own PID/creation time. Legacy, exited, unreadable and changed
+owners remain explicit partial/unavailable rows, never adopted or restarted.
+`resources.ResourceSampler` takes a Toolhelp process inventory and measures
+verified descendants with Windows process-time, memory, I/O and handle APIs.
+Root creation identity is checked even when an ancestor reaches it first.
+Children older than their purported parent, or created after inventory began,
+cannot inherit stale parent links. A changing process tree is still a bounded
+snapshot, not an atomic system-wide measurement.
+
+```mermaid
+flowchart TD
+  A[Visible performance view] --> B[Authenticated read-only request]
+  B --> C[Verify head roots and optional refresh coordinator]
+  C --> D[Bounded Windows process snapshot]
+  D --> E[Per-process counter deltas]
+  E --> F[Separate head groups and Manager remainder]
+  F --> G[Deduplicate PIDs for Overall]
+  G --> H[Cards, bounded trends and explicit coverage limits]
+  C --> I[Correlated own-webContents still]
+  I --> H
+```
+
+CPU is elapsed kernel/user time divided by the interval and the machine's
+logical-processor count. A new process needs a second sample; missing values
+are not zero. Resident working-set sums can count shared physical pages
+multiple times. Private commit is not necessarily resident RAM. I/O includes
+file, device and pipe activity, not just disk throughput. Individual lifetime
+peak RAM values are not a simultaneous group peak. Overall deduplicates
+process IDs, **not shared physical pages**.
+
+The verified refresh coordinator is included only when explicitly registered
+as the Manager's actual parent with matching creation identity, or through
+exactly one verified Python venv launcher with ordered creation identities.
+That intermediate Manager launcher is included too; arbitrary
+ancestors/siblings are not swept in. A normal Manager tab shares the user's
+browser, so its rendering process cannot be safely attributed by this backend
+and is excluded. Other CLI launchers and driver GPU utilization/VRAM are also
+excluded, not fabricated as zero. Missing coordinator/head coverage marks
+Overall partial while preserving the readable groups.
+
+Sampling is demand-only with a shared two-second cache and one collector.
+There is no background monitor when the view is closed/hidden. Each group
+keeps at most 60 samples in RAM; head replacement resets that head's history,
+departed process baselines/groups are pruned and Manager restart loses it all.
+Transport failures preserve the last confirmed sample with a STALE warning.
+Expanded cards retain disclosure/focus and horizontal process-table position.
+Collapsed cards do not rebuild charts/tables on each sample.
+
+`desktop/head-preview.cjs:createHeadPreview` captures only the owned head's
+webContents, with `stayHidden`, one in-flight capture, aspect-preserving 160px
+bounds and a 20,000-byte JPEG limit. It never captures the desktop, another
+application, camera or microphone, shows/focuses a window or duplicates the
+renderer. `AgentBridge` correlates the separate read-only result and ignores
+late obsolete replies without changing speech. Its existing 32,768-character
+acknowledgement bound remains intact. Manager/client caches retain one still
+per verified head instance for 30 seconds; replacement discards old identity
+images. Capture failure is visible and does not become an invented stock face.
+The images and resource samples are not persisted by the runtime.
+Only the Manager's image policy admits the validated inline JPEG data URLs;
+the head page retains its original image policy, and script/connect/remote
+origin restrictions are unchanged. Browser decode/policy failures also produce
+an explicit still-unavailable message rather than a broken-image success.
+
+Qualification uses deterministic process/identity/error tests, a native
+own-process counter probe, actual sandboxed Electron own-content capture and
+the real Manager DOM with API fixtures. Fixtures do not prove live-head
+attribution, universal performance, listening or human acceptance; live
+activation/readback is recorded separately in the workstream evidence.
+
 ## Eye emission and head transparency are separate choices (vr-115)
 
 Appearance offers Eye glow from **0% (normal)** to **200% added glow**.

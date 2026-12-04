@@ -42,6 +42,12 @@ Different physical heads cannot reserve the same voice; chats sharing one head
 share its voice. Microsoft speech is archived, not a fallback. A fresh checkout needs
 [setup](docs/prototype-guide.md), not just this command.
 
+**Find expensive heads:** open **Performance consumption** in the Manager.
+Actual head stills expand into CPU, resident RAM, private commit, process and
+I/O details, with a combined Manager/head total. Shared-browser rendering and
+driver GPU/VRAM are explicitly excluded; working-set sums are not unique
+physical RAM. [Measurement and ownership limits](docs/chapters/10-desktop-overlay-and-gaze.md#which-head-is-using-the-machine-vr-122).
+
 **Multiple chats, one warm head:** name the head you want. Otherwise choose in
 the manager within two minutes; no answer creates a new head. No heads yet?
 One is created immediately, with a generated one-word name from65.6million

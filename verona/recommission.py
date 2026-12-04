@@ -205,6 +205,8 @@ def run(identifier, *, stay_with_manager=False):
     value["state"] = "starting"
     write(path, value)
     environment = {**os.environ, "VERONA_RECOMMISSION_ID": identifier}
+    from .resources import process_identity
+    environment["VERONA_COORDINATOR_IDENTITY"] = json.dumps(process_identity(os.getpid()))
     child = subprocess.Popen([sys.executable, "-m", "verona.manager", "--no-open"],
                              cwd=Path(__file__).resolve().parents[1], env=environment,
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

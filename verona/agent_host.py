@@ -1,6 +1,7 @@
 """Dedicated warm host and bounded native-push coordination; no narration hooks."""
 
 import hashlib
+import base64
 import json
 import math
 import os
@@ -41,6 +42,8 @@ class AgentBridge:
         self.controls = []
         self.config_error = None
         self.shared_key = shared_key
+        self.preview_request = self.preview_result = None
+        self.process_identity = None
 
     def listen(self) -> int:
         self.listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -50,6 +53,8 @@ class AgentBridge:
         return self.listener.getsockname()[1]
 
     def attach(self, child, server) -> None:
+        from .resources import process_identity
+        self.process_identity = process_identity(os.getpid())
         self.child = child
         descriptor = {"version": 1, "port": server.server_port, "token": self.state.token,
                       "pid": os.getpid(), "instance": uuid.uuid4().hex}
@@ -60,6 +65,8 @@ class AgentBridge:
 
     def snapshot(self) -> dict:
         result = {"ready": self.ready and not self.closed, "version": self.version,
+                  "processIdentity": self.process_identity,
+                  "instance": self.descriptor["instance"] if self.descriptor else None,
                   "voice": self.state.voice_owner.voice if self.state.voice_owner else next(
                       (c["value"] for c in self.controls if c["id"] == "voice"), self.state.default_voice),
                   "voiceOwnership": 1 if self.state.voice_owner else None,
@@ -97,7 +104,7 @@ class AgentBridge:
         action = request["action"]
         request = dict(request)
         key = request.pop("sharedKey", None)
-        allowed = {"status": {"action"}, "cancel": {"action", "id"},
+        allowed = {"status": {"action"}, "preview": {"action"}, "cancel": {"action", "id"},
                    "configure": {"action", "colors"}, "close": {"action"},
                    "share": {"action", "brokerKey"}, "unshare": {"action"},
                    "wait": {"action", "id", "version", "seconds"},
@@ -107,11 +114,28 @@ class AgentBridge:
         elif action not in allowed or set(request) != allowed[action]:
             raise ValueError("Invalid agent action fields.")
         with self.condition:
-            if self.shared_key and action not in ("status", "wait") and (
+            if self.shared_key and action not in ("status", "wait", "preview") and (
                     not isinstance(key, str) or not secrets.compare_digest(key, self.shared_key)):
                 raise ValueError("This is a shared head; use the manager's shared-client commands.")
             if action == "status":
                 return self.snapshot()
+            if action == "preview":
+                if not self.ready or self.closed or self.fault:
+                    raise RuntimeError("Head is not ready for a still preview.")
+                if self.preview_request is not None:
+                    raise BlockingIOError("A still preview is already pending.")
+                self.preview_request, self.preview_result = uuid.uuid4().hex, None
+                try:
+                    self._send({"action": "preview", "id": self.preview_request})
+                    if not self.condition.wait_for(
+                            lambda: self.preview_result is not None or self.closed or self.fault, timeout=3):
+                        raise TimeoutError("Still preview timed out; speech was not changed.")
+                    if self.preview_result is None or self.preview_result.get("error"):
+                        raise RuntimeError((self.preview_result or {}).get("error") or
+                                           "Head disconnected during still capture.")
+                    return self.preview_result
+                finally:
+                    self.preview_request = None
             if action in ("share", "unshare"):
                 if (not self.ready or self.closed or self.fault
                         or (self.job and self.job["state"] not in TERMINAL)):
@@ -230,6 +254,26 @@ class AgentBridge:
 
     def event(self, event: dict) -> None:
         with self.condition:
+            if event.get("event") == "preview":
+                if event.get("id") != self.preview_request or self.preview_request is None:
+                    return
+                image = event.get("image")
+                error = event.get("error")
+                if error:
+                    self.preview_result = {"error": str(error)[:300]}
+                elif (not isinstance(image, str) or not image.startswith("data:image/jpeg;base64,")
+                      or len(image) > 28000):
+                    self.preview_result = {"error": "Native still preview was invalid or oversized."}
+                else:
+                    try:
+                        raw = base64.b64decode(image.split(",", 1)[1], validate=True)
+                        if not raw.startswith(b"\xff\xd8") or not raw.endswith(b"\xff\xd9"):
+                            raise ValueError("Invalid JPEG.")
+                        self.preview_result = {"image": image, "capturedAt": round(time.time() * 1000)}
+                    except ValueError:
+                        self.preview_result = {"error": "Native still preview was not a valid JPEG."}
+                self.condition.notify_all()
+                return
             if event.get("event") == "controls":
                 controls = event.get("controls")
                 if (not isinstance(controls, list) or len(controls) > 64

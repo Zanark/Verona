@@ -315,7 +315,9 @@ assert not any(name in sys.modules for name in (
         try:
             for token, site, payload, expected in (
                 ("", origin, {"action":"status"}, 403),
+                ("", origin, {"action":"performance"}, 403),
                 (state.token, "http://outside.invalid", {"action":"status"}, 403),
+                (state.token, "http://outside.invalid", {"action":"performance-preview","session":"Arlo"}, 403),
                 (state.token, origin, {"action":"status","extra":True}, 400),
                 (state.token, origin, {"action":"status"}, 200),
             ):
@@ -324,6 +326,8 @@ assert not any(name in sys.modules for name in (
                     headers={"Origin":site,"X-Verona-Token":token,"Content-Type":"application/json"})
                 response = connection.getresponse()
                 self.assertEqual(response.status, expected)
+                self.assertIn("img-src 'self' data:;", response.getheader("Content-Security-Policy"))
+                self.assertIn("script-src 'self';", response.getheader("Content-Security-Policy"))
                 response.read()
                 connection.close()
         finally:

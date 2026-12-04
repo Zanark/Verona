@@ -16,7 +16,7 @@ import webbrowser
 
 from .agent import (AgentError, call, manager_path, private_descriptor, read_descriptor,
                     descriptor_process_state, recover_manager, session_path)
-from .server import BRANDING_STATIC, Handler, LocalServer, MAX_BODY, State, WEB
+from .server import BRANDING_STATIC, CSP, Handler, LocalServer, MAX_BODY, State, WEB
 from .session_config import MODELS, PROFILE_CONTROLS, appearance, colors_patch, cosmetic_profile
 from .speech import installed_voices
 from .local_voices import choose_session_voice
@@ -61,6 +61,109 @@ class SessionManager:
         self.choices = {}
         self.events = None
         self.recommission = None
+        self.resource_sampler = None
+        self.previews = {}
+        self.preview_lock = threading.Lock()
+        self.performance_lock = threading.Lock()
+        self.performance_result = None
+        self.performance_at = float("-inf")
+
+    def performance(self):
+        with self.performance_lock:
+            if self.performance_result and time.monotonic() - self.performance_at < 2:
+                return self.performance_result
+            result = self._performance()
+            self.performance_result, self.performance_at = result, time.monotonic()
+            return result
+
+    def _performance(self):
+        from .resources import ResourceSampler, process_identity
+        roots, errors, support_errors = {"manager": process_identity(os.getpid())}, [], []
+        coordinator = os.environ.get("VERONA_COORDINATOR_IDENTITY")
+        if coordinator:
+            from .resources import process_table
+            try:
+                identity = json.loads(coordinator)
+                table = process_table()
+                parent = table.get(os.getpid(), {}).get("parent")
+                launcher = None
+                if parent != identity["pid"]:
+                    row = table.get(parent, {})
+                    if (row.get("parent") != identity["pid"]
+                            or row.get("name", "").lower() not in ("python.exe", "pythonw.exe")):
+                        raise RuntimeError("Registered Manager coordinator ancestry changed; usage excluded.")
+                    launcher = process_identity(parent)
+                    if not identity["created"] <= launcher["created"] <= roots["manager"]["created"]:
+                        raise RuntimeError("Manager launcher creation identity changed; usage excluded.")
+                if process_identity(identity["pid"]) != identity:
+                    raise RuntimeError("Registered Manager coordinator changed; its usage is excluded.")
+                roots["support:coordinator"] = {**identity, "selfOnly": True}
+                if launcher:
+                    roots["support:manager-launcher"] = {**launcher, "selfOnly": True}
+            except (OSError, RuntimeError) as error:
+                support_errors.append(f"Refresh coordinator unavailable: {error}")
+        with self.lock:
+            if self.resource_sampler is None:
+                self.resource_sampler = ResourceSampler()
+            sampler = self.resource_sampler
+            owned = dict(self.children)
+        directory = session_path("inventory").parent
+        names = {path.stem for path in directory.glob("*.json")} | owned.keys()
+        if len(names) > 64:
+            raise RuntimeError("Too many head records for bounded resource telemetry.")
+        def identify(name):
+            try:
+                child = owned.get(name, {}).get("process")
+                if child is not None:
+                    if child.poll() is not None:
+                        raise RuntimeError("Owned head exited; usage is unavailable.")
+                    identity = process_identity(child.pid)
+                    if child.poll() is not None:
+                        raise RuntimeError("Owned head exited; usage is unavailable.")
+                else:
+                    descriptor = read_descriptor(session_path(name))
+                    status = call(descriptor, {"action": "status"}, timeout=.8)
+                    identity = status.get("processIdentity")
+                    if (not isinstance(identity, dict) or set(identity) != {"pid", "created"}
+                            or identity["pid"] != descriptor["pid"]
+                            or type(identity["pid"]) is not int
+                            or type(identity["created"]) is not int
+                            or identity["created"] <= 0
+                            or status.get("instance") != descriptor["instance"]):
+                        raise RuntimeError("Head has no verified process identity; usage unavailable.")
+                return name, identity, None
+            except (OSError, RuntimeError, ValueError) as error:
+                return name, None, str(error)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for name, identity, error in pool.map(identify, sorted(names)):
+                if error:
+                    errors.append((name, error))
+                elif any(root["pid"] == identity["pid"] for root in roots.values()):
+                    errors.append((name, "Duplicate process root excluded; usage unavailable."))
+                else:
+                    roots["head:" + name] = identity
+        return sampler.sample(roots, errors, support_errors)
+
+    def performance_preview(self, name):
+        if not isinstance(name, str):
+            raise ValueError("Supply the head's session name.")
+        session_path(name)
+        descriptor = read_descriptor(session_path(name))
+        with self.preview_lock:
+            active = {path.stem for path in session_path("inventory").parent.glob("*.json")}
+            self.previews = {key: value for key, value in self.previews.items() if key in active}
+            if len(active) > 64:
+                raise RuntimeError("Too many head records for bounded previews.")
+            previous = self.previews.get(name)
+            if (previous and previous["instance"] == descriptor["instance"]
+                    and time.monotonic() - previous["at"] < 30):
+                return previous["result"]
+            result = self._head_call(name, {"action": "preview"}, timeout=5)
+            if read_descriptor(session_path(name)) != descriptor:
+                raise RuntimeError("Head owner changed; preview discarded.")
+            self.previews[name] = {"instance": descriptor["instance"], "at": time.monotonic(),
+                                   "result": result}
+            return result
 
     def create(self, name, model, colors, voice=None, *, performance_mode=False,
                mouth_transparency=False, _shared_key=None):
@@ -585,6 +688,7 @@ class SessionManager:
             self.memberships.pop(client, None)
             return result
         allowed = {"status": {"action"}, "list": {"action"}, "shutdown": {"action"},
+                   "performance": {"action"}, "performance-preview": {"action", "session"},
                    "inspect": {"action","session"}, "choose": {"action", "choice", "session"},
                    "create": {"action","session","model","colors"},
                    "configure": {"action","session","colors"},
@@ -600,8 +704,12 @@ class SessionManager:
                     "voiceProvider": "kokoro", "voiceOwnership": 1,
                     "sharedProfiles": 1, "sharedReplacement": 1, "globalAudioSettings": 1,
                     "lifecycleEvents": 1 if self.events else 0,
-                    "joinSubscriptions": 1 if self.events else 0,
+                    "joinSubscriptions": 1 if self.events else 0, "performanceTelemetry": 1,
                     "profileControls": sorted(PROFILE_CONTROLS)}
+        if action == "performance":
+            return self.performance()
+        if action == "performance-preview":
+            return self.performance_preview(value["session"])
         if action == "list":
             from .maintenance import retired_names
             with self.shared_lock:
@@ -692,6 +800,8 @@ class SessionManager:
 
 
 class ManagerHandler(Handler):
+    content_security_policy = CSP.replace("img-src 'self';", "img-src 'self' data:;")
+
     def do_GET(self):
         if not self.guard():
             return

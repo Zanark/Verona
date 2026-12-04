@@ -89,6 +89,7 @@ class LocalServerTests(unittest.TestCase):
         self.assertIn(b"Generate face", body)
         self.assertEqual(headers["Cache-Control"], "no-store")
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+        self.assertIn("img-src 'self';", headers["Content-Security-Policy"])
         self.assertEqual(headers["Cross-Origin-Resource-Policy"], "same-origin")
         self.assertIn("microphone=()", headers["Permissions-Policy"])
         self.assertNotIn("Access-Control-Allow-Origin", headers)

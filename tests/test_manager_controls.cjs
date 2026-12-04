@@ -22,8 +22,11 @@ app.whenReady().then(async()=>{
     .replace('<script type="module" src="/manager.js"></script>',"")));
   const evaluate=code=>window.webContents.executeJavaScript(code,true);
   const capture=async name=>{
-    if(!process.argv.includes("--no-captures"))
-      await fs.writeFile(path.join(output,name),(await window.webContents.capturePage()).toPNG());
+    if(!process.argv.includes("--no-captures")){
+      await new Promise(resolve=>setTimeout(resolve,150));
+      await fs.writeFile(path.join(output,name),
+        (await window.webContents.capturePage(undefined,{stayHidden:true})).toPNG());
+    }
   };
   await evaluate(`(async()=>{
     const control=(id,type,value,disabled=false,options=[])=>({
@@ -39,6 +42,7 @@ app.whenReady().then(async()=>{
     const fixtureCalls=[],fixtureChoices=[];
     let fixtureAudio={spotifyDuckingPercent:10};
     const transport={offline:false,hold:null,release:null,reject:null};
+    Object.defineProperty(document,"hidden",{configurable:true,get:()=>transport.hidden===true});
     window.fetch=async(_,options)=>{
       const payload=JSON.parse(options.body);fixtureCalls.push(payload);
       if(transport.offline)throw new Error("Fixture manager connection lost.");
@@ -48,6 +52,22 @@ app.whenReady().then(async()=>{
       if(blocked&&payload.action!=="list")await blocked;
       let value;
       if(payload.action==="list")value={globalAudioSettings:1,models:fixtureModels,choices:fixtureChoices,sessions:fixtureHeads.map(({controls,...head})=>head)};
+      else if(payload.action==="performance"){
+        const group=(key,name,pid)=>({key,name,identity:{pid,created:pid*100},
+          cpuPercent:name==="qual-a"?null:pid,workingSetBytes:pid*104857600,privateBytes:pid*52428800,
+          threads:pid*3,handles:pid*10,processCount:1,partial:false,errors:[],
+          readBytesPerSecond:1024,writeBytesPerSecond:512,
+          history:[{at:Date.now()-2000,cpuPercent:pid,privateBytes:pid*52428800},
+                   {at:Date.now(),cpuPercent:pid+1,privateBytes:pid*52428800}],
+          processes:[{pid,name:"fixture.exe",cpuPercent:pid,workingSetBytes:104857600,
+            privateBytes:52428800,peakWorkingSetBytes:120000000,threads:3,handles:10,uptimeSeconds:20}]});
+        value={sampledAt:Date.now(),logicalProcessors:8,intervalSeconds:2,
+          overall:group("overall","Overall",4),manager:group("manager","Manager",1),
+          heads:fixtureHeads.map((head,index)=>group("head:"+head.session,head.session,index+2)),
+          limits:"Normal browser tabs excluded; shared physical pages can be counted more than once."};
+      }
+      else if(payload.action==="performance-preview")value={
+        image:document.createElement("canvas").toDataURL("image/jpeg"),capturedAt:Date.now()};
       else if(payload.action==="global-audio"){
         if(payload.settings)fixtureAudio={...payload.settings};
         value={audioSettings:fixtureAudio};
@@ -88,7 +108,7 @@ app.whenReady().then(async()=>{
       return {ok:true,json:async()=>snapshot};
     };
     ${source}
-    window.managerTest={choose,refresh,heads:fixtureHeads,choices:fixtureChoices,calls:fixtureCalls,transport,stop:()=>clearInterval(timer)};
+    window.managerTest={choose,refresh,refreshPerformance,heads:fixtureHeads,choices:fixtureChoices,calls:fixtureCalls,transport,stop:()=>clearInterval(timer)};
   })()`);
   const rows=id=>evaluate(`Array.from(document.querySelectorAll("#${id}>label")).map(label=>({
     label:label.querySelector("span").textContent,value:label.querySelector("input,select").value,
@@ -300,6 +320,46 @@ app.whenReady().then(async()=>{
   await evaluate(`document.getElementById("selected").scrollIntoView()`);
   await capture("manager-controls.png");
   report.checks.push("Selecting another head replaces focused controls and immutable identity, even with an identical runtime schema.");
+  assert.equal(await evaluate(`managerTest.calls.some(call=>call.action==="performance")`),false);
+  window.setContentSize(1280,1000);
+  await evaluate(`managerTest.stop();document.getElementById("performance").click();window.scrollTo(0,0);`);
+  await waitFor(`document.querySelectorAll(".performance-card").length===2+managerTest.heads.length`,"resource cards");
+  await waitFor(`document.querySelectorAll(".head-still:not([hidden])").length===managerTest.heads.length`,"head stills");
+  assert.equal(await evaluate(`document.getElementById("workspace").hidden`),true);
+  assert.match(await evaluate(`document.querySelector('[data-key="head:qual-a"] .resource-stats').textContent`),/Warming up/);
+  await evaluate(`window.performanceCard=document.querySelector('[data-key="head:qual-b"]');
+    performanceCard.open=true;performanceCard.querySelector("summary").focus();managerTest.refreshPerformance();`);
+  await waitFor(`document.getElementById("performance-state").textContent.startsWith("Sampled")`,"resource refresh");
+  assert.equal(await evaluate(`performanceCard.open&&document.activeElement===performanceCard.querySelector("summary")`),true);
+  assert.match(await evaluate(`performanceCard.querySelector(".resource-details").textContent`),/Private commit/);
+  assert.match(await evaluate(`performanceCard.querySelector(".resource-details").textContent`),/GPU \/ VRAMUnavailable/);
+  assert.equal(await evaluate(`performanceCard.querySelectorAll("tbody tr").length`),1);
+  await evaluate(`window.performanceCalls=managerTest.calls.length;
+    managerTest.transport.hidden=true;managerTest.refreshPerformance();`);
+  assert.equal(await evaluate(`managerTest.calls.length===performanceCalls`),true);
+  await evaluate(`managerTest.transport.hidden=false`);
+  await capture("manager-performance.png");
+  await evaluate(`performanceCard.scrollIntoView()`);
+  await capture("manager-performance-details.png");
+  window.setContentSize(360,920);
+  await evaluate(`performanceCard.scrollIntoView()`);
+  assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
+  await capture("manager-performance-360.png");
+  await evaluate(`performanceCard.querySelector("img").dispatchEvent(new Event("error"))`);
+  assert.equal(await evaluate(`performanceCard.querySelector("img").hidden`),true);
+  assert.match(await evaluate(`performanceCard.querySelector(".resource-details").textContent`),
+    /browser could not display the captured image/);
+  await evaluate(`window.previewFailureCalls=managerTest.calls.length;managerTest.refreshPerformance()`);
+  await waitFor(`document.getElementById("performance-state").textContent.startsWith("Sampled")`,"cached image failure");
+  assert.equal(await evaluate(`managerTest.calls.slice(previewFailureCalls).some(
+    call=>call.action==="performance-preview")`),false);
+  report.checks.push("Image display failures hide the broken still, explain the error and retain the bounded preview cache instead of retrying.");
+  await evaluate(`managerTest.transport.offline=true;managerTest.refreshPerformance()`);
+  await waitFor(`document.getElementById("performance-state").textContent.startsWith("STALE")`,"stale telemetry");
+  assert.equal(await evaluate(`document.querySelectorAll(".performance-card").length===2+managerTest.heads.length`),true);
+  await evaluate(`managerTest.transport.offline=false;managerTest.choose("qual-b");`);
+  assert.equal(await evaluate(`document.getElementById("performance-view").hidden`),true);
+  report.checks.push("Demand-only resource view shows overall/Manager/head still cards, warming CPU, expanded metrics/processes, preserved summary focus, explicit stale samples and a bounded 360px layout.");
   window.setContentSize(560,920);
   assert.equal(await evaluate(`[...document.querySelectorAll(".control-section")].every(
     section=>section.scrollWidth<=section.clientWidth)`),true);

@@ -5,6 +5,43 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-04 - A resource view with explicit attribution (vr-122)
+
+The Manager now exposes per-head still/CPU/RAM cards, expandable process
+details and a deduplicated overall total. Windows process creation identity
+matters as much as PID: an ancestor can encounter a root before the root's
+own traversal, and a reused PID must not inherit stale parent links. Check
+registered roots on first visit, reject children older than their parent or
+newer than inventory start, and key counter baselines by PID plus creation.
+Private commit and resident working sets remain different measurements.
+
+The actual Windows venv inserts a small Python launcher between coordinator
+and Manager. The first live check correctly marked that unverified coverage
+partial. A bounded, creation-ordered launcher link now includes that process
+and the registered coordinator without sweeping arbitrary terminal ancestors
+or sibling processes into Verona's total. The ordinary shared browser and
+driver GPU/VRAM remain explicitly excluded; summing working sets still counts
+some shared physical pages more than once.
+
+Native thumbnails capture only the head's own webContents with stayHidden,
+one pending capture and a 160px/20KB JPEG bound. They are RAM-only stills,
+not desktop recording or another renderer. Real-browser checking exposed
+an additional integration boundary: an API can return a valid JPEG while
+the Manager's image policy prevents displaying it. The scoped correction
+admits inline images only in the Manager and leaves script/connect/head-page
+policies unchanged; browser decode failure is explicit too.
+
+260Python cases,23actual Electron Manager fixture checks and four native
+own-content preview checks qualify these mechanisms. Expanded desktop/360px
+views are visually inspected. Preserve the earlier PID-root, fixture,
+hidden-capture and live integration failures. Fixture success is not live
+attribution, universal performance, listening or human acceptance; the workstream
+records separate protected activation and actual ready-head readback. The live
+readonly browser displays Arlo's real JPEG and confirms 11 head plus three
+Manager/support processes, 14 unique Overall PIDs and additive private commit.
+One busy-FIFO refresh was rejected without interrupting speech; a fresh operation
+completed after inspection/idle. Those counts describe one sample, not an SLA.
+
 ## 2026-12-04 - Variety without a growing name history (vr-121)
 
 The32-name allocator was deterministic: always use the first free name.

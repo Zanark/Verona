@@ -5,6 +5,8 @@ let selected = null, sessions = [], polling = false, refreshAgain = false, editi
 let connection = "loading", errorKind = "", stopped = false;
 let revision = 0, timer;
 let globalAudioSupported = false, globalAudioEditing = false, globalAudioLoaded = false;
+let performanceOpen=false, performanceBusy=false, performanceEpoch=0, performanceData=null, previewsBusy=false;
+const previewCache=new Map();
 const drafts = new Map(), pending = new Set();
 function globalAudioConfirmed(result) {
   const percent = result.audioSettings?.spotifyDuckingPercent;
@@ -80,9 +82,9 @@ async function act(id, label, operation) {
   catch(error) { fail(error); }
   finally { pending.delete(id);button.textContent=original;display(); }
 }
-async function request(payload) {
+async function request(payload, signal) {
   const response = await fetch("/api/agent", {method:"POST",
-    headers:{"Content-Type":"application/json","X-Verona-Token":token}, body:JSON.stringify(payload)});
+    headers:{"Content-Type":"application/json","X-Verona-Token":token}, body:JSON.stringify(payload), signal});
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || `Manager request failed (${response.status}).`);
   return result;
@@ -179,6 +181,9 @@ function showControls(session) {
   $("no-editable").hidden=editable>0;
 }
 function display() {
+  $("workspace").hidden=performanceOpen;
+  $("performance-view").hidden=!performanceOpen;
+  $("performance").setAttribute("aria-pressed",String(performanceOpen));
   const existing=new Map([...$("sessions").children].map(button=>[button.dataset.session,button]));
   for(const [index,session] of sessions.entries()) {
     let button=existing.get(session.session);
@@ -233,11 +238,13 @@ function display() {
   $("cancel").disabled=Boolean(session?.sharing)||pending.has("cancel")||!session?.id||!["generating","playing","cancelling"].includes(session.state);
   $("close").disabled=!available||pending.has("close")||!session?.ready;
   $("refresh").disabled=stopped;
+  $("performance").disabled=stopped;
   $("exit").disabled=!available||pending.has("exit");
   $("character-count").textContent=`${$("sentence").value.length} / ${$("sentence").maxLength}`;
   colorState();
 }
 function choose(name) {
+  showPerformance(false);
   if(name===selected)return;
   rememberDraft();selected=name;
   const draft=drafts.get(name);
@@ -255,7 +262,8 @@ async function refresh() {
     if(stopped)return;
     if(started!==revision){refreshAgain=true;return;}
     if(selected&&!rows.some(session=>session.session===selected)){
-      const removed=selected;choose(null);drafts.delete(removed);
+      const removed=selected,wasPerformance=performanceOpen;
+      choose(null);if(wasPerformance)showPerformance(true);drafts.delete(removed);
     }
     if(selected){
       const name=selected,current=await request({action:"inspect",session:name});
@@ -371,4 +379,173 @@ $("sentence").addEventListener("input",()=>{
 });
 display();
 await refresh();
-timer=setInterval(()=>{if(!document.hidden)refresh();},2000);
+timer=setInterval(()=>{if(!document.hidden){refresh();if(performanceOpen)refreshPerformance();}},2000);
+
+function showPerformance(open) {
+  if(performanceOpen!==open)performanceEpoch++;
+  performanceOpen=open;
+  $("workspace").hidden=open;$("performance-view").hidden=!open;
+  $("performance").setAttribute("aria-pressed",String(open));
+  document.querySelector(".skip-link").href=open?"#performance-view":"#workspace";
+}
+function resourceBytes(value) {
+  if(!Number.isFinite(value))return "Unavailable";
+  const units=["B","KiB","MiB","GiB"];let unit=0;
+  while(value>=1024&&unit<3){value/=1024;unit++;}
+  return `${value.toFixed(unit?1:0)} ${units[unit]}`;
+}
+function resourceCPU(value) {return Number.isFinite(value)?`${value.toFixed(1)}%`:"Warming up / unavailable";}
+function resourceChart(history,field,label) {
+  const root=document.createElement("figure"),caption=document.createElement("figcaption");
+  caption.textContent=label;root.append(caption);
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
+  svg.setAttribute("viewBox","0 0 300 64");svg.setAttribute("role","img");svg.setAttribute("aria-label",label);
+  const values=history.filter(point=>Number.isFinite(point[field]));
+  const max=field==="cpuPercent"?100:Math.max(1,...values.map(point=>point[field]));
+  caption.textContent=`${label} (0-${field==="cpuPercent"?"100%":resourceBytes(max)})`;
+  let d="",last=null;
+  for(const [index,point] of history.entries()){
+    if(!Number.isFinite(point[field])){last=null;continue;}
+    const x=history.length>1?index*300/(history.length-1):0,y=60-point[field]/max*56;
+    d+=`${last!==null&&point.at-last<6000?"L":"M"}${x.toFixed(1)},${y.toFixed(1)} `;
+    last=point.at;
+  }
+  path.setAttribute("d",d);svg.append(path);root.append(svg);
+  if(!values.length){const text=document.createElement("p");text.textContent="Waiting for measurable samples.";root.append(text);}
+  return root;
+}
+function renderPerformance() {
+  if(!performanceData)return;
+  const root=$("performance-cards"),existing=new Map([...root.children].map(node=>[node.dataset.key,node]));
+  const order=$("performance-sort").value;
+  const heads=[...performanceData.heads].sort((a,b)=>order==="name"?a.name.localeCompare(b.name):
+    (b[order]??-1)-(a[order]??-1)||a.name.localeCompare(b.name));
+  const rows=[performanceData.overall,performanceData.manager,...heads];
+  for(const [index,row] of rows.entries()){
+    let card=existing.get(row.key);
+    if(!card){
+      card=document.createElement("details");card.className="performance-card";card.dataset.key=row.key;
+      card.innerHTML='<summary><img class="head-still" hidden alt=""><span class="resource-title"></span><span class="resource-stats"></span></summary><p class="resource-warning"></p><div class="resource-details"></div>';
+      card.addEventListener("toggle",()=>{if(performanceOpen)renderPerformance();});
+      card.querySelector("img").addEventListener("error",()=>{
+        const preview=previewCache.get(row.key);
+        if(preview?.image){
+          previewCache.set(row.key,{...preview,image:null,error:"Still unavailable: browser could not display the captured image."});
+          renderPerformance();
+        }
+      });
+      root.append(card);
+    }
+    card.querySelector(".resource-title").textContent=row.key==="overall"?"Overall Verona":
+      row.key==="manager"?"Manager and shared support":row.name;
+    card.querySelector(".resource-stats").textContent=`CPU ${resourceCPU(row.cpuPercent)} / RAM ${resourceBytes(row.workingSetBytes)}`;
+    card.querySelector(".resource-warning").textContent=row.partial?`Partial / unavailable: ${row.errors.join(" ")}`:"";
+    const image=card.querySelector("img"),cachedPreview=previewCache.get(row.key);
+    const preview=cachedPreview?.identity===JSON.stringify(row.identity)?cachedPreview:null;
+    image.hidden=!preview?.image;
+    if(preview?.image&&image.getAttribute("src")!==preview.image)image.src=preview.image;
+    image.alt=`Still of ${row.name}`;
+    if(root.children[index]!==card){
+      const focused=card.contains(document.activeElement)?document.activeElement:null;
+      root.insertBefore(card,root.children[index]||null);focused?.focus({preventScroll:true});
+    }
+    existing.delete(row.key);
+    const body=card.querySelector(".resource-details");
+    if(!card.open){body.replaceChildren();continue;}
+    const previousScroll=body.querySelector(".resource-processes");
+    const scrollOffset=previousScroll?.scrollLeft||0,scrollFocused=previousScroll===document.activeElement;
+    body.replaceChildren();
+    if(row.key.startsWith("head:")){
+      const state=document.createElement("p");state.className="hint";
+      state.textContent=preview?.error|| (preview?.image?
+        `Still captured ${new Date(preview.capturedAt).toLocaleTimeString()}; not a live feed.`:"Still not loaded yet.");
+      body.append(state);
+    }
+    const metrics=document.createElement("dl");metrics.className="resource-metrics";
+    for(const [label,value] of [
+      ["CPU / whole machine",resourceCPU(row.cpuPercent)],["RAM / resident",resourceBytes(row.workingSetBytes)],
+      ["Private commit",resourceBytes(row.privateBytes)],["Processes",row.processCount],
+      ["Threads",row.threads??"Unavailable"],["Handles",row.handles??"Unavailable"],
+      ["I/O read",`${resourceBytes(row.readBytesPerSecond)}/s`],
+      ["I/O write",`${resourceBytes(row.writeBytesPerSecond)}/s`],["GPU / VRAM","Unavailable"]]){
+      const term=document.createElement("dt"),valueNode=document.createElement("dd");
+      term.textContent=label;valueNode.textContent=String(value);metrics.append(term,valueNode);
+    }
+    body.append(metrics);
+    const charts=document.createElement("div");charts.className="resource-charts";
+    charts.append(resourceChart(row.history,"cpuPercent","CPU trend / last 60 samples"),
+      resourceChart(row.history,"privateBytes","Private commit trend / last 60 samples"));body.append(charts);
+    const table=document.createElement("table"),scroll=document.createElement("div");scroll.className="resource-processes";
+    const caption=document.createElement("caption");caption.textContent="Included processes (peak RAM is per-process lifetime, not a simultaneous group peak)";
+    table.append(caption);
+    const heading=document.createElement("tr");
+    for(const title of ["Process / PID","CPU","Resident","Private commit","Peak resident","Threads","Handles","Uptime"]){
+      const cell=document.createElement("th");cell.scope="col";cell.textContent=title;heading.append(cell);
+    }
+    const thead=document.createElement("thead");thead.append(heading);table.append(thead);
+    const tbody=document.createElement("tbody");
+    for(const process of row.processes){
+      const tr=document.createElement("tr");
+      for(const value of [`${process.name} / ${process.pid}`,resourceCPU(process.cpuPercent),
+        resourceBytes(process.workingSetBytes),resourceBytes(process.privateBytes),
+        resourceBytes(process.peakWorkingSetBytes),process.threads,process.handles,`${Math.floor(process.uptimeSeconds)}s`]){
+        const cell=document.createElement("td");cell.textContent=String(value);tr.append(cell);
+      }
+      tbody.append(tr);
+    }
+    table.append(tbody);scroll.append(table);body.append(scroll);
+    scroll.scrollLeft=scrollOffset;
+    if(scrollFocused)scroll.focus({preventScroll:true});
+  }
+  for(const card of existing.values())card.remove();
+  const active=new Set(heads.map(row=>row.key));
+  for(const key of previewCache.keys())if(!active.has(key))previewCache.delete(key);
+  $("performance-limits").textContent=performanceData.limits;
+}
+async function loadPerformancePreviews() {
+  if(previewsBusy||!performanceOpen||document.hidden||!performanceData)return;
+  previewsBusy=true;const epoch=performanceEpoch;
+  try{
+    for(const row of performanceData.heads){
+      if(!performanceOpen||document.hidden||epoch!==performanceEpoch)break;
+      const identity=JSON.stringify(row.identity),previous=previewCache.get(row.key);
+      if(!row.identity){
+        previewCache.set(row.key,{identity,error:"Still unavailable: verified head owner required.",checkedAt:Date.now()});
+        continue;
+      }
+      if(previous&&previous.identity===identity&&Date.now()-previous.checkedAt<30000)continue;
+      try{
+        const value=await request({action:"performance-preview",session:row.name},AbortSignal.timeout(7000));
+        if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value.image)||value.image.length>28000)
+          throw new Error("Manager returned an invalid head still.");
+        previewCache.set(row.key,{...value,identity,checkedAt:Date.now()});
+      }catch(error){previewCache.set(row.key,{error:`Still unavailable: ${error.message}`,identity,checkedAt:Date.now()});}
+      if(performanceOpen&&epoch===performanceEpoch)renderPerformance();
+    }
+  }finally{previewsBusy=false;}
+}
+async function refreshPerformance() {
+  if(performanceBusy||!performanceOpen||document.hidden||stopped)return;
+  performanceBusy=true;const epoch=performanceEpoch;
+  try{
+    const data=await request({action:"performance"},AbortSignal.timeout(10000));
+    if(!performanceOpen||epoch!==performanceEpoch)return;
+    performanceData=data;
+    $("performance-error").textContent="";
+    $("performance-state").textContent=`Sampled ${new Date(data.sampledAt).toLocaleTimeString()}; ${data.logicalProcessors} logical processors.`;
+    renderPerformance();void loadPerformancePreviews();
+  }catch(error){
+    if(performanceOpen&&epoch===performanceEpoch){
+      $("performance-error").textContent=`Usage unavailable: ${error.message}`;
+      $("performance-state").textContent=performanceData?
+        `STALE: last successful sample ${new Date(performanceData.sampledAt).toLocaleTimeString()}.`:"No resource sample available.";
+    }
+  }finally{performanceBusy=false;}
+}
+$("performance").addEventListener("click",()=>{showPerformance(true);void refreshPerformance();});
+$("performance-back").addEventListener("click",()=>showPerformance(false));
+$("performance-sort").addEventListener("change",renderPerformance);
+$("performance-refresh").addEventListener("click",()=>{
+  if(performanceBusy||previewsBusy)return;
+  previewCache.clear();void refreshPerformance();
+});

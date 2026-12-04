@@ -1,0 +1,68 @@
+ID: vr-122
+Title: Inspect per-head and combined Manager resource consumption
+Status: DONE
+Milestone: Read-only performance hub with actual head stills and process metrics.
+Dependencies: vr-99, vr-113, vr-121
+GitHub: https://github.com/Zanark/Verona/issues/121
+Project: https://github.com/users/Zanark/projects/15
+
+Purpose:
+Make expensive heads identifiable through CPU/RAM cards, expandable actual
+process metrics and a deduplicated overall Verona view, without recording
+speech or sampling other applications' private data.
+
+Tasks:
+- [x] Trace Manager ownership, Windows counter prior art and native capture.
+- [x] Prepare an isolated candidate without touching the active head.
+- [x] Qualify process identity, CPU intervals, attribution and partial failures.
+- [x] Qualify bounded own-surface stills, expandable cards and narrow layouts.
+- [x] Document limits and activate through fresh protected recommissions.
+- [x] Preserve live memberships; synchronize the original issue/Project item.
+
+Acceptance criteria:
+Show each head's actual latest still, CPU and resident RAM with expandable
+private commit, process table, I/O, threads, handles, uptime and bounded trends.
+Include Manager/backend, owned native/speech descendants and any registered
+refresh coordinator in one PID-deduplicated overall view. Do not attribute
+the whole shared user browser, arbitrary ancestors or driver GPU/VRAM usage.
+Clearly distinguish private commit, resident working set/shared-page overlap,
+warming rates, stale samples, partial/unavailable owners and excluded metrics.
+Read-only authenticated requests; no desktop/camera capture, forced focus,
+dependency install, neural Manager import or speech/configuration change.
+Bound sampling, caches, history and preview bytes; stop demand when hidden.
+Refresh only the authorised Arlo/Manager lane after qualification; preserve
+voice, controls, clients, sparse profiles and Spotify policy. Never replay.
+
+Completion evidence:
+260 Python cases pass, including deterministic resource identity, interval,
+attribution, reuse, pruning, bounds and failure cases. 23 actual Electron
+Manager fixture checks pass, including broken-image/no-retry handling;
+four actual owned-webContents capture checks pass. Expanded desktop/360px
+and actual live Manager/head details are visually inspected.
+Actual refreshed endpoint/UI verifies an Arlo JPEG with naturalWidth > 0,
+11 head processes plus three Manager/support processes, 14 unique Overall
+PIDs, complete coverage and additive private commit; no mutating requests.
+These counts are one live sample, not a universal footprint/performance claim.
+RAM-only resource samples/stills, source ownership and request boundaries
+remain intact. Voice Heart, both clients/profiles, controls and Spotify20%
+survive the protected refresh; fresh lifecycle catch-up completes.
+Receipts: .local/qualification/performance-122/performance-122-all-csp-final.txt,
+ui-image-error-final/controls-report.json, preview-final/preview-report.json,
+live-qualified-5/report.json and the inspected expanded/narrow PNGs.
+Chapter10 and book journal explain mechanisms, tradeoffs and exclusions.
+Source commit/push is separately verified at this milestone's closeout;
+no release/Actions dispatch or human listening acceptance is implied.
+
+Completion log:
+- 2026-12-04: Establish clean 04de5ab baseline and isolated candidate.
+  Add demand-only Windows counters, verified roots and bounded native stills.
+  Initial 77 affected Python cases pass; new focused qualification in progress.
+- 2026-12-04: Complete260Python/23Manager/four native-capture checks.
+  Correct first-visit root identity and the actual Windows venv launcher
+  attribution. Preserve earlier fixture/hidden-capture failures.
+  First live integration catches CSP rejecting otherwise valid inline JPEGs;
+  allow data images only in Manager, retain the head/script/connect policy
+  and make browser display failures explicit. Live readonly UI/API passes.
+  One attempted refresh rejects busy FIFO without interruption; inspect
+  and use a new operation after idle, never replay the rejected attempt.
+  Final protected operation completes, restoring both memberships/profiles.

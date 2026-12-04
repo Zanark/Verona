@@ -137,6 +137,7 @@ async function start(config) {
     }
     agentSocket = require("node:net").createConnection({ host: "127.0.0.1", port: agentPort });
     const report = (value) => agentSocket.write(JSON.stringify(value) + "\n");
+    const captureHeadPreview = require("./head-preview.cjs").createHeadPreview(window.webContents,report);
     report({ token: url.hash.slice(1) });
     agentSocket.on("error", fatal);
     agentSocket.on("close", () => app.quit());
@@ -179,6 +180,10 @@ async function start(config) {
           const command = JSON.parse(pending.slice(0, newline));
           pending = pending.slice(newline + 1);
           if (command?.action === "close") { window.close(); continue; }
+          if (command?.action === "preview" && /^[0-9a-f]{32}$/.test(command.id)) {
+            captureHeadPreview(command.id);
+            continue;
+          }
           if (!command || !["say", "cancel", "configure"].includes(command.action)
               || (command.action === "configure"
                 ? !/^[0-9a-f]{32}$/.test(command.revision)

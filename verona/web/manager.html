@@ -21,6 +21,7 @@
   <aside class="session-sidebar" aria-labelledby="sessions-heading">
     <div class="section-heading"><h2 id="sessions-heading">Sessions</h2><span id="session-count" class="count">0</span></div>
     <button id="new" class="primary" type="button">+ New session</button>
+    <button id="performance" type="button" aria-pressed="false">Performance consumption</button>
     <p id="empty-sessions" class="hint">Loading sessions...</p>
     <nav id="sessions" aria-label="Choose a head"></nav>
     <p class="sidebar-note">Use a head individually or share it across chats.<br>Settings affect everyone using that head.</p>
@@ -111,6 +112,27 @@
       external CLI hosts stay independent. No automatic narration, downloads, camera or microphone.
       Model identity and articulation accuracy are not accepted. Drafts are not saved across reloads.</p>
     </details>
+  </section>
+  <section id="performance-view" class="studio" tabindex="-1" aria-labelledby="performance-heading" hidden>
+    <div class="section-heading"><div><p class="eyebrow">LOCAL RESOURCE MONITOR</p>
+      <h2 id="performance-heading">Performance consumption</h2></div>
+      <button id="performance-back" type="button">Back to controls</button></div>
+    <p class="hint">CPU is a percentage of the whole machine, not one core. RAM cards show resident
+      working sets; private commit is separate. Expand a card for trends and individual processes.</p>
+    <div class="performance-toolbar">
+      <label for="performance-sort">Order heads by<select id="performance-sort">
+        <option value="name">Name</option><option value="workingSetBytes">RAM usage</option>
+        <option value="cpuPercent">CPU usage</option></select></label>
+      <button id="performance-refresh" type="button">Refresh metrics and stills</button>
+    </div>
+    <p id="performance-state" role="status">Open this view to sample usage.</p>
+    <p id="performance-error" role="alert"></p>
+    <div id="performance-cards"></div>
+    <p id="performance-limits" class="hint"></p>
+    <p class="hint">Read-only, sampled at most once every two seconds while this view is visible.
+      CPU and I/O need two samples; unavailable is never zero. Last 60 samples and small stills
+      stay in RAM only. Stills capture only each owned head's rendered surface, never the desktop.
+      Driver GPU utilization and VRAM are unavailable, not estimated.</p>
   </section>
 </main>
 <script type="module" src="/manager.js"></script>
