@@ -1,6 +1,33 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-07 - vr126 adds bounded hair physics and measures the cost
+Cause: owner explicitly requests hair implementation and subsequent measurement
+using the new resource metrics, without interrupting the active head.
+Action: two damped modes, shared shader/normal correction, crown anchoring,
+stiff short cuts, live eligible Hair physics checkbox and singleRAF settling.
+Bound integration, reset on sleep/hiding/resource discontinuities and reserve
+maximum displacement before anime/native bounds. No new geometry attribute,
+hair buffer, timer, neural inference, retained history or collision claim.
+Evidence:269Python cases; spring/frame-rate/reset/native-bound Node checks;
+actual16style/view pixel differences without hair-buffer replacement;
+separate Claire/Akari native suites each19checks. Warm actual Claire/Kokoro/
+Electron ABBA20sphases use the same ResourceSampler: moving CPU medians
+1.835%off/1.652%on, resident998.479/999.592MiB, private701.945/703.217MiB;
+16.7msmedian intervals in both. CPU reduction is not a speedup claim; RAM
+delta includes runtime noise. Idle has no sustained RAF.
+Failures: retained two harness runs; overstrict idle-redraw assertion and
+missing synthetic action ID corrected. Cleanup now respects server-owned worker.
+Delivery: fenced fresh refresh completed; same head/configuration and one
+membership/profile restored centrally. Exact nine-file hashes, actual editable
+Hair physics control,527x565native/pinned window and Manager graphs read back.
+Retained external Arlo remains unavailable. Fresh lifecycle catch-up completed;
+project/library/installed skill hashes match. Source publication remains a
+separate coherent Git milestone, not implied by runtime readiness.
+Limits:16logical processors, one isolated warm lane including sampler overhead,
+no speech during measurements, Manager/other heads/GPU/VRAM excluded. No human
+visual, collision, expression, phonetic or listening acceptance.
+
 2026-12-07 - vr125 shows resource graphs before process disclosures
 Cause: owner rejects tiny CPU trends and requests simultaneous graphs with
 individual expansion; corrects the drag area to20%ofits candidate width.

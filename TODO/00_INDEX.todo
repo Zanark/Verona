@@ -1,6 +1,7 @@
 Verona workstream index
 
 Stable ID | File | Status | Outcome
+vr-126 | 126_BOUNDED_HAIR_PHYSICS.todo | DONE | Bounded shared hair sway; measured warm-head cost, native qualification and protected activation
 vr-125 | 125_RESOURCE_GRAPH_DASHBOARD.todo | DONE | Eight visible graphs per resource, live expansion and compact grip; qualified and active
 vr-124 | 124_ALL_DESKTOPS_DEFAULT.todo | DONE | Actual owned-window pin readback, popup inheritance/manual-unpin; qualified and active
 vr-123 | 123_TIGHT_HEAD_WINDOW.todo | DONE | Tight native bounds with unchanged projection/movement; protected active refresh

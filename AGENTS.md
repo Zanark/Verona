@@ -2,6 +2,18 @@
 
 ## Scope and startup
 
+vr-126 adds reversible shared Hair physics, enabled for new players without
+changing hair visibility/style. Two bounded damped modes drive the existing
+shared vertex shader; crown anchoring, stiff short tops/fixed stubble and
+inverse-transpose normals apply before Akari warp. Reuse the singleRAF and
+release it after settling. Reset on disabled/hidden hair, sleep, document
+hiding, context loss, resource changes and scheduling discontinuities.
+Reserve maximum sway before native/anime bounds; no per-frame mesh rebuild,
+new attributes/hair buffers, timer or history. This is secondary motion,
+not strand collision/contact simulation. Chapter10 records actual matched
+warm-head ResourceSampler/frame timing; do not turn noisy deltas into a
+speedup, exact RAM allocation, GPU/VRAM or universal performance claim.
+
 vr-125 replaces hidden tiny resource trends with eight always-visible graphs
 per resource, adaptive labelled axes, true-time gaps and accessible expansion.
 Keep existing demand-only sampling and at most60page-memory samples per group;

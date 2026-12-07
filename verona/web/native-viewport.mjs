@@ -1,4 +1,5 @@
 import {CLAIRE_BLINK} from "./blinking.mjs";
+import {HAIR_SWAY_LIMIT} from "./hair-physics.mjs";
 
 const axes = [0, 1, 2];
 const empty = () => [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
@@ -97,25 +98,26 @@ function animeBounds(box) {
   return result;
 }
 
-export function geometryBounds(meta, profile, skin, vertices, hair, hairVertices, motion, anime = false, eyes = null) {
+export function geometryBounds(meta, profile, skin, vertices, hair, hairVertices, motion, anime = false, eyes = null, physics = false) {
   const boxes = Array.from({length: 512}, empty), q = meta.quantization, scale = meta.scale;
   const cell = (value, count) => Math.max(0, Math.min(count-1, Math.floor((value/q+1)*count/2)));
   const target = (data, i) => boxes[(cell(data[i],8)*16+cell(data[i+1],16))*4+cell(data[i+2],4)];
   const rig = meta.rig || CLAIRE_BLINK;
-  const scan = (data, indices, animated) => {
+  const scan = (data, indices, animated, swaying = false) => {
     const count = indices?.length ?? data.length/3;
     for (let n = 0; n < count; n++) {
       const i = (indices ? indices[n] : n)*3;
       const box = target(data, i);
       const rest = axes.map(a => data[i+a]/q*scale+meta.center[a]);
       const cosmetic = animated ? cosmeticBounds(rest, profile, rig, meta.expressionGainScale ?? 1)
-        : [[0, 0, 0], [0, 0, 0]];
+        : swaying ? [[-HAIR_SWAY_LIMIT[0], 0, -HAIR_SWAY_LIMIT[1]], [HAIR_SWAY_LIMIT[0], 0, HAIR_SWAY_LIMIT[1]]]
+          : [[0, 0, 0], [0, 0, 0]];
       include(box, axes.map(a => (animated ? motion?.minimum[i+a] ?? data[i+a] : data[i+a])/q+cosmetic[0][a]/scale));
       include(box, axes.map(a => (animated ? motion?.maximum[i+a] ?? data[i+a] : data[i+a])/q+cosmetic[1][a]/scale));
     }
   };
   scan(skin, vertices, true);
-  if (hair) scan(hair, hairVertices, false);
+  if (hair) scan(hair, hairVertices, false, physics);
   if (eyes) {
     scan(eyes, null, false);
     if (anime) for (let i = 0; i < eyes.length; i += 3) {

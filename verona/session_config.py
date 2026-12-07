@@ -16,7 +16,7 @@ COLOR_KEYS = ("mesh", "eyes", "hair", "lips", "eyebrows")
 PROFILE_CONTROLS = frozenset({
     "presentation", "appearance", "colors", "framing", "mesh-detail", "eye-glow",
     "pattern-density", "pattern-gap", "neck-depth", "edges", "points", "hair",
-    "hairstyle", "tilt", "yaw", "roll", "zoom", "head-opacity", "follow-eyes",
+    "hairstyle", "hair-physics", "tilt", "yaw", "roll", "zoom", "head-opacity", "follow-eyes",
     "cursor-mode", "natural-blink", "idle-life", "sideways-cheekiness", "cheekiness-pull",
     "brow-preset", "brow-thickness", "brow-length", "brow-arch", "brow-angle",
     "brow-height", "brow-spacing", "brow-taper", "brow-peak", "brow-angularity",

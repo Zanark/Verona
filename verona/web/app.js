@@ -1,4 +1,5 @@
 import { rotationMatrix, cursorGaze, cursorHeadAngles, trackedHeadPose } from "/orientation.mjs";
+import {HairPhysics, HAIR_PHYSICS_GLSL, HAIR_SWAY_LIMIT} from "/hair-physics.mjs";
 import { JAW_CROP, trimJawTopology } from "/framing.mjs";
 import { PRESENTATIONS, presentation, frontFaceTopology, topologyEdges, presentationFit } from "/presentations.mjs";
 import { HAIRSTYLES, hairstyle, createHairstyle, HAIR_FADE_GLSL } from "/hairstyles.mjs";
@@ -117,6 +118,7 @@ class FaceRenderer {
     if (this.anime !== Boolean(meta.anime)) throw new Error("Akari model and geometry metadata do not match.");
     this.mouthTransparency = mouthTransparency === true;
     this.frames = 0;
+    this.hairPhysics = new HairPhysics();
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: false });
     if (!gl) throw new Error("WebGL2 is unavailable. Use a current Edge or Chrome with graphics enabled.");
     this.gl = gl;
@@ -140,6 +142,7 @@ class FaceRenderer {
       ${BLINK_GLSL}
       ${ANIME_GLSL}
       ${FACIAL_FEATURE_GLSL}
+      ${HAIR_PHYSICS_GLSL}
       vec3 featurePosition(vec3 p) {
         float weight = 1.0-smoothstep(mouthAnchor.y+2.0,mouthAnchor.y+5.0,p.y);
         p.z += weight*(3.8-mouthAnchor.z);
@@ -177,6 +180,7 @@ class FaceRenderer {
             rowanLidRidge(worldRest+vec3(0,.02,0))-rowanLidRidge(worldRest-vec3(0,.02,0))) / .04;
           normal.xy -= gradient*normal.z;
         }
+        if (material == 1) swayHair(p, normal, worldRest, scale);
         if (animeHead) {
           vec3 world=p*scale+center, mapped=animeWarp(world);
           if (animeLit && material != 2) {
@@ -514,7 +518,7 @@ class FaceRenderer {
     for (const name of ["lipMouth", "lipDepth", "lipUpper", "lipLower", "rowanLids"]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
-    for (const name of ["hairFade", "hairFadeCenter", "hairFadeAxes"]) {
+    for (const name of ["hairFade", "hairFadeCenter", "hairFadeAxes", "hairSway"]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
     for (const name of ["customBrowShape", "browShape", "eyeGlowStrength", "independentEyePass"]) {
@@ -703,6 +707,7 @@ class FaceRenderer {
   setHairStyle(id) {
     hairstyle(id);
     if (id === this.hairStyle) return;
+    this.hairPhysics.reset();
     const data = id === "claire" ? this.originalHair : createHairstyle(id, this.meta, this.neutralData);
     const surface = {
       triangleCount: data.triangles.length / 3, edgeCount: data.edges.length / 2,
@@ -790,6 +795,7 @@ class FaceRenderer {
   }
 
   setPresentation(id) {
+    this.hairPhysics.reset();
     const view = presentation(id);
     this.presentationId = id;
     this.view = view;
@@ -1022,10 +1028,11 @@ class FaceRenderer {
   updateNativeViewport(manual, headMode) {
     if (!desktop || !document.documentElement.classList.contains("managed-head")) return;
     const hair = this.hairVisible[this.presentationId] ? this.hairData : null;
-    const geometryKey = [this.skin, hair, this.nativeMotionBounds];
+    const physics = hair && $("hair-physics").checked;
+    const geometryKey = [this.skin, hair, this.nativeMotionBounds, physics];
     if (!this.nativeGeometryKey || geometryKey.some((v, i) => v !== this.nativeGeometryKey[i])) {
       this.nativeGeometry = geometryBounds(this.meta, this.facialProfile, this.neutralData,
-        this.skin.vertices, hair, this.activeHair.vertices, this.nativeMotionBounds, this.anime, this.eyeData);
+        this.skin.vertices, hair, this.activeHair.vertices, this.nativeMotionBounds, this.anime, this.eyeData, physics);
       this.nativeGeometryKey = geometryKey;
       this.nativeEnvelopeKey = null;
     }
@@ -1079,7 +1086,9 @@ class FaceRenderer {
     const toolbar = $("overlay-toolbar");
     const managed = document.documentElement.classList.contains("managed-head");
     const halfWidth = managed ? 26.5 : 25, topRoom = managed ? 40 : 36;
-    const topValue = `${Math.max(8, Math.min(innerHeight-topRoom, top-topRoom)).toFixed(1)}px`;
+    const swayRoom = showHair && $("hair-physics").checked
+      ? (HAIR_SWAY_LIMIT[0]+HAIR_SWAY_LIMIT[1])*1.2/this.meta.scale*fitScale*zoom*.91*rect.height/2 : 0;
+    const topValue = `${Math.max(8, Math.min(innerHeight-topRoom, top-topRoom-swayRoom)).toFixed(1)}px`;
     const leftValue = `${Math.max(halfWidth, Math.min(innerWidth-halfWidth, (left+right)/2)).toFixed(1)}px`;
     if (toolbar.style.getPropertyValue("--head-tools-top") !== topValue) toolbar.style.setProperty("--head-tools-top", topValue);
     if (toolbar.style.getPropertyValue("--head-tools-left") !== leftValue) toolbar.style.setProperty("--head-tools-left", leftValue);
@@ -1087,7 +1096,7 @@ class FaceRenderer {
 
   draw(seconds, blink = 0, idle = restingIdle, resting = false) {
     const gl = this.gl;
-    if (gl.isContextLost()) { this.gazeMoving = false; return; }
+    if (gl.isContextLost()) { this.gazeMoving = false; this.hairPhysics.reset(); return; }
     const polygonView = this.view.style > 0 || $("appearance").value === "polygon";
     const ratio = Math.min(window.devicePixelRatio || 1, this.view.style === 4 ? 1.5 : polygonView ? 2 : 1.5);
     const width = Math.max(1, Math.round(this.canvas.clientWidth * ratio));
@@ -1187,6 +1196,9 @@ class FaceRenderer {
       || this.headAngles.some((value, i) => Math.abs(headTarget[i] - value) >= .0001));
     const pose = trackedHeadPose([this.headAngles[0]+idle.pitch, this.headAngles[1]+idle.yaw],
       manual, center, scale, idle.roll);
+    gl.uniform2fv(u.hairSway, this.hairPhysics.sample(now, pose.rotation,
+      $("hair-physics").checked && this.hairVisible[this.presentationId]
+        && !performanceSleeping && !document.hidden, Boolean(this.hairFade)));
     this.updateNativeViewport(manual, headMode);
     this.placeOverlayTools(pose, fitScale, zoom, rect);
     gl.uniformMatrix3fv(u.rotation, false, pose.rotation);
@@ -1303,7 +1315,8 @@ function draw() {
   const duration = clip ? clip.duration : 0;
   $("time").textContent = `${audio.currentTime.toFixed(2)} / ${duration.toFixed(2)} s`;
   $("seek").value = String(audio.currentTime);
-  if (!performanceSleeping && (!audio.paused && !audio.ended || renderer?.gazeMoving || blink?.moving || idle.moving) && !raf) raf = requestAnimationFrame(animate);
+  if (!performanceSleeping && (!audio.paused && !audio.ended || renderer?.gazeMoving
+    || renderer?.hairPhysics.moving || blink?.moving || idle.moving) && !raf) raf = requestAnimationFrame(animate);
 }
 
 function idleAvailable() {
@@ -1739,6 +1752,14 @@ $("hairstyle").addEventListener("input", () => {
 $("hair").addEventListener("input", () => {
   try { renderer.setHairVisible($("hair").checked); syncPresentationControls(); draw(); }
   catch (error) { syncPresentationControls(); failure(error); }
+});
+$("hair-physics").addEventListener("input", () => {
+  renderer?.hairPhysics.reset();
+  draw();
+});
+document.addEventListener("visibilitychange", () => {
+  renderer?.hairPhysics.reset();
+  draw();
 });
 $("cursor-mode").addEventListener("input", () => {
   if (renderer) { renderer.gaze = [0, 0]; renderer.headAngles = [0, 0]; }

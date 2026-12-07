@@ -1,0 +1,74 @@
+ID: vr-126
+GitHub issue: https://github.com/Zanark/Verona/issues/125
+Project item: PVTI_lAHOAe2wCs4BsFbFzhPKVEg
+Title: Bounded hair physics with measured resource cost
+Status: DONE
+Milestone: Motion-driven secondary hair sway with a reversible shared control and matched off/on measurements.
+Dependencies: vr-57 selected-only graphics resources; vr-119 Akari integration; vr-122 resource sampler; vr-123 native movement bounds; vr-125 resource graphs.
+
+Purpose:
+Implement the owner's requested hair physics and calculate its resource cost,
+rather than estimating it. Preserve the active runtime while qualifying a
+separate candidate.
+
+Tasks:
+- Add a bounded damped-spring secondary-motion model driven by actual head pose.
+- Anchor the crown, keep short-cut sides fixed, and share deformation/normals
+  across Surface, FaceMesh, FaceDot, UniformPolygons and Akari.
+- Expose a reversible Hair physics control; preserve existing/default styles.
+- Reuse the single animation loop, settle to rest and reset across sleep,
+  hidden/context loss and resource changes; reserve conservative native bounds.
+- Qualify deterministic dynamics and actual renderer paths without per-frame
+  mesh generation, added geometry attributes or retained frame histories.
+- Compare matched off/on workloads using the Manager's resource sampler and
+  renderer frame timing; distinguish fixture/full-head evidence explicitly.
+- Update chapter, index, journal, ledger and issue/Project tracking; publish
+  only after qualification, with guarded activation if the runtime is switched.
+
+Acceptance criteria:
+Movement produces bounded spring settling; disabled/hidden/sleeping hair adds
+no animation loop. All four views/styles preserve selected-only buffers and
+occlusion. Native bounds contain maximum deformation. Resource deltas are
+measured after implementation with workload, units and limitations recorded.
+No strand-collision/contact fidelity, GPU/VRAM, visual approval or universal
+performance claim follows from technical qualification.
+
+Completion evidence:
+Baseline source: fbe43e068646a8bdf10e363c4b49ecb2fbe123d2.
+HairPhysics.sample/HAIR_PHYSICS_GLSL, FaceRenderer.draw/updateNativeViewport,
+server static allowlist and eligible shared-profile control are implemented.
+269candidate Python cases pass; test_hair_physics.mjs qualifies frame-rate
+response, bounds, stiffness, reset, settling and native/anime displacement.
+All16actual style/view combinations change visible pixels without replacing
+hair buffers. Separate actual Claire/Akari native suites each pass19checks.
+Actual production RAF settles after a head turn and the live checkbox restores
+static hair, qualified in actual-settling/render.json.
+Matched ABBA warm-head performance.json,18-20samples per condition:
+moving off/on CPU1.835%/1.652%of16logical processors' machine capacity;
+resident998.479/999.592MiB, private701.945/703.217MiB; both16.7msmedian
+frame intervals. Lower CPU is not a speedup, and observed RAM deltas include
+runtime noise. Same ResourceSampler, owned warm Claire/Kokoro/Electron lane,
+no speech during measurements. GPU/VRAM, other heads and Manager excluded.
+Receipts:
+C:\devdesk\homedesk\Verona\.local\qualification\hair-126\warm-head-third\performance.json
+C:\devdesk\homedesk\Verona\.local\qualification\hair-126\actual-settling\render.json
+C:\devdesk\homedesk\Verona\.local\qualification\hair-126\native-claire\desktop-report.json
+C:\devdesk\homedesk\Verona\.local\qualification\hair-126\native-akari\desktop-report.json
+Fresh guarded full refresh completed with exact nine-file hash readback.
+Actual live Hair physics control is enabled/editable; same name/model/voice/
+policies/colors/saved controls and one membership/profile restored centrally.
+Live527x565native window stays pinned; eight Manager graphs still expand.
+Retained exited external Arlo stays unavailable, not adopted or removed.
+live-verified/live-readback.json records this separately from fixture evidence.
+No human visual, collision, phonetic or listening acceptance is claimed.
+
+Completion log:
+2026-12-07: Owner explicitly requests implementation and subsequent measurement
+using the new metrics. Prior hair discussion specified no detailed simulation.
+Conservative bounded secondary motion selected; no new dependencies or downloads.
+2026-12-07: Retained two failed harness receipts; corrected an overstrict idle
+redraw assertion, a missing synthetic action ID and server-owned cleanup.
+Final ABBA and actual settling checks pass. Qualified source activated only
+after original-owner exit proof; fresh playback and lifecycle catch-up complete.
+Project/library/installed Verona skills match; source publication is recorded
+by the coherent Git milestone rather than inferred from these local receipts.

@@ -6,6 +6,85 @@ Only Kokoro is active; physical heads hold exclusive style locks. Native
 voice changes await confirmed ownership, and incompatible old heads are not
 silently adopted or restarted. Shared chats still share one head and FIFO.
 
+## Secondary hair motion with a measured budget (vr-126)
+
+`hair-physics.mjs:HairPhysics` adds two damped spring modes driven by the
+velocity of the actual rendered head rotation. A turn displaces the hair;
+when the head stops, it returns to rest. The shared **Hair physics** checkbox
+is on for new players, reversible live, and eligible for sparse FIFO visual
+profiles. It does not turn hidden hair on, change a hairstyle or infer emotion.
+Already-running players do not load source changes automatically.
+
+This is bounded secondary motion, not independent strand simulation, wind,
+gravity/contact solving or hair-to-face collision correction. Long waves,
+curls and Akari's bob use a crown-anchored smooth displacement field. Short
+cuts move only their upper crown, leaving side stubble fixed, with22%of the
+long-hair displacement and a stiffer spring. Maximum pre-Akari displacement
+is0.45cm sideways and0.30cm in depth. The same vertex deformation serves
+surface/depth/ink/dot/grid passes; lit normals use its inverse-transpose shear
+before Akari's existing complete-pose warp.
+
+```mermaid
+flowchart TD
+  Pose[Actual rendered head rotation] --> Spring[Two bounded damped springs]
+  Spring --> Shader[Shared hair vertex deformation and normal correction]
+  Shader --> Views[Surface / FaceMesh / FaceDot / UniformPolygons]
+  Spring --> Settle[Settled state releases the existing RAF]
+  Bounds[Maximum displacement before anime warp] --> Crop[Conservative native crop]
+```
+
+The renderer reuses its existing RAF. There is no new timer, mesh rebuild,
+GPU attribute, hair buffer or retained frame history. Typed numeric spring
+state is48bytes, excluding normal JavaScript object overhead. Each draw uses
+at most six integration substeps; a gap above250ms resets rather than
+integrating a hidden-time backlog. Disabled/hidden hair, performance sleep,
+document hiding, context loss and hairstyle/presentation changes reset the
+motion. Disabling restores the original zero-displacement geometry.
+`native-viewport.mjs:geometryBounds` reserves maximum displacement before
+the nonlinear anime bound, rebuilding on configuration/resource changes,
+not per frame. The compact toolbar reserves that budget too.
+
+### Measured cost, not a promise
+
+The December7 qualification used a separate actual warm Claire backend,
+owned warmed Kokoro worker and sandboxed Electron renderer: eight processes,
+16logical processors, the same480x600canvas, original waves and FaceMesh.
+No speech played during measurement. The test harness itself and the same
+`resources.py:ResourceSampler` overhead are included; the shared Manager,
+other heads, ordinary browser tabs and driver GPU/VRAM are not.
+
+Eight matched ABBA phases used3seconds of warmup and20seconds of measurement
+each. The moving workload repeats the same bounded yaw/pitch/roll functions;
+the idle workload holds the head still. Values below are medians, with18-20
+confirmed resource samples per condition:
+
+| Workload | Physics | Whole-machine CPU | Summed resident MiB | Private commit MiB |
+| --- | --- | ---: | ---: | ---: |
+| Still | Off |0.137%|1015.584|721.002|
+| Still | On |0.069%|1002.857|707.201|
+| Moving | Off |1.835%|998.479|701.945|
+| Moving | On |1.652%|999.592|703.217|
+
+The moving comparison's observed difference is **+1.113MiB resident** and
+**+1.272MiB private commit**. CPU was0.183percentage points lower with
+physics; this does **not** establish a speedup or negative overhead. Runtime
+allocation/collection, shared pages and scheduling vary, as the larger idle
+memory reversal illustrates. No CPU increase was resolved in this run.
+Both moving conditions had16.7msmedian frame intervals and16.9-17.0ms95th
+percentiles. Physics-on median JS/GL submission was0.5ms; this is not GPU
+completion time or a universal60fps guarantee. Both final idle phases
+submitted only the initial frame and retained no animation RAF.
+
+Reproduce with the prepared Python:
+`-m tests.run_hair_smoke --output <NEW-private-directory> --seconds 20`.
+The machine-readable `performance.json` retains samples, units, limits and
+per-phase timing. Two earlier failed harness receipts are retained: one
+incorrectly assumed external redraws could never occur; the other omitted a
+valid idle-action ID. Neither is used as performance evidence. The final
+run qualifies all16style/view combinations, and separate real Claire/Akari
+native tests each pass19checks. These are technical/environmental results,
+not visual, collision, phonetic or listening acceptance.
+
 ## A smaller window, not a smaller face (vr-123)
 
 The managed native head now separates its virtual projection from its physical

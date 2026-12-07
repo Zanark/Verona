@@ -40,6 +40,7 @@ STATIC = {
     "/framing.mjs": ("framing.mjs", "text/javascript; charset=utf-8"),
     "/presentations.mjs": ("presentations.mjs", "text/javascript; charset=utf-8"),
     "/hairstyles.mjs": ("hairstyles.mjs", "text/javascript; charset=utf-8"),
+    "/hair-physics.mjs": ("hair-physics.mjs", "text/javascript; charset=utf-8"),
     "/agent-player.mjs": ("agent-player.mjs", "text/javascript; charset=utf-8"),
     "/speech-ducking.mjs": ("speech-ducking.mjs", "text/javascript; charset=utf-8"),
     "/face-colors.mjs": ("face-colors.mjs", "text/javascript; charset=utf-8"),

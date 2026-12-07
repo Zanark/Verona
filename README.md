@@ -153,6 +153,11 @@ The GIF preserves the earlier study, not a new live-runtime recording.
 
 Shared choices, not separate neural models. New Mark heads default to textured curls fade;
 existing heads keep their choices.
+The shared **Hair physics** checkbox adds bounded spring sway during head turns
+and settles without an ongoing animation loop. Short cuts stay stiffer.
+[Measured off/on resource cost and limits](docs/chapters/10-desktop-overlay-and-gaze.md#secondary-hair-motion-with-a-measured-budget-vr-126)
+are documented; this is not strand-collision simulation. These gallery GIFs
+predate the physics addition.
 
 ## FaceMesh in motion
 

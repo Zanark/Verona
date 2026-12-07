@@ -447,6 +447,14 @@ that same ID still means Claire waves on other models. The other three shared
 hairstyles remain selectable. Other models retain their original
 startup style/visibility. Never restart or reconfigure an existing head
 merely to apply a new default.
+The shared `hair-physics` checkbox enables bounded damped-spring sway during
+head turns, with stiffer short cuts and fixed stubble. New players enable it
+without changing hair visibility/style. It is an eligible sparse visual-profile
+boolean, discoverable through `controls`; disabling restores static hair.
+Settling releases the existing RAF; sleep, hiding and resource discontinuities
+reset motion. This is secondary motion, not strand/face collision simulation,
+wind or a new neural model. Chapter10 records matched measured resource cost;
+no exact RAM-allocation, speedup, GPU/VRAM or universal frame-rate claim.
 The README uses Onyx for the owner's women hairstyle examples and Mark for men;
 this is showcase direction, not a runtime gender/voice restriction.
 

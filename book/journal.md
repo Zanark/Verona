@@ -5,6 +5,31 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-07 - Hair moves, then stops spending frames (vr-126)
+
+The owner asked for hair physics and actual cost afterward, not a guessed
+percentage. Two bounded damped springs now drive a shared vertex deformation:
+long hair bends below its anchored crown, short cuts keep their sides fixed
+and respond more stiffly. The same deformation and corrected normals serve
+every presentation and Akari. There is no new animation loop or geometry
+buffer; settling releases the existing RAF. Visibility, performance sleep,
+resource changes and long scheduling gaps reset rather than replay motion.
+
+A separate warm Claire/Kokoro/Electron lane ran matched ABBA off/on phases
+with the actual Manager resource sampler. Moving whole-machine CPU medians
+were1.835%off/1.652%on; resident memory998.479/999.592MiB. The observed1.113MiB
+resident difference is not an allocation guarantee, and lower CPU is noise/
+scheduling evidence, not a speedup claim. Median frame intervals remain16.7ms
+in both conditions. Still hair retains no ongoing RAF. Chapter10 records
+the complete workload, private commit, limitations and failed harness causes.
+
+The important coupling is geometric: maximum hair displacement must enter
+the conservative crop before the nonlinear anime bound. A shader-only change
+without that allowance could animate correctly inside a clipped native window.
+Both actual Claire and Akari native fixtures pass19checks; all16style/view
+deformations change visible pixels without replacing hair buffers.
+Qualification and source publication remain distinct from human acceptance.
+
 ## 2026-12-07 - See the graphs before opening details (vr-125)
 
 The owner rejected hidden tiny trends, using Task Manager as a direction for
