@@ -1,0 +1,58 @@
+ID: vr-127
+GitHub issue: https://github.com/Zanark/Verona/issues/126
+Project item: PVTI_lAHOAe2wCs4BsFbFzhPLMq4
+Title: Second milestone: current feature gallery, engineering documentation and verified source release
+Status: IN_PROGRESS
+Milestone: Milestone 2 - 7 December 2026 (Asia/Kolkata); proposed source version v1.2.0.
+Dependencies: vr-52 first milestone; vr-109 manual source release; vr-119 selectable Akari; vr-125 resource graphs; vr-126 hair physics.
+
+Purpose:
+Make the public front page and documentation describe and demonstrate the
+current product, rather than a mixture of historical captures and unreleased
+features. Preserve the first milestone and frozen editions.
+
+Tasks:
+- Capture all seven current models, four hairstyles, the front-facing
+  captioned speech hero, XYZ motion and the new visual/Manager features.
+- Use isolated owned rendering/fixtures, synthetic public-safe speech and
+  private profiles; never drive, restart or capture the user's desktop.
+- Decode GIF timelines, inspect representative contact sheets and verify
+  responsive README layout, provenance and public-source exclusions.
+- Deep-update the operating guide, engineering navigation/chapters,
+  development journal, changelog and dated milestone/release narrative.
+- Commit and push coherent reviewed checkpoints as Zanark.
+- Dispatch the existing main-only release workflow once, retain its exact
+  run and verify the tag, release and all three assets.
+- Celebrate actual publication on owned MeshBoard and persist continuity.
+
+Acceptance criteria:
+Every current README GIF is freshly captured from the current production
+renderer or clearly labelled production-UI fixture. The hero remains first;
+all other content stays in one closed details section with full-width pairs.
+Coverage and omissions are explicit. Milestone date, release/source identity,
+historical boundaries, failure/recovery and measured limits agree.
+No historical tag/asset/frozen book is replaced, private media or model
+weights distributed, external social account assumed or human acceptance
+claimed. DONE requires independently verified release publication.
+
+Completion evidence:
+19 fresh GIFs, SHA-256/timeline provenance and representative visual review:
+seven production models x11conditions, four hairstyles, captioned red-eye
+hero, XYZ, brows/glow/opacity, hair off/on, four views and labelled UI fixtures.
+Actual GFM/retained GitHub CSS passes at1200/768/390px:20images/19GIFs,
+eight half-width pairs/two full-width solos, natural aspects, no overflow,
+borders, page errors or external requests. Wide/narrow screenshots inspected.
+Full Manager fixture passes. Native menu showcase-only capture passes;
+its separate full-suite thumb-alpha failure is retained, not weakened.
+15 source-release tests and four optional-Pillow media regressions pass.
+Changed JS syntax and whitespace checks pass. Chapter12, operating guide,
+living book/navigation, journal, ledger and dated version notes updated.
+Publication and exact release/tag/run identity remain pending.
+
+Completion log:
+2026-12-07: Owner explicitly authorizes refreshed showcases, extensive
+documentation/journal, commits/pushes, second milestone release and celebration.
+Latest existing stable release independently verified as v1.1.0.
+2026-12-07: Completed isolated captures, caught/repaired thin red-optics
+palette loss and incorrect Surface color state, retained failed receipts,
+reviewed final media/layout and documented fixture/measurement boundaries.

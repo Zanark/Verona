@@ -1,9 +1,20 @@
 # Verona engineering book
 
+**Milestone 2 - 7 December 2026 / v1.2.0:** start with
+[chapter12](chapters/12-second-milestone.md), the current system-level account:
+shared FIFO and ownership, seven shapes/two neural identities, Kokoro-only
+styles, profile snapshots, native projection/pinning, accountable telemetry,
+bounded spring dynamics and transactional recovery. It connects the mechanisms
+rather than treating this as a list of unrelated controls.
+[Release scope](releases/v1.2.0.md) and [operating guide](prototype-guide.md)
+separate implementation, measured qualification, source distribution and
+unresolved human/legacy-host acceptance. The living journal continues;
+historical entries and frozen PDF editions retain their original cutoffs.
+
 **Manual source releases (vr-109):** [chapter02](chapters/02-development-workflow.md#a-release-is-an-explicit-transaction-not-a-push-side-effect-vr-109)
 explains exact-commit packaging, staged verification and uncertain publication.
 [Operator guide](releases/README.md) covers the explicit trigger and recovery;
-pushing the workflow does not publish a release or change the current v1.1.0.
+pushing the workflow does not publish a release or change an earlier release.
 
 **Custom glass controls (vr-106):** [chapter10](chapters/10-desktop-overlay-and-gaze.md#custom-glass-means-authored-optics-not-a-desktop-image-vr-106)
 supersedes the acrylic popup appearance: larger identity, centred vector zoom,
@@ -33,12 +44,12 @@ record the source-release scope; no new PDF edition or resource-saving percentag
 and the [recovery guide](prototype-guide.md#when-another-chat-cannot-reach-verona)
 explain read-only diagnostics and guarded recovery during explicit startup.
 
-**First public release:** [v1.0.0 notes](releases/v1.0.0.md) identify the current
+**First public release:** [v1.0.0 notes](releases/v1.0.0.md) identify that historical
 source distribution, setup and qualification boundaries. Earlier v0.x milestones
 remain immutable; this designation does not publish local PDF editions.
 
-**Current visual front page (vr-96/97):** the [README](../README.md) groups six
-uniquely named selectable combinations and review-only Akari, omitting supplied
+**Historical visual front page (vr-96/97):** that [README](../README.md) revision grouped six
+uniquely named selectable combinations and then-review-only Akari, omitting supplied
 GLB cards. Women hairstyle demos use Onyx; men's reference-guided fades use Mark.
 [Current mechanisms](chapters/09-verona-character-and-waves.md#reference-guided-fades-and-a-curated-named-gallery-vr-9697)
 explain side-stubble coverage and bounded crown fitting.

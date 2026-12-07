@@ -1,5 +1,11 @@
 # 09 - Designing Verona without replacing the speech system
 
+**Milestone 2 showcase (7 December 2026):** the [current gallery](../../README.md)
+now samples all seven integrated production models, including Akari, and the
+four shared hairstyles with fresh Kokoro speech. Older study/gallery receipts
+below remain historical. [Chapter12](12-second-milestone.md) joins the current
+appearance mechanisms with sharing, telemetry and maintenance boundaries.
+
 ## Akari becomes a selectable head (vr-119)
 
 The owner asks for the existing anime head in the model options. Calling an

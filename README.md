@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/media/gallery-vr36-facemesh-transparent.gif" alt="Verona speaks front-facing with red mechanical irises, explicit expressions and cyan dialogue captions" width="900">
+  <img src="docs/media/showcase-vr127-hero.gif" alt="Current Verona speaks fictional horror dialogue front-facing, with red mechanical irises, explicitly authored expressions and cyan whole-phrase captions" width="900">
 </p>
 
 <details>
-<summary><strong>Explore Verona: seven faces and four hairstyles</strong></summary>
+<summary><strong>Explore Milestone 2: seven faces, living hair and resource-aware desktop</strong></summary>
 
 <p align="center">
   <picture>
@@ -14,7 +14,8 @@
 
 # Verona
 
-**[v1.1.0 - Choose a head. Share its voice.](https://github.com/Zanark/Verona/releases/tag/v1.1.0)** · Windows-local source release. [Release notes](docs/releases/v1.1.0.md) · [First public release](https://github.com/Zanark/Verona/releases/tag/v1.0.0)
+**[v1.2.0 - Milestone 2](https://github.com/Zanark/Verona/releases/tag/v1.2.0)** · **7 December 2026** (Asia/Kolkata). Windows-local source release.
+[Release notes](docs/releases/v1.2.0.md) · [Milestone architecture](docs/chapters/12-second-milestone.md) · [First public release](https://github.com/Zanark/Verona/releases/tag/v1.0.0)
 
 [Maintainer: manually create a verified source release](docs/releases/README.md).
 Pushing code alone does not publish one.
@@ -74,7 +75,7 @@ pause. [Profiles and replacement limits](docs/prototype-guide.md#user-directed-l
 
 Omit `--head Arlo` for timed selection. [Agent workflow and limits](.github/skills/verona/SKILL.md).
 
-**Current checkout additions:** custom glass head controls use translucent
+**Controls without a second face:** custom glass head controls use translucent
 layers and raised hover/focus lenses, not Windows acrylic. Compact head/model
 details, duotone vector icons, a clear100%reset and a labelled **Verona Manager**
 action keep the menu usable. Overlapping windows toggle Always on top; the
@@ -85,16 +86,37 @@ X dismisses only the panel; its dotted grip moves the head and panel together.
 The opacity slider has a translucent glass thumb without replacing native input.
 [Design and limits](docs/research/custom-glass-controls.md).
 
-<p align="center"><img src="docs/media/head-controls-vr108.png" width="380" alt="Compact translucent glass controls with a restrained Manager edge, layered-window Always on top and red trash action"></p>
+<p align="center"><img src="docs/media/showcase-vr127-controls.gif" width="100%" alt="Current compact glass popup changes original-head opacity through native IPC, over an authored checkerboard with visible red Close and Manager actions"></p>
 
-*Real isolated Electron capture with a synthetic head; no second face/audio
-owner, desktop capture or cross-application blur claim.*
+*Current production popup over an authored checkerboard; an owned synthetic
+head confirms opacity changes. Capture-only fixture, not a full native
+regression pass, desktop image or cross-application blur.*
 
 [Export an offline voice listening room](docs/prototype-guide.md#listen-to-every-installed-voice)
 with one fixed sample per installed voice. Operator maintenance blocks normal
 startup; retired head names cannot be silently recreated.
 [Selected-window observation](docs/research/selected-window-observation.md) is
-research only, not enabled desktop capture. These additions are not in v1.1.0.
+research only, not enabled desktop capture.
+
+## One workspace, visible costs
+
+<p align="center">
+  <img src="docs/media/showcase-vr127-manager.gif" alt="Current Manager sharing, workspace, controls and Appearance panels with clearly labelled fixture data" width="50%"><img src="docs/media/showcase-vr127-resources.gif" alt="Eight resource graphs at a glance, process detail and expanded charts, including the narrow layout; numbers are illustrative fixture values" width="50%">
+</p>
+
+*Actual production UI with deterministic synthetic heads and illustrative
+metrics, shown as held states. This is not a recording of current machine
+consumption. [Understand the measurements](docs/chapters/12-second-milestone.md#measure-the-owner-tree-not-an-attractive-percentage).*
+
+## Shared appearance, four presentations
+
+<p align="center">
+  <img src="docs/media/showcase-vr127-appearance.gif" alt="Original, bold, angular and fine-arch eyebrows with additional eye glow and independent visible-eye brightness at reduced head opacity" width="50%"><img src="docs/media/showcase-vr127-views.gif" alt="The current production face moves through Surface, FaceMesh, FaceDot and UniformPolygons with shared hair, colors and density controls" width="50%">
+</p>
+
+*Brow presets, additional glow and opacity use the same live controls as
+per-chat visual profiles. Four presentations share one motion clip, not four
+neural models. Facial conditioning does not add emotional vocal prosody.*
 
 ## Meet the heads
 
@@ -104,7 +126,7 @@ Neutral and all ten emotions; four shared views. Opaque mouths by default.
 ### Aster · Rowan
 
 <p align="center">
-  <img src="docs/media/model-vr93-claire.gif" alt="Aster, original Claire, speaking through neutral and ten emotions in Surface, FaceMesh, FaceDot and UniformPolygons" width="50%"><img src="docs/media/model-vr93-mpfb.gif" alt="Rowan, native MPFB driven by Claire, in the same four views with current reduced effective emotion gain" width="50%">
+  <img src="docs/media/model-vr127-claire.gif" alt="Aster, original Claire, speaking through neutral and ten emotions in Surface, FaceMesh, FaceDot and UniformPolygons" width="50%"><img src="docs/media/model-vr127-mpfb.gif" alt="Rowan, native MPFB driven by Claire, in the same four views with current reduced effective emotion gain" width="50%">
 </p>
 
 Claire (`claire`) · Native MPFB with Claire motion (`mpfb`).
@@ -112,7 +134,7 @@ Claire (`claire`) · Native MPFB with Claire motion (`mpfb`).
 ### Kestrel · Onyx
 
 <p align="center">
-  <img src="docs/media/model-vr97-mark.gif" alt="Kestrel, actual Mark network and topology, speaking with the new textured curls fade in all four views" width="50%"><img src="docs/media/model-vr93-male-sharp.gif" alt="Onyx, the sharp-jaw Claire sculpt, speaking in all four views" width="50%">
+  <img src="docs/media/model-vr127-mark.gif" alt="Kestrel, actual Mark network and topology, speaking with textured curls fade in all four views" width="50%"><img src="docs/media/model-vr127-male-sharp.gif" alt="Onyx, the sharp-jaw Claire sculpt, speaking in all four views" width="50%">
 </p>
 
 Mark (`mark`) · Sharp-jaw Claire sculpt (`male-sharp`).
@@ -120,7 +142,7 @@ Mark (`mark`) · Sharp-jaw Claire sculpt (`male-sharp`).
 ### Vale · Linden
 
 <p align="center">
-  <img src="docs/media/model-vr93-reference-structure.gif" alt="Vale, stronger reference-shaped Claire, speaking through every emotion in four presentations" width="50%"><img src="docs/media/model-vr93-reference-shell.gif" alt="Linden, the historical subtle reference-shaped Claire retained for comparison, in four presentations" width="50%">
+  <img src="docs/media/model-vr127-reference-structure.gif" alt="Vale, stronger reference-shaped Claire, speaking through every emotion in four presentations" width="50%"><img src="docs/media/model-vr127-reference-shell.gif" alt="Linden, the historical subtle reference-shaped Claire retained for comparison, in four presentations" width="50%">
 </p>
 
 Structural Claire (`reference-structure`) · Subtle Claire (`reference-shell`).
@@ -130,11 +152,11 @@ Structural Claire (`reference-structure`) · Subtle Claire (`reference-shell`).
 Teal eyes, attached lashes, rose lips, violet bob and restored toon shading.
 
 <p align="center">
-  <img src="docs/media/study-vr93-akari.gif" alt="Akari anime study with restored banded skin and hair shading, attached lashes, continuous lipstick and opaque-default mouth" width="100%">
+  <img src="docs/media/model-vr127-akari.gif" alt="Selectable production Akari with toon shading, attached lashes, teal optics and violet layered bob, speaking through every expression in four shared views" width="100%">
 </p>
 
 **Selectable as `akari`.** Starts in shaded Surface with her original layered bob.
-The GIF preserves the earlier study, not a new live-runtime recording.
+This is a fresh capture of the integrated production player, not the older study.
 [Design & references](docs/research/claire-anime-woman.md).
 
 ## Hairstyles
@@ -142,13 +164,13 @@ The GIF preserves the earlier study, not a new live-runtime recording.
 ### Women / Onyx — Claire waves · Spiral curls
 
 <p align="center">
-  <img src="docs/media/hair-vr97-onyx-waves.gif" alt="Onyx demonstrating women's original Claire waves, speaking and turning in Surface and FaceMesh" width="50%"><img src="docs/media/hair-vr97-onyx-curls.gif" alt="Onyx demonstrating women's 48-lock spiral curls, speaking and turning in Surface and FaceMesh" width="50%">
+  <img src="docs/media/hair-vr127-male-sharp-claire.gif" alt="Onyx demonstrating women's original Claire waves, speaking and turning in Surface and FaceMesh" width="50%"><img src="docs/media/hair-vr127-male-sharp-curls.gif" alt="Onyx demonstrating women's 48-lock spiral curls, speaking and turning in Surface and FaceMesh" width="50%">
 </p>
 
 ### Men / Mark — Textured curls fade · Swept quiff fade
 
 <p align="center">
-  <img src="docs/media/hair-vr97-mark-curly-fade.gif" alt="Kestrel, the Mark model, demonstrating textured curls with skin-to-stubble faded sides in Surface and FaceMesh" width="50%"><img src="docs/media/hair-vr97-mark-swept-quiff.gif" alt="Kestrel, the Mark model, demonstrating a swept asymmetric quiff with faded sides in Surface and FaceMesh" width="50%">
+  <img src="docs/media/hair-vr127-mark-curly-fade.gif" alt="Kestrel, the Mark model, demonstrating textured curls with skin-to-stubble faded sides in Surface and FaceMesh" width="50%"><img src="docs/media/hair-vr127-mark-swept-quiff.gif" alt="Kestrel, the Mark model, demonstrating a swept asymmetric quiff with faded sides in Surface and FaceMesh" width="50%">
 </p>
 
 Shared choices, not separate neural models. New Mark heads default to textured curls fade;
@@ -156,19 +178,25 @@ existing heads keep their choices.
 The shared **Hair physics** checkbox adds bounded spring sway during head turns
 and settles without an ongoing animation loop. Short cuts stay stiffer.
 [Measured off/on resource cost and limits](docs/chapters/10-desktop-overlay-and-gaze.md#secondary-hair-motion-with-a-measured-budget-vr-126)
-are documented; this is not strand-collision simulation. These gallery GIFs
-predate the physics addition.
+are documented; this is not strand-collision simulation.
 
-## FaceMesh in motion
+## Hair that settles · FaceMesh in motion
 
 <p align="center">
-  <img src="docs/media/gallery-vr36-facemesh-xyz.gif" alt="FaceMesh talking and rotating through its XYZ orientation range with bright red mechanical irises" width="100%">
+  <img src="docs/media/showcase-vr127-physics.gif" alt="The same authored head turn with hair physics off and on, followed by bounded spring settling" width="50%"><img src="docs/media/showcase-vr127-xyz.gif" alt="Current FaceMesh talking and rotating through authored XYZ orientation with bright red mechanical irises" width="50%">
 </p>
+
+*Fresh production draws with the deterministic showcase clock. Turning,
+settling and shared shader behavior are visible; a silent 10fps GIF does not
+measure the live display rate or resource cost.*
 
 **Small print:** GIFs are silent sampled demonstrations, not live-FPS,
 phonetic-accuracy or human-acceptance evidence. Seven selectable shapes use two
 neural identities; Akari uses Claire, not a new Japanese speech model. Mouth transparency
 requires explicit head-creation opt-in and only affects wide openings.
-Controls, limits, optional voices and recovery: [prototype guide](docs/prototype-guide.md).
+Nonvisual voice locks, naming, FIFO cancellation, Spotify restoration,
+all-desktops pinning and maintenance are documented and separately qualified,
+not proved by these animations.
+Controls, limits, explicit local setup and recovery: [prototype guide](docs/prototype-guide.md).
 
 </details>

@@ -15,8 +15,10 @@ app.whenReady().then(async()=>{
   const [html,css,source]=await Promise.all(["manager.html","manager.css","manager.js"]
     .map(name=>fs.readFile(path.join(candidate||web,name),"utf8")));
   const window=new BrowserWindow({show:false,width:1280,height:1000,webPreferences:{
-    sandbox:true,nodeIntegration:false,contextIsolation:true,backgroundThrottling:false}});
-  if(process.argv.includes("--capture-visible"))window.showInactive();
+    sandbox:true,nodeIntegration:false,contextIsolation:true,backgroundThrottling:false,
+    offscreen:process.argv.includes("--offscreen")}});
+  if(process.argv.includes("--offscreen"))window.webContents.on("paint",()=>{});
+  if(process.argv.includes("--capture-visible")&&!process.argv.includes("--offscreen"))window.showInactive();
   await window.loadURL("data:text/html,"+encodeURIComponent(html
     .replace('<link rel="stylesheet" href="/manager.css">',`<style>${css}</style>`)
     .replace('<script type="module" src="/manager.js"></script>',"")));
@@ -34,7 +36,7 @@ app.whenReady().then(async()=>{
     const fixtureModels={claire:"Original Claire",mpfb:"Native MPFB",akari:"Akari / anime Claire"};
     const fixtureHeads=["qual-a","qual-b"].map((session,index)=>({
       session,ready:true,state:"idle",appearance:{model:index?"mpfb":"claire",colors:{}},
-      controls:[control("voice","select-one","Hazel",false,[{label:"Hazel",value:"Hazel"}]),
+      controls:[control("voice","select-one","Kokoro Heart",false,[{label:"Kokoro Heart",value:"Kokoro Heart"}]),
         control("presentation","select-one","facemesh",false,[
           {label:"FaceMesh",value:"facemesh"},{label:"Polygon",value:"polygon"}]),
         control("framing","select-one","face",true,[{label:"Face only",value:"face"}]),

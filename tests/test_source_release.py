@@ -65,6 +65,16 @@ class SourceReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "Archive"):
                     self.build()
 
+    def test_version_notes_link_is_pinned_to_the_packaged_commit(self):
+        notes = self.root / "docs" / "releases" / "v1.2.0.md"
+        notes.parent.mkdir(parents=True)
+        notes.write_text("# Milestone 2\n", encoding="utf-8")
+        self.commit()
+        self.build()
+        text = (self.output / "notes.md").read_text(encoding="utf-8")
+        self.assertIn(f"/blob/{self.sha}/docs/releases/v1.2.0.md", text)
+        self.assertNotIn("/blob/main/", text)
+
     def test_bad_version_dirty_checkout_and_wrong_commit_fail_before_output(self):
         for version in ("../v1.2.0", "--help", "v01.2.0", "v1.2.0;echo bad", "v1.2.0-rc.1"):
             with self.subTest(version=version), self.assertRaises(ValueError):

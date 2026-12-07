@@ -2,6 +2,15 @@
 
 ## Current deliverable
 
+**Milestone 2 source continuation - 7 December 2026:** the living
+[journal](journal.md) and canonical
+[milestone chapter](../docs/chapters/12-second-milestone.md) now explain the
+shared-head ownership model, current seven-model gallery, local voice locks,
+profile/maintenance transactions, geometry-aware windows, bounded resource
+histories and hair-spring measurement. `manifest.json` explicitly includes
+chapter12. This is a deep manuscript/journal update, **not a newly rendered
+PDF edition**; all frozen editions and checksums below remain unchanged.
+
 **Clickable ELI5 update (vr-91):** volume four v2 adds **150 friendly explained
 topics, 930 word/phrase aliases and nine subject gardens**. Open:
 `C:\devdesk\homedesk\Verona\book\editions\Verona-Living-Face-Journal-v2\Verona-Living-Face-Journal.pdf`

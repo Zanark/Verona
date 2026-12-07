@@ -39,6 +39,12 @@ app.whenReady().then(async () => {
     for(const id of ["idle-life","idle-sounds"]){$(id).checked=false;$(id).dispatchEvent(new Event("input"));}
     if($("follow-eyes")){$("follow-eyes").checked=false;$("follow-eyes").dispatchEvent(new Event("input"));}
     window.galleryCatalog=catalog;
+    if(catalog.milestoneTwo){
+      Object.defineProperty(document,"hidden",{configurable:true,get:()=>false});
+      window.galleryTime=1000;
+      const sample=galleryRenderer.hairPhysics.sample.bind(galleryRenderer.hairPhysics);
+      galleryRenderer.hairPhysics.sample=(_now,...args)=>sample(window.galleryTime,...args);
+    }
     if(catalog.model==="mark"){
       if(galleryRenderer.hairStyle!=="curly-fade"||!Object.values(galleryRenderer.hairVisible).every(Boolean))
         throw Error("Mark must start with visible textured curls fade in every view.");
@@ -62,7 +68,7 @@ app.whenReady().then(async () => {
         outofbreath:"Out of breath",pain:"Pain"};
       const names={claire:"ASTER / CLAIRE",mpfb:"ROWAN / NATIVE MPFB",mark:"KESTREL / MARK",
         "reference-structure":"VALE / STRUCTURAL CLAIRE",
-        "reference-shell":"LINDEN / SUBTLE CLAIRE","male-sharp":"ONYX"};
+        "reference-shell":"LINDEN / SUBTLE CLAIRE","male-sharp":"ONYX",akari:"AKARI / ANIME CLAIRE"};
       const canvases=Array.from({length:count},()=>{
         const c=document.createElement("canvas");c.width=960;c.height=1080;
         const g=c.getContext("2d");g.fillStyle="#081018";g.fillRect(0,0,960,1080);
@@ -83,8 +89,8 @@ app.whenReady().then(async () => {
       const {createBlinkClock}=await import("/blinking.mjs");
       for(let view=0;view<viewIds.length;view++){
         let canvas;
-          set("presentation",viewIds[view]);set("framing",viewIds[view]==="facemesh"?"front":"head-neck");
-          set("hair",view===0||galleryCatalog.model==="mark");set("tilt",0);set("yaw",0);set("roll",0);set("zoom",.9);
+          set("presentation",viewIds[view]);if(!$("framing").disabled)set("framing","head-neck");
+          set("hair",view===0||galleryCatalog.model==="mark"||galleryCatalog.model==="akari");set("tilt",0);set("yaw",0);set("roll",0);set("zoom",.9);
           if(view===0)set("appearance",${emotion}%2?"polygon":"shaded");
           if(view===1){set("mesh-detail",5);set("eye-glow",1);}
           if(view===2){set("pattern-density",.75);set("pattern-gap",.2);}
@@ -96,6 +102,7 @@ app.whenReady().then(async () => {
           const time=i*info.metadata.duration/count;
           if(time>=1&&!begun){now=1000;fire();begun=true;}
           now=time*1000;const blink=clock.sample().amount;
+          if(galleryCatalog.milestoneTwo)window.galleryTime=1000+time*1000;
           galleryRenderer.draw(time,blink);
           const gl=canvas.getContext("webgl2");gl.finish();
           if(gl.getError()!==0)throw Error("Gallery WebGL draw failed.");
@@ -159,18 +166,19 @@ app.whenReady().then(async () => {
       const style=${JSON.stringify(style)};
       const {HAIRSTYLES}=await import("/hairstyles.mjs");
       const head=({claire:"ASTER",mpfb:"ROWAN",mark:"KESTREL / MARK",
-        "reference-structure":"VALE","reference-shell":"LINDEN","male-sharp":"ONYX"})[galleryCatalog.model];
+        "reference-structure":"VALE","reference-shell":"LINDEN","male-sharp":"ONYX",akari:"AKARI"})[galleryCatalog.model];
       if(!head)throw Error("Unknown hairstyle capture model.");
       set("hairstyle",style);
       const perView=Math.ceil(info.metadata.duration*galleryCatalog.previewFps);
       const frames=[];
       for(const view of ["claire","facemesh"]){
         set("presentation",view);set("hair",true);set("appearance","shaded");
-        set("framing",view==="claire"?"head-neck":"front");set("zoom",.9);
+        if(!$("framing").disabled)set("framing","head-neck");set("zoom",.9);
         set("tilt",0);set("roll",0);
         const canvas=$("face");canvas.style.cssText="position:fixed;inset:0;width:600px;height:600px";
         for(let i=0;i<perView;i++){
           const time=i*info.metadata.duration/perView;
+          if(galleryCatalog.milestoneTwo)window.galleryTime=1000+time*1000;
           set("yaw",Math.PI/3*Math.sin(2*Math.PI*i/(perView-1)));
           galleryRenderer.draw(time,0);
           const gl=canvas.getContext("webgl2");gl.finish();
@@ -196,13 +204,17 @@ app.whenReady().then(async () => {
     }
     const capture=`capture-${style}.json`,verification=`gif-verification-${style}.json`;
     await fs.writeFile(path.join(output,capture),JSON.stringify({
-      model:catalog.model,hairstyle:style,filename:`hair-vr97-${catalog.model}-${style}.gif`,dimensions:[600,680],
+      model:catalog.model,hairstyle:style,filename:`hair-vr${catalog.milestoneTwo?"127":"97"}-${catalog.model}-${style}.gif`,dimensions:[600,680],
       clips:[{name:"happy",duration:result.duration,images}],views:["Surface","FaceMesh"],
       previewFps:10,silent:true,sourceFps:30,
-      limits:"Same native Happy clip replayed in two presentations with authored yaw; not hair physics or live playback."
+      limits:catalog.milestoneTwo?"Current production spring/shader at a deterministic sample clock; same Happy clip, authored turns; not real-time playback or collision simulation.":"Same native Happy clip replayed in two presentations with authored yaw; not hair physics or live playback."
     },null,2));
     hairstyles.push({id:style,capture,verification});
     await ev("galleryComposites.forEach(c=>{c.width=c.height=1;});galleryComposites=[];");
+  }
+  if(catalog.milestoneTwo&&catalog.model==="claire"){
+    const extras=await require("./milestone_showcase.cjs")({ev,output,fs,path});
+    hairstyles.push(...extras);
   }
   assert.equal(errors.length, 0, errors.join("\n"));
   assert.equal(external.length, 0, JSON.stringify(external));
@@ -210,7 +222,7 @@ app.whenReady().then(async () => {
   await fs.writeFile(path.join(output,"capture.json"),JSON.stringify({
     model:catalog.model,clips:captures,views,previewFps:catalog.previewFps,
     hairstyles,markQualification,
-    ...(catalog.model==="mark"?{filename:"model-vr97-mark.gif"}:{}),
+    ...(catalog.milestoneTwo?{filename:`model-vr127-${catalog.model}.gif`}:catalog.model==="mark"?{filename:"model-vr97-mark.gif"}:{}),
     sourceFps:30,dimensions:[960,1080],hidden:true,sandbox:true,
     errors,external,speechPlayback:false,
     limits:"Offline sampled production draws; fixed synthetic greeting, not runtime FPS or listening acceptance.",

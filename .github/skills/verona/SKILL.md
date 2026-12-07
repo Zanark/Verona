@@ -428,8 +428,9 @@ vr-119 integrates its original Claire-based anime study into the shared
 production player. Use `--model akari` only for requested creation or authorised
 replacement; do not switch an existing head merely because the option exists.
 Akari uses the installed Claire model and English Kokoro, not Japanese speech
-support or a new trained identity. The README retains its historical study GIF,
-not a new live-runtime capture. Supplied-GLB studies remain omitted.
+support or a new trained identity. The Milestone 2 README uses a fresh capture
+of the integrated production player; the earlier study retains separate
+historical provenance. Supplied-GLB studies remain omitted.
 
 Every selectable head shares Surface
 (legacy ID `claire`), FaceMesh, FaceDot and UniformPolygons, full/head-neck

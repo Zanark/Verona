@@ -109,8 +109,13 @@ def build(root, version, commit, output):
     save(manifest_path, manifest)
     (assets / "SHA256SUMS.txt").write_text(
         "".join(f"{digest(path)}  {path.name}\n" for path in (archive, manifest_path)), encoding="ascii")
+    release_notes = f"docs/releases/{version}.md"
+    version_link = (
+        f"[Version scope and milestone notes](https://github.com/{REPOSITORY}/blob/{commit}/{release_notes}).\n\n"
+        if release_notes in tree else "")
     (output / "notes.md").write_text(
         f"# Verona {version}\n\nSource commit: [{commit}](https://github.com/{REPOSITORY}/commit/{commit}).\n\n"
+        + version_link +
         "This Windows-local **source release** includes reviewed tracked source, tests, documentation "
         "and public preview media. It is not an executable installer. Models, voices, dependencies, "
         "private context, profiles, recordings and local book editions are not bundled.\n\n"

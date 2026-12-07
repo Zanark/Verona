@@ -5,6 +5,105 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-07 - Milestone 2: the showcase catches up with the product (vr-127)
+
+**Second functional milestone: 7 December 2026, Asia/Kolkata; source version
+v1.2.0.** The first functional milestone remains v0.1.0. The v1.0.0
+first-public-release designation and all frozen book editions keep their
+original meanings. This continuation is new manuscript source, not a secretly
+replaced PDF.
+
+The owner's request joined three obligations that are easy to confuse:
+refresh what people can see, explain what the system actually owns, and
+publish a verified source boundary. A pushed README cannot establish a release,
+and a beautiful GIF cannot establish voice ownership or recovery correctness.
+The new [milestone chapter](../docs/chapters/12-second-milestone.md) connects
+these mechanisms instead of offering another feature inventory.
+
+### From a speaking face to a deliberately shared resource
+
+The important unit is now the physical head. Several chats share its warm
+engine, selected Kokoro style, window and audio clock, while membership,
+queued requests and cancellation remain individually scoped. Admission
+snapshots a sparse visual profile; applying it just before playback lets
+each speaker customize their turn without pretending omitted fields are
+private. One FIFO keeps readable attribution attached to its sentence.
+Thirty-two members and eight waiting jobs are explicit limits, not an
+invitation to create fallback heads under pressure.
+
+The same ownership argument reaches outside the renderer. OS-held voice
+locks include replayable audio; Spotify ducking has one shared restoration
+lease; native all-desktops pinning verifies the actual window; maintenance
+checkpoints configuration/membership rather than old conversations. An
+uncertain response is an inspection boundary, never proof that a mutation
+did not happen. These are distinct state machines serving the same rule:
+do not repair ambiguity by stealing, replaying or restarting another owner.
+
+### Rebuild the evidence instead of relabelling an old gallery
+
+The refreshed seven-head overviews use current production draws and fresh
+fixed synthetic Kokoro speech through every supported single expression.
+Actual Mark uses its own network/PCA; Akari now comes from its integrated
+production player, not the earlier review renderer. Four hairstyles keep
+the owner's Onyx/Mark showcase direction. Separate clips demonstrate XYZ,
+shared presentations, brow/glow/opacity controls and the same bounded spring
+with hair sway off and on. The first hero remains front-facing red optics,
+with authored fictional horror phrases and cyan captions beneath the face.
+
+The capture harness itself needed modernization: a selected Kokoro style
+now has an actual temporary VoiceOwner and one reused owned SpeechWorker.
+No current head is revoiced or restarted for a gallery. Frames use a
+deterministic clock and explicit visible-document seam in the offscreen
+fixture so secondary motion is exercised rather than suppressed as hidden.
+The production scheduler is unchanged. GIFs retain the complete sampled
+timeline and are decoded again after public-size conversion.
+
+Manager sharing, Appearance and resource panels are actual production UI
+over deterministic API fixtures. Their numbers are labelled illustrative,
+not recycled as current machine measurements. The native controls captures
+likewise use an owned synthetic head and authored checkerboard, never the
+desktop. Held UI states are not presented as a recorded continuous mouse
+interaction. Voice locks, restoration, pinning and other nonvisual behavior
+remain source/test claims rather than effects a GIF could prove.
+
+### Failures belong in the method, not underneath a success banner
+
+An obsolete gallery fixture first forced disabled framing and view-specific
+pattern inputs; its renderer errors remained in the failed receipt. The
+corrected fixture obeys conditional controls. The prepared inference Python
+has no Pillow; the existing image-capable Python performs encoding instead,
+without downloading or changing the CPU environment.
+
+Visual review then exposed a deeper encoder defect: thin red mechanical
+irises disappeared even while every decoded sample matched its quantized
+reference. A downsampled midpoint palette had already erased the rare color.
+Full-resolution first/middle/last palette samples and focused thin-detail
+regressions repair the loss. This is why byte/timeline checks and actual
+image review answer different questions; neither can replace the other.
+
+An unavailable native display capture required explicit offscreen Manager
+painting. Its complete UI assertion run passes. A separate native controls
+run fails a pixel-alpha assertion in this environment; the narrowly labelled
+capture-only path does not erase that failure or claim to replace the full
+native regression suite. Those boundaries matter more than making every
+receipt appear green.
+
+### The resource story stays measured
+
+The new gallery illustrates hair sway; chapter10's separate matched ABBA
+run measures its cost. Its lower sampled on-condition CPU is not a speedup,
+and the roughly1.1MiB resident difference is not a guaranteed allocation.
+Likewise, Manager charts describe verified process trees, not total GPU
+memory or unique physical RAM. The operating guide now teaches these
+denominators and missing-data states alongside the controls.
+
+Publication follows the existing owner-dispatched main-only transaction:
+exact committed source, a new immutable tag/draft and three downloaded,
+checksum-verified assets before that draft becomes public. The release
+builder links its version-specific narrative at the same commit, rather
+than linking mutable main. Source, generated media, publication identity
+and human acceptance remain separate layers of evidence.
+
 ## 2026-12-07 - Hair moves, then stops spending frames (vr-126)
 
 The owner asked for hair physics and actual cost afterward, not a guessed

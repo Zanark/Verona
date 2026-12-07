@@ -1,5 +1,101 @@
 # Prototype media receipt
 
+## Milestone 2: current production gallery (vr-127, 7 December 2026)
+
+[Current compact provenance](gallery-vr127-provenance.json) inventories all
+**19 newly authored public GIFs**. Every README GIF now uses the `vr127`
+epoch; the branding image is unchanged. Earlier receipts below describe
+their original inventories, not the current front page. The19GIFs total
+147,323,230bytes; expanding the complete animated gallery is intentionally
+media-heavy. No claim is made that GIFs are a memory-efficient player format.
+
+The capture boundary is the actual production renderer and explicitly
+labelled production UI, not the user's desktop or current speaking head:
+
+| Surface | Fresh evidence | What it does not prove |
+|---|---|---|
+| Seven selectable models | `model-vr127-*.gif`: neutral plus ten explicit expressions, four matching-time presentations, fresh fixed synthetic Kokoro speech | Seven trained identities, Japanese speech, phonetic or human likeness acceptance |
+| Four hairstyles | `hair-vr127-*.gif`: original waves/48-lock curls on Onyx, both short fades on actual Mark, Surface/FaceMesh turns | Collision-correct strands or a runtime gender restriction |
+| First hero and separate XYZ | `showcase-vr127-hero.gif` / `-xyz.gif`: front-facing red optics, fictional dialogue/cyan phrase captions; separate authored rotations | Audio-in-GIF, word-aligned subtitles, physical gaze or live display FPS |
+| Shared appearance/views | `showcase-vr127-appearance.gif` / `-views.gif`: brows, extra glow, independent-eye fade and four production presentations | Emotional vocal prosody, separate networks per view or calibrated brightness |
+| Hair dynamics | `showcase-vr127-physics.gif`: same authored turn, off then on, followed by settling | The resource benchmark; use the separately measured chapter10 workload |
+| Manager | `showcase-vr127-manager.gif` / `-resources.gif`: sharing, top-level Close, workspace/Appearance, eight graphs and expanded/narrow views | Live machine measurements; these are held states over deterministic API fixtures |
+| Native controls | `showcase-vr127-controls.gif`: actual popup and original synthetic-head opacity IPC over an authored checkerboard | Cross-app blur, desktop sampling or a passing complete native regression suite |
+
+Voice/style locks, FIFO admission/cancellation, sparse profile timing, stateless
+names, watchdogs, Spotify restoration, lifecycle delivery, actual OS pinning
+and geometry-aware window sizing are nonvisual or platform state. Their
+contracts and separate qualification belong in
+[chapter12](../chapters/12-second-milestone.md), [chapter10](../chapters/10-desktop-overlay-and-gaze.md)
+and the [operating guide](../prototype-guide.md); no animation is offered as
+proof that those side effects occurred.
+
+### Method and reproducibility boundary
+
+`scripts/model_gallery.py` owns one temporary unused Kokoro voice and one
+reused speech worker, then closes its isolated server/Electron profile. Each
+model generates all11conditions for "Hey, how are you?" at bounded0.6strength
+and shared4xgain; Rowan retains its current reduced effective gain. Only Mark
+selects Mark's network/PCA. Akari is freshly captured through the integrated
+production player, not relabelled study frames. No existing head is replaced,
+revoiced, driven or recorded.
+
+`scripts/model_gallery.cjs` and `scripts/milestone_showcase.cjs` sample at10fps.
+The source motion remains30fps. The explicit deterministic showcase clock and
+visible-document seam exercise the production hair spring in a hidden
+offscreen fixture, without changing production scheduling. Every model tour
+keeps its complete18.37second encoded timeline, each hair loop3.34seconds;
+the hero keeps6.96seconds. Features keep their10/12second tours.
+These centisecond GIF durations are sampled authoring boundaries, not exact
+speech-duration or real-time-rendering claims.
+
+Two encoding stages retain independently decoded timeline checks: raw
+capture to parent GIF, then parent GIF to responsive public-size GIF. Shared
+palettes sample full-resolution first/middle/last frames rather than a tiny
+midpoint thumbnail. That distinction matters: an earlier technically valid
+encoding erased thin red irises from the palette. Exact decoded equality
+against an already quantized image did not detect the visual loss. Thin
+optics/palette regressions and representative image review complement the
+timeline checks; neither is human acceptance.
+
+Inference/capture uses the prepared CPU Python. Encoding uses a separately
+available image-capable Python with Pillow; Pillow is not silently added to
+the runtime environment. Example authoring commands, after explicit local
+asset/tool preparation:
+
+```powershell
+.\.local\cpu-env\Scripts\python.exe -m scripts.model_gallery --model akari --milestone-two --output .local\qualification\YOUR-NEW-RUN\akari
+python -m scripts.model_gallery --encode --output .local\qualification\YOUR-NEW-RUN\akari
+```
+
+Repeat capture for the explicit seven models in separate new directories.
+`scripts.milestone_media` consumes their verified receipts, adds the separately
+captured production-UI states and writes one new output directory; its
+`--claire-capture` selects an explicitly retained Claire candidate. Public
+provenance carries hashes/conditioning/coverage, never capabilities, raw PCM,
+private identities or machine-local profile paths.
+
+### Failure and review boundaries
+
+Earlier conditional-control capture failures, missing-image-library failure,
+unavailable native display capture and superseded color-palette candidates
+remain in ignored local qualification output. The corrected Manager run uses
+explicit offscreen painting and passes its complete existing UI assertions.
+The native menu's separate full run fails a thumb-alpha assertion in this
+environment. `--showcase-only` confirms production popup/IPC states and records
+`captureOnly:true`; it explicitly skips the later alpha/focus/accessibility/
+closure checks rather than changing their thresholds.
+
+Representative contact sheets cover every public asset; source-to-GIF timing
+is mechanically checked across every sample, not manually watched frame by
+frame. The README retains its large first hero and one initially closed
+disclosure, with borderless adjacent50%pairs and100%solos at natural aspect.
+Actual GFM at1200/768/390px with retained public GitHub CSS is the layout fixture;
+eight half-width pairs and two full-width solos have natural aspects, no
+overflow/borders, and no page errors or external requests. This is not a claim
+to have driven a signed-in GitHub browser or established aesthetic acceptance.
+Frozen releases, historical media receipts and local PDF editions are unchanged.
+
 ## Translucent compact controls (vr-108)
 
 `head-controls-vr108.png` is the actual380x243Electron popup over a synthetic,
@@ -35,7 +131,7 @@ Source: `tests/test_head_menu.cjs`; retained local receipt:
 player owns zoom/opacity/pin; a controlled child-launch seam exercises Manager
 outcomes without opening a user's browser. The PNG documents authored optical
 layers, not Windows acrylic, cross-app blur, human approval or a released build.
-Chapter10 retains this historical image; README now uses vr108. Earlier gallery counts
+Chapter10 retains this historical image; the vr108 README used its successor. Earlier gallery counts
 below remain historical inventories.
 
 ## Curated named-head front page (vr-97)

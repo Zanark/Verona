@@ -1,6 +1,7 @@
 """Opt-in synthetic current-renderer gallery capture; never drive a live head."""
 
 import argparse
+from contextlib import ExitStack, closing
 from datetime import datetime
 import hashlib
 import json
@@ -18,7 +19,9 @@ SOURCES = (
     "verona/web/app.js", "verona/web/blinking.mjs", "verona/web/mpfb.js",
     "verona/web/mpfb-renderer.mjs", "verona/web/presentations.mjs",
     "verona/web/hairstyles.mjs", "verona/web/framing.mjs", "scripts/mpfb_motion_transfer.py",
-    "scripts/model_gallery.py", "scripts/model_gallery.cjs",
+    "scripts/model_gallery.py", "scripts/model_gallery.cjs", "scripts/milestone_showcase.cjs",
+    "verona/web/hair-physics.mjs", "verona/web/eye-opacity.mjs",
+    "verona/web/eyebrows.mjs", "verona/web/anime-style.mjs",
 )
 
 
@@ -26,7 +29,7 @@ def save(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
-def capture(output, model, *, hairstyles=None, hair_only=False):
+def capture(output, model, *, hairstyles=None, hair_only=False, milestone_two=False):
     subprocess.run(["node", "--check", str(Path(__file__).with_suffix(".cjs"))],
                    check=True, cwd=ROOT)
     os.environ.update(OPENBLAS_NUM_THREADS="2", OMP_NUM_THREADS="2")
@@ -34,8 +37,10 @@ def capture(output, model, *, hairstyles=None, hair_only=False):
     from verona.engine import EXPRESSIONS, FaceEngine
     from verona.mesh import claire_topology
     from verona.server import Handler, LocalServer, State
-    from verona.speech import installed_voices, preferred_voice, synthesize
+    from verona.speech import installed_voices, VoiceSettings
+    from verona.agent_speech import SpeechWorker
     from verona.variants import prepare_variant
+    from verona.voice_ownership import VoiceOwner, ensure_compatible_heads
 
     if not ELECTRON.is_file():
         raise RuntimeError("Prepared local Electron is required; nothing is installed.")
@@ -44,11 +49,14 @@ def capture(output, model, *, hairstyles=None, hair_only=False):
     hashes = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in SOURCES}
     with (patch("verona.engine.claire_topology", side_effect=lambda n, s, c, f:
                 claire_topology(n, s, output / "derived-cache", f)),
-          patch("verona.speech.ROOT", output)):
+          patch("verona.speech.ROOT", output), ExitStack() as resources):
         engine = FaceEngine("mark" if model == "mark" else "claire")
         static = prepare_variant(engine, model)
         voices = installed_voices()
-        speech = synthesize("Hey, how are you?", preferred_voice(voices), voices)
+        ensure_compatible_heads()
+        owner = resources.enter_context(closing(VoiceOwner(voices)))
+        worker = resources.enter_context(closing(SpeechWorker()))
+        speech = worker.synthesize("Hey, how are you?", owner.voice, voices, VoiceSettings())
         clips = []
         routes = {}
         for expression in EXPRESSIONS:
@@ -62,9 +70,24 @@ def capture(output, model, *, hairstyles=None, hair_only=False):
         if hairstyles is not None:
             catalog["hairstyles"] = hairstyles
         catalog["hairOnly"] = hair_only
+        catalog["milestoneTwo"] = milestone_two
+        if milestone_two and model == "claire":
+            catalog["story"] = []
+            for index, (text, expression) in enumerate((
+                ("Do not blink. Something is watching from the other side.", "neutral"),
+                ("That was not your reflection. Do not turn around.", "angry"),
+            )):
+                narrated = worker.synthesize(text, owner.voice, voices, VoiceSettings())
+                clip = engine.generate(narrated, expression, .6, expression_gain=4)
+                name = f"story-{index}.bin"
+                (output / name).write_bytes(clip.motion)
+                routes["/gallery/" + name] = (name, "application/octet-stream")
+                catalog["story"].append({"name": expression, "text": text,
+                    "metadata": clip.metadata, "filename": name,
+                    "audioPcmSha256": hashlib.sha256(narrated.pcm).hexdigest()})
         save(output / "clips.json", catalog)
         routes["/gallery/clips.json"] = ("clips.json", "application/json")
-        state = State(engine, voices)
+        state = State(engine, voices, voice_owner=owner)
         state.static = static
         state.appearance = {"model": model, "session": "isolated-gallery", "colors": {}}
 
@@ -138,10 +161,13 @@ def encode(output, capture_name="capture.json", verification_name="gif-verificat
             encode(output, hair["capture"], hair["verification"])
         return
     # One shared palette includes every expression, not just the first pose.
-    swatch = Image.new("RGB", (240 * len(clips), 270))
-    for index, clip in enumerate(clips):
-        with Image.open(output / clip["images"][len(clip["images"]) // 2]) as image:
-            swatch.paste(image.convert("RGB").resize((240, 270)), (index * 240, 0))
+    palette_samples = [clip["images"][index] for clip in clips
+                       for index in sorted({0, len(clip["images"]) // 2, len(clip["images"]) - 1})]
+    sample_width, sample_height = capture["dimensions"]
+    swatch = Image.new("RGB", (sample_width * len(palette_samples), sample_height))
+    for index, filename in enumerate(palette_samples):
+        with Image.open(output / filename) as image:
+            swatch.paste(image.convert("RGB"), (index * sample_width, 0))
     palette = swatch.quantize(colors=256)
     entries, durations = [], []
     for clip in clips:
@@ -206,11 +232,14 @@ def main():
     parser.add_argument("--model", choices=tuple(MODELS))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--encode", action="store_true")
+    parser.add_argument("--milestone-two", action="store_true",
+                        help="Fresh v1.2.0 gallery plus captioned hero and feature tours.")
     args = parser.parse_args()
     if args.encode:
         encode(args.output.resolve())
     elif args.model:
-        capture(args.output.resolve(), args.model)
+        capture(args.output.resolve(), args.model, milestone_two=args.milestone_two,
+                hairstyles=["claire", "curls"] if args.milestone_two and args.model == "male-sharp" else None)
     else:
         parser.error("--model is required for capture")
 

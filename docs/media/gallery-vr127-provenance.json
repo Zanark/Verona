@@ -1,0 +1,1852 @@
+{
+  "milestone": 2,
+  "milestoneDate": "2026-12-07",
+  "timezone": "Asia/Kolkata",
+  "createdAt": "2026-12-07T19:49:23.889305+05:30",
+  "gifs": [
+    {
+      "file": "model-vr127-claire.gif",
+      "sha256": "212ef0d8c2bb84885946e330b9162e53f21d449e2aadd9b4df68e64a6d2533bf",
+      "bytes": 12036350,
+      "dimensions": [
+        640,
+        720
+      ],
+      "durationMs": 18370,
+      "sourceSamples": 187,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "claire",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "2761b20d1b99575a5055fdf57c397ec5d2cb1403a4f230da86c3b0d04290eb7f",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "dbe8e49be39f1e5c9e3f0544fcc020c7852e7f458896a248fa1b6abe303926e9",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "f6c3d7a87bf58b83a6c2c5ecdeeedb42d896f437f319081e9720732f3fd2c027",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1be5fbd1604cc8267bd76999c5de6f94e99f9efb580be17fabfcf92292106df5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "bf65315acd5dfc01102d2ca1656e134613d0cab9eb7b92a0061922017131555f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "3a9052d6af3aa0b88da853b4512249f86f698f746fbd3fb7cc55a3eddae0dfb5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "7144a68acf4c1223bff04feeb8e823dda801b7736813c622ea0f90f744dd87ab",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "3265e445de96882df197ef9cf932255047bacb877555746d19ed44ff1cd5c52d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "c70be9fb2c66cb8da7fba9efeac1c94604c80740b30ce151f94cdf944d55c6f9",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "af67a81bb85d0498cdd1e80d20ce0dedece5c281eb83c1c5dd5465f445695e82",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "6ecb5240e0cab289ce747d31c1f445ca632676b22d5efc29ce709c0581631242",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "bb2323c6197d525d5c4a91cacd3e3d69c714fd8ef354f7517a03ae309c05404f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "75dc2f9f720113b8d0d663bd7993e7b5e45e99580b454a6ff526d37e7ba6352a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "1d4f9549fccaed991797ef7e72d58ddc622931b73beff460abff6da4d5008854",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "showcase-vr127-hero.gif",
+      "sha256": "6972aea107a49cb2b49b070371869ccfcb2021d2a042a36bbeca627c89561efa",
+      "bytes": 4790239,
+      "dimensions": [
+        800,
+        920
+      ],
+      "durationMs": 6960,
+      "sourceSamples": 70,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "claire",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "d46d18e515207158b103cad3bacfb3f5793cf091d36eec76a8e9c132ef41a706",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "dbe8e49be39f1e5c9e3f0544fcc020c7852e7f458896a248fa1b6abe303926e9",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "f6c3d7a87bf58b83a6c2c5ecdeeedb42d896f437f319081e9720732f3fd2c027",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1be5fbd1604cc8267bd76999c5de6f94e99f9efb580be17fabfcf92292106df5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "bf65315acd5dfc01102d2ca1656e134613d0cab9eb7b92a0061922017131555f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "3a9052d6af3aa0b88da853b4512249f86f698f746fbd3fb7cc55a3eddae0dfb5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "7144a68acf4c1223bff04feeb8e823dda801b7736813c622ea0f90f744dd87ab",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "3265e445de96882df197ef9cf932255047bacb877555746d19ed44ff1cd5c52d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "c70be9fb2c66cb8da7fba9efeac1c94604c80740b30ce151f94cdf944d55c6f9",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "af67a81bb85d0498cdd1e80d20ce0dedece5c281eb83c1c5dd5465f445695e82",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "6ecb5240e0cab289ce747d31c1f445ca632676b22d5efc29ce709c0581631242",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "bb2323c6197d525d5c4a91cacd3e3d69c714fd8ef354f7517a03ae309c05404f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "75dc2f9f720113b8d0d663bd7993e7b5e45e99580b454a6ff526d37e7ba6352a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "1d4f9549fccaed991797ef7e72d58ddc622931b73beff460abff6da4d5008854",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "showcase-vr127-xyz.gif",
+      "sha256": "187969ac28f76c85811936da0379760d50d406e6578907bb59735c84afee5401",
+      "bytes": 18335719,
+      "dimensions": [
+        720,
+        828
+      ],
+      "durationMs": 10000,
+      "sourceSamples": 100,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "claire",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "bdeb66db2bc38fb0532df826fa78deb31719b4b2c4475f6d35ee1a63a40e3d19",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "dbe8e49be39f1e5c9e3f0544fcc020c7852e7f458896a248fa1b6abe303926e9",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "f6c3d7a87bf58b83a6c2c5ecdeeedb42d896f437f319081e9720732f3fd2c027",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1be5fbd1604cc8267bd76999c5de6f94e99f9efb580be17fabfcf92292106df5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "bf65315acd5dfc01102d2ca1656e134613d0cab9eb7b92a0061922017131555f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "3a9052d6af3aa0b88da853b4512249f86f698f746fbd3fb7cc55a3eddae0dfb5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "7144a68acf4c1223bff04feeb8e823dda801b7736813c622ea0f90f744dd87ab",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "3265e445de96882df197ef9cf932255047bacb877555746d19ed44ff1cd5c52d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "c70be9fb2c66cb8da7fba9efeac1c94604c80740b30ce151f94cdf944d55c6f9",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "af67a81bb85d0498cdd1e80d20ce0dedece5c281eb83c1c5dd5465f445695e82",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "6ecb5240e0cab289ce747d31c1f445ca632676b22d5efc29ce709c0581631242",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "bb2323c6197d525d5c4a91cacd3e3d69c714fd8ef354f7517a03ae309c05404f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "75dc2f9f720113b8d0d663bd7993e7b5e45e99580b454a6ff526d37e7ba6352a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "1d4f9549fccaed991797ef7e72d58ddc622931b73beff460abff6da4d5008854",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "showcase-vr127-appearance.gif",
+      "sha256": "4c2d8e55d720a72054ad0d9451cea0e298892013bc01556a3f3e77798fc62255",
+      "bytes": 17020171,
+      "dimensions": [
+        720,
+        828
+      ],
+      "durationMs": 12000,
+      "sourceSamples": 118,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "claire",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "7041a5b542eebf1bae731f67ebfff5c936cdd68bb900b09de8a3a1ff8162018c",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "dbe8e49be39f1e5c9e3f0544fcc020c7852e7f458896a248fa1b6abe303926e9",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "f6c3d7a87bf58b83a6c2c5ecdeeedb42d896f437f319081e9720732f3fd2c027",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1be5fbd1604cc8267bd76999c5de6f94e99f9efb580be17fabfcf92292106df5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "bf65315acd5dfc01102d2ca1656e134613d0cab9eb7b92a0061922017131555f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "3a9052d6af3aa0b88da853b4512249f86f698f746fbd3fb7cc55a3eddae0dfb5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "7144a68acf4c1223bff04feeb8e823dda801b7736813c622ea0f90f744dd87ab",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "3265e445de96882df197ef9cf932255047bacb877555746d19ed44ff1cd5c52d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "c70be9fb2c66cb8da7fba9efeac1c94604c80740b30ce151f94cdf944d55c6f9",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "af67a81bb85d0498cdd1e80d20ce0dedece5c281eb83c1c5dd5465f445695e82",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "6ecb5240e0cab289ce747d31c1f445ca632676b22d5efc29ce709c0581631242",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "bb2323c6197d525d5c4a91cacd3e3d69c714fd8ef354f7517a03ae309c05404f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "75dc2f9f720113b8d0d663bd7993e7b5e45e99580b454a6ff526d37e7ba6352a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "1d4f9549fccaed991797ef7e72d58ddc622931b73beff460abff6da4d5008854",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "showcase-vr127-physics.gif",
+      "sha256": "afcab9a64ec8f3c246da8c843289498633f795c40667fca12517814a2608b7ad",
+      "bytes": 8560138,
+      "dimensions": [
+        720,
+        828
+      ],
+      "durationMs": 10000,
+      "sourceSamples": 100,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "claire",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "28c61caf8c9b87ebe8fe66cb72443300ef106a912e44970c788e7b6d5bd47cfc",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "dbe8e49be39f1e5c9e3f0544fcc020c7852e7f458896a248fa1b6abe303926e9",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "f6c3d7a87bf58b83a6c2c5ecdeeedb42d896f437f319081e9720732f3fd2c027",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1be5fbd1604cc8267bd76999c5de6f94e99f9efb580be17fabfcf92292106df5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "bf65315acd5dfc01102d2ca1656e134613d0cab9eb7b92a0061922017131555f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "3a9052d6af3aa0b88da853b4512249f86f698f746fbd3fb7cc55a3eddae0dfb5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "7144a68acf4c1223bff04feeb8e823dda801b7736813c622ea0f90f744dd87ab",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "3265e445de96882df197ef9cf932255047bacb877555746d19ed44ff1cd5c52d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "c70be9fb2c66cb8da7fba9efeac1c94604c80740b30ce151f94cdf944d55c6f9",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "af67a81bb85d0498cdd1e80d20ce0dedece5c281eb83c1c5dd5465f445695e82",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "6ecb5240e0cab289ce747d31c1f445ca632676b22d5efc29ce709c0581631242",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "bb2323c6197d525d5c4a91cacd3e3d69c714fd8ef354f7517a03ae309c05404f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "75dc2f9f720113b8d0d663bd7993e7b5e45e99580b454a6ff526d37e7ba6352a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "1d4f9549fccaed991797ef7e72d58ddc622931b73beff460abff6da4d5008854",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "showcase-vr127-views.gif",
+      "sha256": "382daeead60a4aa162b5385bbe678adbcd35d77d4b330ca9435732537e61f268",
+      "bytes": 18740501,
+      "dimensions": [
+        720,
+        828
+      ],
+      "durationMs": 12000,
+      "sourceSamples": 120,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "claire",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "3f67dde34655aff192b925a535e651b741e8759fcefbf445f6bb8fd82be99845",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "dbe8e49be39f1e5c9e3f0544fcc020c7852e7f458896a248fa1b6abe303926e9",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "f6c3d7a87bf58b83a6c2c5ecdeeedb42d896f437f319081e9720732f3fd2c027",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1be5fbd1604cc8267bd76999c5de6f94e99f9efb580be17fabfcf92292106df5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "bf65315acd5dfc01102d2ca1656e134613d0cab9eb7b92a0061922017131555f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "3a9052d6af3aa0b88da853b4512249f86f698f746fbd3fb7cc55a3eddae0dfb5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "7144a68acf4c1223bff04feeb8e823dda801b7736813c622ea0f90f744dd87ab",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "3265e445de96882df197ef9cf932255047bacb877555746d19ed44ff1cd5c52d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "c70be9fb2c66cb8da7fba9efeac1c94604c80740b30ce151f94cdf944d55c6f9",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "af67a81bb85d0498cdd1e80d20ce0dedece5c281eb83c1c5dd5465f445695e82",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "6ecb5240e0cab289ce747d31c1f445ca632676b22d5efc29ce709c0581631242",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "bb2323c6197d525d5c4a91cacd3e3d69c714fd8ef354f7517a03ae309c05404f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "75dc2f9f720113b8d0d663bd7993e7b5e45e99580b454a6ff526d37e7ba6352a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "1d4f9549fccaed991797ef7e72d58ddc622931b73beff460abff6da4d5008854",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "model-vr127-mpfb.gif",
+      "sha256": "f28c84c83c5bb6063500a62833084800899724222a6ad35d6923bd81f20982f4",
+      "bytes": 9953415,
+      "dimensions": [
+        640,
+        720
+      ],
+      "durationMs": 18370,
+      "sourceSamples": 187,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "mpfb",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "aea672715c0015097dabf539cdb7509b3044becec34b908e5ddce730ebec84b7",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "fb3bc3a2182ab1a1f6909c9d528e249dad1718342a6c16bd1aa7ce2d8e9eeb3c",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "b0984b231272c351ae5e4732e9cfbb0cf4f2ef7689140300e49ea44c3ab45960",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "0eb30494dbc506a807b111a5aacfcaff06bd94ba2138ec2d74872c534e33e027",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "cf825b54fd57ae7d1d290c1f8781a30f319ac44a47c2c12d7ba1f40525d3e7f6",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "315c37a9cf17efcc017e17312504abd4362e63dedd69c909d7dd605968861bf6",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "155eecab0abaf5f47ad69cfcae70d0de441a17c072d12fb408bab8d92117e6d0",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "51b126a01f627dc3f2ffce853c3ffb4c497117e8ef71fd5c53936c77c952d525",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "7f42eadb4949dd354e13abfcd20ba271c45c46c0590a58b0fc71455658c735f9",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "13e3bcdf946996159899fe3755e1e578d963cee8268cbfc621462d85cc377b1c",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "f7213785710b03307f15ebf4507da8a5357af948d7b03cfa2fe427891cbb0893",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "77c8533d6449dcbb9cf5d432724e026fb008d341ab7d22b7c74bc181f8c4800f",
+          "identity": "Original MPFB head 1, driven by Claire neural motion",
+          "effectiveGain": 2.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "model-vr127-mark.gif",
+      "sha256": "8dea04d44b275c2da511bcada1b29439f161545b9afa4845d27573b3f519ebe9",
+      "bytes": 8165025,
+      "dimensions": [
+        640,
+        720
+      ],
+      "durationMs": 18370,
+      "sourceSamples": 187,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "mark",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "dc51d686a729b1a6fbc9f5c13f545289c972f31693237c6a05e2096f9663e42b",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1bc1c7e29d481559f4660a1b466c7065d139f351bf25d05e00c6dbf3edfcbd99",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "221835083e20a6bf7e464e9562a4fdfe372720ea6cefbe8dd3b7e274d6c96200",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "7f3c01dbb50834b34aac376566af40d8c0c4c666856ed930a096af2a7905739e",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "38baad3629c6c52ff6a8767cc6ededaa9148761f7acbf02b845d4a9dfb57a7eb",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "8f920b0c52075476ad30c4568d7baae8b88df9d3fc906ae114b468b393a505e4",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "249b67fa4ef3ca800b357df299b9409be88ae490bb7cfc22361aa36faee001e1",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "42fd9e07ddb298edd852d9df17a0f4882372e1316aaab07fef8a368487088492",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "9ae6c39acb2c25f9b4baf1de0ca1bb9de278e1437e018d6884e2266216823def",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "c2cc2aa53edfc7db9f1c4f7a2ed9a8a513662f2dfebb76490ea15c4aef89a2c7",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "df083f18d3bd0a1ea717ffd467adc7860ebd69602dbd3d47d08344ce01ca05ed",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "c153ebf6c37d91c1c5f703797d40eec87ee3a7ac06093355cbb337a7f77a8962",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "hair-vr127-mark-curly-fade.gif",
+      "sha256": "2ac93928284ee73f77916bef8ff4f5dc059f01150c89d83cb1f2c9891b388404",
+      "bytes": 1596982,
+      "dimensions": [
+        600,
+        680
+      ],
+      "durationMs": 3340,
+      "sourceSamples": 34,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "mark",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "20124ec327d91267ccaaf2e6200ca14a21e9d49f7f09c89703c13bd421378246",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1bc1c7e29d481559f4660a1b466c7065d139f351bf25d05e00c6dbf3edfcbd99",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "221835083e20a6bf7e464e9562a4fdfe372720ea6cefbe8dd3b7e274d6c96200",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "7f3c01dbb50834b34aac376566af40d8c0c4c666856ed930a096af2a7905739e",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "38baad3629c6c52ff6a8767cc6ededaa9148761f7acbf02b845d4a9dfb57a7eb",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "8f920b0c52075476ad30c4568d7baae8b88df9d3fc906ae114b468b393a505e4",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "249b67fa4ef3ca800b357df299b9409be88ae490bb7cfc22361aa36faee001e1",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "42fd9e07ddb298edd852d9df17a0f4882372e1316aaab07fef8a368487088492",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "9ae6c39acb2c25f9b4baf1de0ca1bb9de278e1437e018d6884e2266216823def",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "c2cc2aa53edfc7db9f1c4f7a2ed9a8a513662f2dfebb76490ea15c4aef89a2c7",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "df083f18d3bd0a1ea717ffd467adc7860ebd69602dbd3d47d08344ce01ca05ed",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "c153ebf6c37d91c1c5f703797d40eec87ee3a7ac06093355cbb337a7f77a8962",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "hair-vr127-mark-swept-quiff.gif",
+      "sha256": "a445619ddf4df0141fb03269dc792aab373bcd7a8d853ae16b019e9eb0164e4c",
+      "bytes": 1497796,
+      "dimensions": [
+        600,
+        680
+      ],
+      "durationMs": 3340,
+      "sourceSamples": 34,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "mark",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "9e2d8f72b047a17caeda148150dcaa6fcb30e710d9a31d656b13eeafe53f96ed",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1bc1c7e29d481559f4660a1b466c7065d139f351bf25d05e00c6dbf3edfcbd99",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "221835083e20a6bf7e464e9562a4fdfe372720ea6cefbe8dd3b7e274d6c96200",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "7f3c01dbb50834b34aac376566af40d8c0c4c666856ed930a096af2a7905739e",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "38baad3629c6c52ff6a8767cc6ededaa9148761f7acbf02b845d4a9dfb57a7eb",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "8f920b0c52075476ad30c4568d7baae8b88df9d3fc906ae114b468b393a505e4",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "249b67fa4ef3ca800b357df299b9409be88ae490bb7cfc22361aa36faee001e1",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "42fd9e07ddb298edd852d9df17a0f4882372e1316aaab07fef8a368487088492",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "9ae6c39acb2c25f9b4baf1de0ca1bb9de278e1437e018d6884e2266216823def",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "c2cc2aa53edfc7db9f1c4f7a2ed9a8a513662f2dfebb76490ea15c4aef89a2c7",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "df083f18d3bd0a1ea717ffd467adc7860ebd69602dbd3d47d08344ce01ca05ed",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "c153ebf6c37d91c1c5f703797d40eec87ee3a7ac06093355cbb337a7f77a8962",
+          "identity": "Mark v2.3",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "model-vr127-reference-structure.gif",
+      "sha256": "697ef6682d7f922639b9b87ff8cee37b8efab75dd852ca35c999a64063a23a18",
+      "bytes": 11601471,
+      "dimensions": [
+        640,
+        720
+      ],
+      "durationMs": 18370,
+      "sourceSamples": 187,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "reference-structure",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "5d36dcb41b019549b094df92a13540de78df161eeb90f2fc40a1a8004ebdb877",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "a87f57cda5591f79bf5fd414cc0e79efb720ba56f065ceaab097672a98918d99",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "eb763b896fece3371e1666423ea1fd72c5d511c10fd998eb788e31ecca9df4e5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "085f361f5a45529e5ebf96a0c1be81398bc642f8319962242f4a049d9b2cb75d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "4cd5bc2ed28e4b5d6b2b32c03af0704725ba4e7cb4acc4b5037e567075694084",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "f47a949e3bded7963aee41a4e6f624d7f69ba8d70f2bdcb316c7a76bc667920b",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "7cc6c6ce1ea278f622d6a10e2aa0a99fd657f09d48ef15e9b412863123354564",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "b3f2eff8a6bc2ba1426c22e6a47ba501f0dbd95489c05914c22652c730a18158",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "7caaf5930be18a711c8fc8b5fcbbdd8759359c440b77174e3440358fd417e822",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "075f7066ffc62b4121e3d5b2a50d9ce8001ecb0954301e75a78444e1d04ed38c",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "081981d5721b621c7c665be071cb555a08d83a6335e994917c9a7ce3c5e98d59",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "3b51ac5d377b53923ce02d7891ae6f72ad9b861c88de46147a55ca97b31c3355",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "model-vr127-reference-shell.gif",
+      "sha256": "9c926c01a11a68a16dab2cbab19fe44c900a3f24308cd00c01b5adc4e2b68953",
+      "bytes": 11957036,
+      "dimensions": [
+        640,
+        720
+      ],
+      "durationMs": 18370,
+      "sourceSamples": 187,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "reference-shell",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "77ff133d3f621a38839d1384847de7c3ae519cb2346023bb8ca44bb41b4775dd",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "f6c1b051415a9b08093c38038b4258127285a86047b6954a57b3e87e201b69a0",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "a7668b7c3cdc4b2f6303f77a048aed6aca171085227f837649a2a3b6ee7a95fe",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "8a7d86e0b4a06ef0a4506aed06fbab65414fac43391a36b6758a19d9c61a6339",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "4c54a2d1a7d5cf5a2391c643d77487c657ebbbf158063df34cd11c91b13bc803",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "d8b9b8332d36243ef6f4e3ec8d01234e366f6dc4f6c048f0c9827de7109c221e",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "91f13bfc0037890225c43e71efc222f891117db69bedace366e0d16ac169e57b",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "d0ba92cdc3c4c51f8c809782c3c35443614ea0b601e568d3fa0b4916bb5f3328",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "efcad40855d43344130b0dc64c0e9cdf2a24f27dd9415bb92f5d5a2d3a1e4d97",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "d7b868ac8a1d2063f9c226b0e77b549e8c366284eb05b2c57fe055c86281e5f2",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "2d14f42641f2851f598b7bde8fa14becfbe7cace217a52640c667da74680bc1f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "8d94584befd0bbeaaff6a97663c3eaf3910148e11e8ed5cfd929a26862839ec0",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "model-vr127-male-sharp.gif",
+      "sha256": "29c2060220ec8bdf695a41f7a3308cf417d06d8ed7f8f95bc811e1ebafea83ac",
+      "bytes": 11804332,
+      "dimensions": [
+        640,
+        720
+      ],
+      "durationMs": 18370,
+      "sourceSamples": 187,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "male-sharp",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "c3a4f3529e61a4ee73f21c0fe3555bd784e388fae30e066ffcf88b4a2b2b7697",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1b6fe5dad435d857cad25a460f230ec6fd05a4573d556b373fda3d4ef3dc332d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "8e4c4371630ecae8e33a4be692461fd7e2c3e3ec2006af9bf3b100e6d50bdecf",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "9e9576cc505d9d00f3df4c8e2402554d59187064b9c5a87d49e076f74f7ba11a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "b8b9c7bcffacfc7cb838a84e12717d9372a4fbf8a98d3e563ba2c6540b38cc67",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "dbf89abc366ea6642a9b3f1947d365f8f9f72c9df882f29bdaa3244628981943",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "1c5630b6241f9997793193589519af67c55382edcdfde9941ab9cab56d211eb1",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "6e1db8f95d7a497ec9f6791758a1ff70723de12c4baaf32d724c301d101f0bad",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "7910066ad00966ad432aa9e630637ed500d70032fdcc17a189128296153bd162",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "e09d6e6e9d73596310dba2dc7f6f2e0d318a05d346a7baadc2bd0d2196377701",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "763a155434510e7b2168c775b15340e00238e448734300d67d8ae804308a1206",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "e32fb2703a25a9ffc1336525801f79b17f1c0541a028c041f8fe1d10541378b0",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "hair-vr127-male-sharp-claire.gif",
+      "sha256": "63734b7f8355ecfdff8fccc10467b81324f69817bc1ded3e1bb32f409e104d6d",
+      "bytes": 2083260,
+      "dimensions": [
+        600,
+        680
+      ],
+      "durationMs": 3340,
+      "sourceSamples": 34,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "male-sharp",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "1e02dd80c0bfd8e8e49b095fd24205dfadc77e8de7fb775ab56eaffb3370c12e",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1b6fe5dad435d857cad25a460f230ec6fd05a4573d556b373fda3d4ef3dc332d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "8e4c4371630ecae8e33a4be692461fd7e2c3e3ec2006af9bf3b100e6d50bdecf",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "9e9576cc505d9d00f3df4c8e2402554d59187064b9c5a87d49e076f74f7ba11a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "b8b9c7bcffacfc7cb838a84e12717d9372a4fbf8a98d3e563ba2c6540b38cc67",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "dbf89abc366ea6642a9b3f1947d365f8f9f72c9df882f29bdaa3244628981943",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "1c5630b6241f9997793193589519af67c55382edcdfde9941ab9cab56d211eb1",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "6e1db8f95d7a497ec9f6791758a1ff70723de12c4baaf32d724c301d101f0bad",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "7910066ad00966ad432aa9e630637ed500d70032fdcc17a189128296153bd162",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "e09d6e6e9d73596310dba2dc7f6f2e0d318a05d346a7baadc2bd0d2196377701",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "763a155434510e7b2168c775b15340e00238e448734300d67d8ae804308a1206",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "e32fb2703a25a9ffc1336525801f79b17f1c0541a028c041f8fe1d10541378b0",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "hair-vr127-male-sharp-curls.gif",
+      "sha256": "d9dad32077917e59d978c57682ac1d00c33fa53230e6d823b8bea9b8b16da5b4",
+      "bytes": 2495495,
+      "dimensions": [
+        600,
+        680
+      ],
+      "durationMs": 3340,
+      "sourceSamples": 34,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "male-sharp",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "34a8434ef1e7dafd091ee83fcae032d16b71b7110a647d1c77a0c2f2b6f7a163",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "1b6fe5dad435d857cad25a460f230ec6fd05a4573d556b373fda3d4ef3dc332d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "8e4c4371630ecae8e33a4be692461fd7e2c3e3ec2006af9bf3b100e6d50bdecf",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "9e9576cc505d9d00f3df4c8e2402554d59187064b9c5a87d49e076f74f7ba11a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "b8b9c7bcffacfc7cb838a84e12717d9372a4fbf8a98d3e563ba2c6540b38cc67",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "dbf89abc366ea6642a9b3f1947d365f8f9f72c9df882f29bdaa3244628981943",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "1c5630b6241f9997793193589519af67c55382edcdfde9941ab9cab56d211eb1",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "6e1db8f95d7a497ec9f6791758a1ff70723de12c4baaf32d724c301d101f0bad",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "7910066ad00966ad432aa9e630637ed500d70032fdcc17a189128296153bd162",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "e09d6e6e9d73596310dba2dc7f6f2e0d318a05d346a7baadc2bd0d2196377701",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "763a155434510e7b2168c775b15340e00238e448734300d67d8ae804308a1206",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "e32fb2703a25a9ffc1336525801f79b17f1c0541a028c041f8fe1d10541378b0",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "model-vr127-akari.gif",
+      "sha256": "23fc540011fe391598836d62e64d61e3edc80f31e146dfedb6b4696afc92ab53",
+      "bytes": 5867308,
+      "dimensions": [
+        640,
+        720
+      ],
+      "durationMs": 18370,
+      "sourceSamples": 187,
+      "everySampleMatchesEncodedTimeline": true,
+      "model": "akari",
+      "kind": "sampled-production-renderer",
+      "parentSha256": "d885f0d4b26867ecece48b69969eba12496f9db0f666f3d70d2ad0f8cb1502cd",
+      "captureSourceSha256": {
+        "verona/engine.py": "5d98d108ed5721a2f89b214eb6a51ee18f11580fbe56bbc6dcbb98a7ab66c6ec",
+        "verona/variants.py": "5ad58a6b2aa4dac8998a22ba5b5fb8732cb8f0f342742255e2c126f04084d548",
+        "verona/appearance.py": "b51152162b28f02f2669a12b54ca8ee1ba90f8d5c8f5553694ec1929db010b98",
+        "verona/web/app.js": "f4ad3670e6fe431adbb0a6998de182ff24a3a6aa220e50bd18c820ef9cb78d92",
+        "verona/web/blinking.mjs": "c4273a60ac276b788025a90ee00a13d8da1eb708e31db360761fe314799cfeeb",
+        "verona/web/mpfb.js": "0636e6cf894dc8b9c2fbf46d6069714da83cc96e2d74d02cb797e8ff2078e231",
+        "verona/web/mpfb-renderer.mjs": "7eb54e713a42c92b44f3cd0a1b9d2351bb2e9bbf728ca17310596d4587b3650b",
+        "verona/web/presentations.mjs": "d28a8cd7e11537c230f6b5d1afd513611f35cb6bc111305f63504e06df858322",
+        "verona/web/hairstyles.mjs": "a0185752c03bb01af5843ab52b23bc6e95a963fca717b862952040372af5422b",
+        "verona/web/framing.mjs": "52e72e2064f79640891c85c7bbf5ee35134d700b469e10c381b2a9c454f74265",
+        "scripts/mpfb_motion_transfer.py": "7c56ba8904193692934b515a755eb0197bcab4a31d3946c68c5c81bb1085babb",
+        "scripts/model_gallery.py": "5f8dffe7498481a4ffbf0134b57968803800de8f2535892d2153ac173f3cb647",
+        "scripts/model_gallery.cjs": "41d02d022382707fadcfb307594063f078f6e9a2315b2f7fd09ccc07306b2fcd",
+        "scripts/milestone_showcase.cjs": "8e4e473d920bef4eb6bce26e61bd19d8f51644b366f67d33b936b8105f868e19",
+        "verona/web/hair-physics.mjs": "59515273e1c2e22d635f2e14a88fc15ae42fa9de3ce8ba96f4b59b8c6e162677",
+        "verona/web/eye-opacity.mjs": "385b8e4c81f8382c595d29a9d1ca40f0e764d621b8f1687df2b5c71f043c7512",
+        "verona/web/eyebrows.mjs": "0ab7c5449b295643d773287c22ee53fab7af354fc4c280a250c96193325bf62d",
+        "verona/web/anime-style.mjs": "432d4a9b43b734ec62ca54f87136f91785c2af13c961f5f3aa7d045251ad346e"
+      },
+      "parentEncoderSourceSha256": "df04a3fdeab4a395594bad9c3c2b64183bd25a50b89f6ee111df19d874a297e5",
+      "motionBaseCommit": "ae9487964b2791ee774a180b5a08f09a355d9698",
+      "voice": "Kokoro Bella",
+      "audioPcmSha256": "5a5c3876f1ed32fc4ed1048d09eec75d673ee4388ac067bb9619e89984e972c8",
+      "expressions": [
+        {
+          "name": "neutral",
+          "motionSha256": "51c3a9dd5873140ca1b816c9115f957798faf5ed13d20479686cc71ba357680c",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "happy",
+          "motionSha256": "c48439feb02ab26a0b2542b392c450aa2a20e828361e0226c7d050caae4ff42a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "sad",
+          "motionSha256": "fad5b7c33ecfbb8508bcf62c45f992ae9c67c06b4a92cc75a179bb1e2c23470f",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "surprised",
+          "motionSha256": "8b2638a3a393516bf7a7e64cb7a3ae99550eae025832eda63201d47239d17a99",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "angry",
+          "motionSha256": "8bf53050c7abef477cb0c9a3a72c5f8b2b6db4a5b95e2d94ade04783e3e8ce96",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "cheekiness",
+          "motionSha256": "5d9223aa1d9803a6c1c44f5c07889278c5aaaf8977efc31ac178443fd9cfe89b",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "disgust",
+          "motionSha256": "a6e91571679f0fca0a6d4d4cf429756c2539f16f9b5cfe9d667873a749ec36a5",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "fear",
+          "motionSha256": "3f97bac99bbaeb6b413281fc264d7c4d8687434229c977c3b3d5e7f5c5912b9d",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "grief",
+          "motionSha256": "55e488932b97829268db03f6784b907596ce0fd505ce3bac007525c43dd42a5a",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "outofbreath",
+          "motionSha256": "66ceed282309aea73845e5829350145b6c3974b355cc260baa0851445824d027",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        },
+        {
+          "name": "pain",
+          "motionSha256": "71aa1beaa917d77e5229d9364579de057cebd311316ac859b6bcffe0b38e7d03",
+          "identity": "Claire v2.3.1",
+          "effectiveGain": 4.0
+        }
+      ],
+      "syntheticText": "Explicit fixed synthetic greeting; hero uses its labelled fictional dialogue.",
+      "limits": "Silent sampled GIF authoring, not runtime FPS, listening or human accuracy/identity acceptance."
+    },
+    {
+      "file": "showcase-vr127-manager.gif",
+      "sha256": "e9776ad456bf4491cbb53d53eb37292226c5e20a89efd1b9e796c4326ea6aedb",
+      "bytes": 303160,
+      "dimensions": [
+        1040,
+        900
+      ],
+      "durationMs": 10000,
+      "sourceSamples": 4,
+      "everySampleMatchesEncodedTimeline": true,
+      "kind": "production-ui-fixture",
+      "sources": [
+        "manager-shared.png",
+        "manager-workspace.png",
+        "manager-controls.png",
+        "manager-appearance.png"
+      ],
+      "sourceSha256": {
+        "manager-shared.png": "bd1152b3a3de2a199956edb76012c7ee02b4bf567a159a8064ffc066ac7dbe5e",
+        "manager-workspace.png": "894fcff986e5b84dadc9882033e05c04f458196532cdaab21f3cd8728414f43f",
+        "manager-controls.png": "9a3c4193708ff4304e5eedd4895b81678d7c5d51fb82885ec6b46e02a47a4bb2",
+        "manager-appearance.png": "0376c16ab06443e50cb9525492549afddddf4346b22ee8a2464588a691c6baa4"
+      },
+      "limits": "Actual production UI/owned fixture. Illustrative head/metrics, not live-machine measurements. Native controls use capture-only mode, not the complete regression suite."
+    },
+    {
+      "file": "showcase-vr127-resources.gif",
+      "sha256": "c60c1f6a767ef325254e3cfda43d1885790254e2c213ec641f7d4bedfaa02ad1",
+      "bytes": 306084,
+      "dimensions": [
+        1040,
+        900
+      ],
+      "durationMs": 10000,
+      "sourceSamples": 4,
+      "everySampleMatchesEncodedTimeline": true,
+      "kind": "production-ui-fixture",
+      "sources": [
+        "manager-performance.png",
+        "manager-performance-details.png",
+        "manager-performance-expanded.png",
+        "manager-performance-expanded-360.png"
+      ],
+      "sourceSha256": {
+        "manager-performance.png": "1ebb5d6780df234a7a12f6670f839de64a59dddced802bd4c074cce922061013",
+        "manager-performance-details.png": "91892be6b442a9683f518dce1984124da71c6091ca5440d436ee8bc54f90af14",
+        "manager-performance-expanded.png": "b13fc58c277780bc9a4ae2fd3cb4441b9c84bd694c72ba05054ef3275b453ed7",
+        "manager-performance-expanded-360.png": "d3d4f0a6315aedcb6fd898b7263a10f8df40060526619e1095a717300d7ed8e8"
+      },
+      "limits": "Actual production UI/owned fixture. Illustrative head/metrics, not live-machine measurements. Native controls use capture-only mode, not the complete regression suite."
+    },
+    {
+      "file": "showcase-vr127-controls.gif",
+      "sha256": "abc92d50916c69dbdb81e23d323eb7873dd90d58822558c11d92227c6abba59c",
+      "bytes": 208748,
+      "dimensions": [
+        800,
+        620
+      ],
+      "durationMs": 7500,
+      "sourceSamples": 3,
+      "everySampleMatchesEncodedTimeline": true,
+      "kind": "production-ui-fixture",
+      "sources": [
+        "controls.png",
+        "controls-opacity-25.png",
+        "controls-opacity-100.png"
+      ],
+      "sourceSha256": {
+        "controls.png": "d76f6a7717bd28f539bb043d10a0f8c5c947ea67cdef79b1d42c491b34af8afe",
+        "controls-opacity-25.png": "4fd8511a300f7c4cb1b3f2e9db3d8b78bf808234380b8ac6403eea3d55219167",
+        "controls-opacity-100.png": "8047d35126d54b1f329018fc56f5052ddf27387365534dada3e0b50eb0f9f7e4"
+      },
+      "limits": "Actual production UI/owned fixture. Illustrative head/metrics, not live-machine measurements. Native controls use capture-only mode, not the complete regression suite."
+    }
+  ],
+  "totalBytes": 147323230,
+  "review": {
+    "date": "2026-12-07",
+    "scope": "Assistant inspected four representative contact sheets covering all 19 assets, the corrected full-size Surface sample, and wide/narrow actual-GFM screenshots. Not manual inspection of every animation frame or human acceptance.",
+    "observations": "Front-facing hero retains red mechanical eyes and cyan phrase captions; Surface/hairstyle colors survive conversion; seven production shapes, four hair designs, shared feature tours and clearly labelled UI fixtures are visible.",
+    "heroFirstFrameRedPixels": 573,
+    "readme": {
+      "images": 20,
+      "gifs": 19,
+      "widths": [1200, 768, 390],
+      "halfWidthPairs": 8,
+      "fullWidthSolosInsideDisclosure": 2,
+      "heroFirst": true,
+      "oneInitiallyClosedDisclosure": true,
+      "naturalAspects": true,
+      "overflow": false,
+      "borders": false,
+      "pageErrors": 0,
+      "externalRequests": 0,
+      "limits": "Actual GFM with retained public GitHub CSS in an owned local Edge fixture, not signed-in GitHub chrome."
+    }
+  },
+  "scope": "Fresh current production renderer and explicitly labelled production-UI fixtures.",
+  "limits": "Silent sampled GIFs, not runtime FPS, audio, word-aligned captions, human likeness/listening/phonetic acceptance or proof of nonvisual OS/lifecycle behavior."
+}

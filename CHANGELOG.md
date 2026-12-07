@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## v1.2.0 - Milestone 2 (7 December 2026)
+
+- Refresh the complete current seven-model/four-hairstyle gallery and add
+  explicit feature showcases, current production Akari and dated provenance.
+- Integrate Kokoro-only exclusive voices, readable chat attribution, sparse
+  FIFO profiles and protected membership-preserving maintenance.
+- Add glass native controls, brows/independent glow, controls-only errors,
+  top-of-panel Close and context-authoritative facial-expression guidance.
+- Add conservative native cropping, the corrected compact dotted grip and
+  actual default Windows all-desktops pinning with manual-unpin respect.
+- Replace hidden resource trends with eight always-visible expandable graphs
+  per head, Manager and Overall, with bounded identity-aware histories.
+- Add stateless65.6millioncoined names and reversible bounded hair physics.
+  Matched warm-head measurements remain scoped observations, not a speedup.
+- Keep Spotify-only overlap-safe ducking, generation watchdog/queue capacity
+  and explicit cancellation while removing playback-duration policy cutoffs.
+- Deep-update the operating guide, milestone engineering chapter and dated
+  journal without rewriting historical release notes or frozen books.
+  [Release scope and limits](docs/releases/v1.2.0.md).
+
 - Add a manually dispatched, owner/main-only source-release workflow. Package
   exact canonical Git bytes, stage a new draft and verify downloaded assets
   before publication. Refuse existing tags/releases and blind mutation replay.

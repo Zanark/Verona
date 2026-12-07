@@ -199,6 +199,22 @@ app.whenReady().then(async () => {
     return image;
   };
   const image = await capture("controls.png");
+  if(process.argv.includes("--showcase-only")){
+    for(const value of [25,100]){
+      await read(`document.getElementById("opacity").value="${value}";
+        document.getElementById("opacity").dispatchEvent(new Event("change"))`);
+      await waitFor(()=>head.webContents.executeJavaScript(
+        `document.getElementById("head-opacity").value==="${value}"`));
+      await waitFor(()=>read('!document.getElementById("pin").disabled'));
+      await capture(`controls-opacity-${value}.png`);
+    }
+    report.captureOnly=true;
+    report.limits="Current production popup/IPC captures only; remaining alpha, focus, accessibility and closure regression cases were not run in this mode.";
+    if(!head.isDestroyed())head.destroy();
+    await new Promise(resolve=>server.close(resolve));server=null;
+    await fs.writeFile(path.join(output,"menu-report.json"),JSON.stringify(report,null,2));
+    app.quit();return;
+  }
   const pixels = image.toBitmap();
   const glassSample = await read(`(()=>{const r=document.querySelector(".glass").getBoundingClientRect();
     return {x:r.left+8,y:r.top+r.height/2,width:innerWidth}})()`);

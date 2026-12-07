@@ -1,5 +1,11 @@
 # 10 - A transparent desktop without a second speech system
 
+**Milestone 2 (7 December 2026):** [chapter12](12-second-milestone.md)
+connects the current ownership, native-window, resource and bounded-dynamics
+mechanisms. [Fresh feature captures](../../README.md) illustrate actual
+production draws and clearly labelled UI fixtures; they do not prove OS
+pinning, live machine measurements or lifecycle recovery.
+
 **Current voice policy (vr-105):** [chapter07](07-hazel-claire-and-performance.md#kokoro-only-speech-and-exclusive-voice-ownership-vr-105)
 supersedes older Windows/optional-Kokoro and manual-collision descriptions.
 Only Kokoro is active; physical heads hold exclusive style locks. Native

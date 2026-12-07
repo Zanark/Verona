@@ -6,13 +6,82 @@ installed English voices and explicit expression controls. Accurate human
 articulation is the goal, **not an established result**. Recording import and a
 voiced personal assistant remain future work.
 
-**Current source release / v1.1.0:** [release notes](releases/v1.1.0.md) describe
-named selection, timed choice and shared speech. The immutable
+**Milestone 2 / 7 December 2026 / v1.2.0:** [release notes](releases/v1.2.0.md)
+describe the current source scope. [Milestone architecture](chapters/12-second-milestone.md)
+connects sharing, voice ownership, native windows and resource measurement.
+The earlier [v1.1.0](releases/v1.1.0.md) introduced named selection and shared
+speech. The immutable
 [first public release / v1.0.0](releases/v1.0.0.md) records its historical cutoff.
 Its notes identify
 the source distribution, current gallery, setup and qualification limits.
 The downloadable source ZIP is not a prepared environment or executable installer.
 Earlier prototype/engineering releases remain available unchanged.
+
+## Current choices and safe defaults
+
+Seven choices are available: Aster (`claire`), Rowan (`mpfb`), Kestrel (`mark`),
+Vale (`reference-structure`), Linden (`reference-shell`), Onyx (`male-sharp`)
+and Akari (`akari`). Use IDs with the CLI. Mark owns its actual network/PCA;
+the other shapes use Claire motion. Akari now loads the authored anime sculpt
+in the shared production player, with attached lashes/brows, teal optics,
+violet layered bob and toon shading. It is not Japanese-language speech or
+a separately trained neural identity. Supplied-GLB studies are not choices.
+
+All share four presentations and the applicable hair, framing, XYZ, cursor,
+blink, brow/color and glow controls. Akari starts shaded with her bob visible;
+Mark starts with visible textured curls fade. Other defaults and existing
+heads are unchanged. `claire` means Akari layered bob only on Akari and
+original Claire waves elsewhere. Spiral curls and swept quiff fade remain
+shared options. Retired quiff/side-part IDs fail rather than aliasing a new cut.
+
+**Hair physics** enables bounded secondary sway, with stiffer short cuts and
+fixed stubble. It starts enabled without changing whether hair is visible.
+Disable it for static hair. It settles without a permanent animation loop,
+resets across hiding/sleep/resource discontinuities and does not simulate
+strand collision, wind or contact with the face.
+[Measured workload and limitations](chapters/10-desktop-overlay-and-gaze.md#measured-cost-not-a-promise)
+are more useful than a universal CPU/RAM estimate.
+
+New automatic names draw uniformly from65.6millionpronounceable coined names.
+Current descriptors, live children and retired names are excluded
+case-insensitively without maintaining a generated-name history. Old names
+stay unchanged; historical uniqueness is probabilistic, not perpetual.
+
+## Performance consumption: read the overview first
+
+Open **Performance consumption** in the Manager. Overall, Manager and each
+head show eight graphs together; click or keyboard-activate any chart to open
+its expanded live history. Escape/Close returns focus to the same chart.
+Open a head card for its still and process-level details.
+
+| Metric | Meaning and important limit |
+| --- | --- |
+| CPU | Whole-machine-normalized usage, not percent of one core; the first baseline is unavailable. |
+| Resident RAM | Summed owned-process working sets; shared physical pages may be counted repeatedly. |
+| Private commit | Process-private committed address space, not currently resident RAM. |
+| Read/write | Process I/O including pipes/devices, not physical-disk utilization. |
+| Threads/handles/processes | Attributed owned-process counts, not a leak diagnosis by themselves. |
+
+Overall deduplicates verified PID/creation identities. Ordinary shared-browser
+tabs and GPU/VRAM are excluded. The view requests samples only while open,
+shares a two-second backend cache and retains at most60page-memory samples per
+group. Missing readings/gaps are visible; there is no invented history before
+opening the view. A head still comes from its owned render surface, never
+the desktop. Browser close/reload loses this temporary graph history.
+
+## Compact windows and Windows desktops
+
+Managed native bounds preserve face pixels/projection while reducing unused
+window space and reserving allowed turns, idle motion, cosmetics and hair sway.
+Some empty margin is necessary; the crop is conservative, not the smallest
+possible rectangle for every frame.
+
+The collapsed53x32glass capsule has a13x30dotted native drag target beside
+the separate38x30sliders button. Drag dots to move the head; click sliders for
+controls. New owned Windows windows default to **Show this window on all
+desktops** independently of **Always on top**. Manual unpin is respected and
+new controls inherit the parent's state. An unsupported shell interface is
+an explicit controls diagnostic, not silent success or automatic retry.
 
 ## Compact head controls
 
