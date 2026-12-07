@@ -14,6 +14,24 @@ first-public-release designation and all frozen book editions keep their
 original meanings. This continuation is new manuscript source, not a secretly
 replaced PDF.
 
+**Publication evidence:** [v1.2.1](https://github.com/Zanark/Verona/releases/tag/v1.2.1)
+actually published on7December at20:13:25Asia/Kolkata.
+[Run47844981313](https://github.com/Zanark/Verona/actions/runs/47844981313)
+succeeded at`16860c0e624829fa25ea7d9a742b7ad7028936fb`.
+Separate workstation downloads matched all three asset hashes and exact
+tag/latest identity. The642,327,696byte source ZIP has SHA-256
+`5755e8e2c823603e11cb3e63deba59af4092726298b922b76a87ffbcb6a92d23`.
+This is a post-publication record; the release tag remains at its packaged
+source, not this later journal commit.
+
+Issue126 and its original Project15 item are verified Done; the actual
+Milestone2 is closed with its date and corrected release evidence.
+The owner's requested celebration is published on the owned MeshBoard with
+the complete reviewed product GIF. Separate professional BookMaker-thread
+comments preserve the palette and hosted-publication lessons. Fresh happy
+Verona narration completed through the unchanged shared head; this is playback
+completion, not evidence that the owner heard it.
+
 ### A local protocol test did not prove draft visibility
 
 The first exact-source commit was7eabc68ca9c6139fa99e8957b51e0fcb381f2acd.

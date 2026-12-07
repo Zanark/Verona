@@ -2,8 +2,8 @@ ID: vr-127
 GitHub issue: https://github.com/Zanark/Verona/issues/126
 Project item: PVTI_lAHOAe2wCs4BsFbFzhPLMq4
 Title: Second milestone: current feature gallery, engineering documentation and verified source release
-Status: IN_PROGRESS
-Milestone: Milestone 2 - 7 December 2026 (Asia/Kolkata); proposed source version v1.2.1.
+Status: DONE
+Milestone: Milestone 2 - 7 December 2026 (Asia/Kolkata); published source version v1.2.1.
 Dependencies: vr-52 first milestone; vr-109 manual source release; vr-119 selectable Akari; vr-125 resource graphs; vr-126 hair physics.
 
 Purpose:
@@ -47,11 +47,17 @@ its separate full-suite thumb-alpha failure is retained, not weakened.
 15 source-release tests and four optional-Pillow media regressions pass.
 Changed JS syntax and whitespace checks pass. Chapter12, operating guide,
 living book/navigation, journal, ledger and dated version notes updated.
-Publication and exact release/tag/run identity remain pending.
+Published/latest: https://github.com/Zanark/Verona/releases/tag/v1.2.1.
+Source16860c0e624829fa25ea7d9a742b7ad7028936fb; run47844981313 succeeded.
+Published7December20:13:25Asia/Kolkata. Independent workstation downloads
+verify all three assets, manifest/checksums and exact tag/latest identity.
+ZIP642,327,696bytes; SHA256
+5755e8e2c823603e11cb3e63deba59af4092726298b922b76a87ffbcb6a92d23.
 Initial v1.2.0 run47843413429 stopped after uploading all three assets when
 draft-by-tag metadata lookup returned404. Retained tag/draft472425863/assets
 unchanged. Corrected publisher reads its created draft by ID; a fresh version
-v1.2.1 is prepared instead of replaying/adopting the partial publication.
+v1.2.1 is separately published instead of replaying/adopting the partial
+publication; prior draft/tag/body/assets independently verified unchanged.
 
 Completion log:
 2026-12-07: Owner explicitly authorizes refreshed showcases, extensive
@@ -60,3 +66,12 @@ Latest existing stable release independently verified as v1.1.0.
 2026-12-07: Completed isolated captures, caught/repaired thin red-optics
 palette loss and incorrect Surface color state, retained failed receipts,
 reviewed final media/layout and documented fixture/measurement boundaries.
+2026-12-07: Showcase7eabc68 and corrected publisher16860c0 committed/pushed
+as verified Zanark. Distinct v1.2.1 run47844981313 publishes successfully;
+independent download/hash, exact source/tag/latest and retained-draft checks
+pass. No historical tag/assets or frozen edition changed.
+2026-12-07: Requested owned MeshBoard celebration and two substantive
+BookMaker-thread lessons published; complete immutable product GIF attached.
+Fresh happy Verona milestone narration completed through the preserved head.
+2026-12-07: Issue126 and its original Project15 item independently verified
+Done; actual Milestone2 closed with the dated v1.2.1 publication evidence.

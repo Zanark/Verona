@@ -23,6 +23,10 @@ First hosted attempt:7eabc68/run47843413429 left complete unpublished v1.2.0
 draft472425863 after a draft-by-tag404. Preserve all partial resources.
 Correct the publisher to retain creation's numeric release ID, model draft
 tag404 in tests, and prepare distinct v1.2.1 rather than replaying that run.
+Verified publication: v1.2.1/source16860c0/run47844981313 succeeds;
+independent workstation downloads match all3assets and exact tag/latest.
+Published7December20:13:25Asia/Kolkata. Previous draft/tag/body/assets
+verified unchanged; publication records follow without moving the release tag.
 Limits: synthetic public-safe speech, silent sampled GIFs, illustrative UI
 metrics, no desktop/device capture, installer, Japanese speech, phonetic/
 likeness/listening acceptance or legacy-chat wake-up claim.
