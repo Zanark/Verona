@@ -194,11 +194,19 @@ def publish(output):
     if (created_tag["ref"] != f"refs/tags/{tag}" or created_tag["object"]["type"] != "commit"
             or created_tag["object"]["sha"] != commit):
         raise RuntimeError("New tag identity needs inspection; no release was attempted.")
-    command("gh", "release", "create", tag, "--repo", REPOSITORY, "--target", commit, "--draft",
-            "--verify-tag", "--title", f"Verona {tag}", "--notes-file", str(notes_path),
+    created_release = api(f"repos/{REPOSITORY}/releases", "--method", "POST",
+                          "-f", f"tag_name={tag}", "-f", f"target_commitish={commit}",
+                          "-f", f"name=Verona {tag}", "-f", f"body={notes}",
+                          "-F", "draft=true", "-F", "prerelease=false")
+    if (type(created_release.get("id")) is not int or created_release["id"] <= 0
+            or created_release["tag_name"] != tag or not created_release["draft"]
+            or created_release["target_commitish"] != commit):
+        raise RuntimeError("New draft identity needs inspection; no asset upload was attempted.")
+    command("gh", "release", "upload", tag, "--repo", REPOSITORY,
             *(str(output / "assets" / name) for name in hashes))
-    release = api(f"repos/{REPOSITORY}/releases/tags/{tag}")
-    if (release["tag_name"] != tag or release["target_commitish"] != commit
+    release = api(f"repos/{REPOSITORY}/releases/{created_release['id']}")
+    if (release["id"] != created_release["id"] or release["tag_name"] != tag
+            or release["target_commitish"] != commit
             or not release["draft"] or release["prerelease"]
             or release["body"].replace("\r\n", "\n").strip() != notes.strip()
             or {asset["name"] for asset in release["assets"]} != set(hashes)

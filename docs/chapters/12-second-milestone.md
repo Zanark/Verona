@@ -1,6 +1,6 @@
 # 12 - Milestone 2: a shared face with an accountable desktop
 
-**Milestone date: 7 December 2026 (Asia/Kolkata). Source version: v1.2.0.**
+**Milestone date: 7 December 2026 (Asia/Kolkata). Source version: v1.2.1.**
 The first functional milestone remains [v0.1.0](../releases/v0.1.0.md).
 The later first-public-release designation, v1.0.0, is not a renumbering of
 that milestone. This chapter explains the second functional milestone, not
@@ -218,3 +218,9 @@ editions are excluded. Existing tags/assets and frozen editions remain exact.
 
 The milestone is a source/product capability boundary, not a turnkey installer,
 stable API promise, clean-machine qualification or accepted human articulation.
+
+The first v1.2.0 publication attempt exposed a boundary hidden by the local
+API fixture: a draft was not available at the published-tag lookup endpoint.
+Its complete draft/tag/assets remain untouched. The distinct v1.2.1 publisher
+retains draft creation's numeric ID before verification; no automatic recovery
+or mutation retry was added. The journal preserves that failure and correction.

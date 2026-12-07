@@ -6,7 +6,7 @@ installed English voices and explicit expression controls. Accurate human
 articulation is the goal, **not an established result**. Recording import and a
 voiced personal assistant remain future work.
 
-**Milestone 2 / 7 December 2026 / v1.2.0:** [release notes](releases/v1.2.0.md)
+**Milestone 2 / 7 December 2026 / v1.2.1:** [release notes](releases/v1.2.1.md)
 describe the current source scope. [Milestone architecture](chapters/12-second-milestone.md)
 connects sharing, voice ownership, native windows and resource measurement.
 The earlier [v1.1.0](releases/v1.1.0.md) introduced named selection and shared

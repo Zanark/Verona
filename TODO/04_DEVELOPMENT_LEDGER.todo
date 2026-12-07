@@ -19,6 +19,10 @@ alpha assertion. Existing image Python/offscreen Manager resolve authoring;
 explicit native capture-only mode does not imply the remaining suite passed.
 Delivery: source/release publication is independently tracked by vr127; local
 media/document completion alone never establishes tag, upload or publication.
+First hosted attempt:7eabc68/run47843413429 left complete unpublished v1.2.0
+draft472425863 after a draft-by-tag404. Preserve all partial resources.
+Correct the publisher to retain creation's numeric release ID, model draft
+tag404 in tests, and prepare distinct v1.2.1 rather than replaying that run.
 Limits: synthetic public-safe speech, silent sampled GIFs, illustrative UI
 metrics, no desktop/device capture, installer, Japanese speech, phonetic/
 likeness/listening acceptance or legacy-chat wake-up claim.

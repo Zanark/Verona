@@ -3,7 +3,7 @@ GitHub issue: https://github.com/Zanark/Verona/issues/126
 Project item: PVTI_lAHOAe2wCs4BsFbFzhPLMq4
 Title: Second milestone: current feature gallery, engineering documentation and verified source release
 Status: IN_PROGRESS
-Milestone: Milestone 2 - 7 December 2026 (Asia/Kolkata); proposed source version v1.2.0.
+Milestone: Milestone 2 - 7 December 2026 (Asia/Kolkata); proposed source version v1.2.1.
 Dependencies: vr-52 first milestone; vr-109 manual source release; vr-119 selectable Akari; vr-125 resource graphs; vr-126 hair physics.
 
 Purpose:
@@ -48,6 +48,10 @@ its separate full-suite thumb-alpha failure is retained, not weakened.
 Changed JS syntax and whitespace checks pass. Chapter12, operating guide,
 living book/navigation, journal, ledger and dated version notes updated.
 Publication and exact release/tag/run identity remain pending.
+Initial v1.2.0 run47843413429 stopped after uploading all three assets when
+draft-by-tag metadata lookup returned404. Retained tag/draft472425863/assets
+unchanged. Corrected publisher reads its created draft by ID; a fresh version
+v1.2.1 is prepared instead of replaying/adopting the partial publication.
 
 Completion log:
 2026-12-07: Owner explicitly authorizes refreshed showcases, extensive

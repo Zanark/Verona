@@ -1,12 +1,12 @@
 # Verona engineering book
 
-**Milestone 2 - 7 December 2026 / v1.2.0:** start with
+**Milestone 2 - 7 December 2026 / v1.2.1:** start with
 [chapter12](chapters/12-second-milestone.md), the current system-level account:
 shared FIFO and ownership, seven shapes/two neural identities, Kokoro-only
 styles, profile snapshots, native projection/pinning, accountable telemetry,
 bounded spring dynamics and transactional recovery. It connects the mechanisms
 rather than treating this as a list of unrelated controls.
-[Release scope](releases/v1.2.0.md) and [operating guide](prototype-guide.md)
+[Release scope](releases/v1.2.1.md) and [operating guide](prototype-guide.md)
 separate implementation, measured qualification, source distribution and
 unresolved human/legacy-host acceptance. The living journal continues;
 historical entries and frozen PDF editions retain their original cutoffs.

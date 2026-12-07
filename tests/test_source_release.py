@@ -119,8 +119,6 @@ class SourceReleaseTests(unittest.TestCase):
         def fake_command(*args, **kwargs):
             nonlocal published
             commands.append(args)
-            if args[:3] == ("gh", "release", "create") and fail_create:
-                raise subprocess.CalledProcessError(1, args)
             if args[:3] == ("gh", "release", "download"):
                 for source in (self.output / "assets").iterdir():
                     shutil.copyfile(source, self.output / "download" / source.name)
@@ -143,7 +141,11 @@ class SourceReleaseTests(unittest.TestCase):
                 if fail_tag:
                     raise subprocess.CalledProcessError(1, ["gh", "api", endpoint])
                 return {"ref": "refs/tags/v1.2.0", "object": {"type": "commit", "sha": self.sha}}
-            if endpoint.endswith("/releases/tags/v1.2.0"):
+            if endpoint.endswith("/releases") and fail_create:
+                raise subprocess.CalledProcessError(1, ["gh", "api", endpoint])
+            if endpoint.endswith(("/releases", "/releases/42", "/releases/tags/v1.2.0")):
+                if endpoint.endswith("/releases/tags/v1.2.0") and not published:
+                    raise subprocess.CalledProcessError(1, ["gh", "api", endpoint], stderr="HTTP 404")
                 return {
                     "id": 42, "tag_name": "v1.2.0", "target_commitish": self.sha,
                     "draft": not published, "prerelease": False, "published_at": "fixture" if published else None,
@@ -167,15 +169,17 @@ class SourceReleaseTests(unittest.TestCase):
         return commands, api
 
     def test_only_a_verified_draft_is_published_and_receipted(self):
-        commands, _ = self.publisher()
+        commands, api = self.publisher()
         receipt = release.publish(self.output)
         self.assertTrue(receipt["published"])
         self.assertEqual(receipt["sourceCommit"], self.sha)
         self.assertEqual(json.loads((self.output / "delivery.json").read_text(encoding="utf-8")), receipt)
-        mutations = [args[2] for args in commands if args[2] in {"create", "edit"}]
-        self.assertEqual(mutations, ["create", "edit"])
-        self.assertIn("--draft", next(args for args in commands if args[2] == "create"))
-        self.assertIn("--verify-tag", next(args for args in commands if args[2] == "create"))
+        mutations = [args[2] for args in commands if args[2] in {"upload", "edit"}]
+        self.assertEqual(mutations, ["upload", "edit"])
+        creates = [call for call in api.call_args_list if call.args[0].endswith("/releases")]
+        self.assertEqual(len(creates), 1)
+        self.assertIn("draft=true", creates[0].args)
+        self.assertTrue(any(call.args[0].endswith("/releases/42") for call in api.call_args_list))
 
     def test_collision_and_nonincreasing_version_never_mutate(self):
         commands, _ = self.publisher(collision="release")
@@ -200,15 +204,16 @@ class SourceReleaseTests(unittest.TestCase):
         commands, _ = self.publisher(corrupt_download=True)
         with self.assertRaisesRegex(RuntimeError, "Downloaded assets"):
             release.publish(self.output)
-        self.assertEqual(sum(args[2] == "create" for args in commands), 1)
+        self.assertEqual(sum(args[2] == "upload" for args in commands), 1)
         self.assertFalse(any(args[2] == "edit" for args in commands))
         self.assertFalse((self.output / "delivery.json").exists())
 
     def test_uncertain_create_is_not_replayed_or_published(self):
-        commands, _ = self.publisher(fail_create=True)
+        commands, api = self.publisher(fail_create=True)
         with self.assertRaises(subprocess.CalledProcessError):
             release.publish(self.output)
-        self.assertEqual(sum(args[2] == "create" for args in commands), 1)
+        self.assertEqual(sum(call.args[0].endswith("/releases") for call in api.call_args_list), 1)
+        self.assertFalse(any(args[2] == "upload" for args in commands))
         self.assertFalse(any(args[2] == "edit" for args in commands))
 
     def test_uncertain_tag_creation_stops_before_draft_creation(self):
@@ -222,7 +227,7 @@ class SourceReleaseTests(unittest.TestCase):
         commands, _ = self.publisher(moved_tag=True)
         with self.assertRaisesRegex(RuntimeError, "Tag changed"):
             release.publish(self.output)
-        self.assertTrue(any(args[2] == "create" for args in commands))
+        self.assertTrue(any(args[2] == "upload" for args in commands))
         self.assertFalse(any(args[2] == "edit" for args in commands))
 
     def test_wrong_actor_or_ref_cannot_reach_the_api(self):

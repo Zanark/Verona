@@ -14,8 +14,8 @@
 
 # Verona
 
-**[v1.2.0 - Milestone 2](https://github.com/Zanark/Verona/releases/tag/v1.2.0)** · **7 December 2026** (Asia/Kolkata). Windows-local source release.
-[Release notes](docs/releases/v1.2.0.md) · [Milestone architecture](docs/chapters/12-second-milestone.md) · [First public release](https://github.com/Zanark/Verona/releases/tag/v1.0.0)
+**[v1.2.1 - Milestone 2](https://github.com/Zanark/Verona/releases/tag/v1.2.1)** · **7 December 2026** (Asia/Kolkata). Windows-local source release.
+[Release notes](docs/releases/v1.2.1.md) · [Milestone architecture](docs/chapters/12-second-milestone.md) · [First public release](https://github.com/Zanark/Verona/releases/tag/v1.0.0)
 
 [Maintainer: manually create a verified source release](docs/releases/README.md).
 Pushing code alone does not publish one.

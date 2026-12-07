@@ -8,10 +8,33 @@ claim that those editions include later work. Newest entry first.
 ## 2026-12-07 - Milestone 2: the showcase catches up with the product (vr-127)
 
 **Second functional milestone: 7 December 2026, Asia/Kolkata; source version
-v1.2.0.** The first functional milestone remains v0.1.0. The v1.0.0
+v1.2.1 (original v1.2.0 attempt retained unpublished).** The first functional
+milestone remains v0.1.0. The v1.0.0
 first-public-release designation and all frozen book editions keep their
 original meanings. This continuation is new manuscript source, not a secretly
 replaced PDF.
+
+### A local protocol test did not prove draft visibility
+
+The first exact-source commit was7eabc68ca9c6139fa99e8957b51e0fcb381f2acd.
+Its once-dispatched release run47843413429 successfully built canonical
+assets, created v1.2.0's tag/draft472425863 and uploaded all three files.
+The next metadata read, `/releases/tags/v1.2.0`, returned404 while the release
+was still a draft. Read-only inspection confirmed all uploads and unpublished
+state. The tests had incorrectly modelled that endpoint as returning a draft.
+
+That is a real hosted-boundary failure, not a missing release disguised as
+success. The existing tag/draft/assets are preserved. Rather than replaying
+the failed operation or adopting its partial resources, the corrected source
+prepares a fresh v1.2.1. Draft creation now returns the numeric ID directly;
+subsequent staging verification reads that exact ID. Uploads still have no
+overwrite flag, every asset must download/hash-match, and only then can one
+new draft publish. The15focused tests now make an unpublished by-tag read
+return404 while ID reads work.
+
+The correction is to identity at a state boundary, not a retry loop or a
+general draft-recovery feature. Final publication/run/source identity is
+recorded separately after it actually succeeds.
 
 The owner's request joined three obligations that are easy to confuse:
 refresh what people can see, explain what the system actually owns, and

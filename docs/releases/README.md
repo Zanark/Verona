@@ -53,6 +53,8 @@ fetch models, rerun neural/media qualification or claim human acceptance.
 repository visibility, version order and absence of the requested tag/release.
 It exclusively creates a new tag at that exact commit, then creates **one new
 draft**, uploads all three assets, checks metadata and
+reads the draft by its creation response's numeric ID rather than relying on
+the published-release-by-tag endpoint. It then
 downloads every asset into a fresh directory. Only matching hashes permit
 publishing that same draft as latest after rechecking the tag. It then verifies release identity,
 unchanged asset metadata/body, published status, exact tag SHA and latest link.

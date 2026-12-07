@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-## v1.2.0 - Milestone 2 (7 December 2026)
+## v1.2.1 - Milestone 2 (7 December 2026)
+
+- Preserve the unpublished v1.2.0 tag/draft/assets after the first hosted run
+  failed at its draft-by-tag lookup. Create a fresh version; identify its draft
+  by the creation response's numeric ID before download verification/publication.
 
 - Refresh the complete current seven-model/four-hairstyle gallery and add
   explicit feature showcases, current production Akari and dated provenance.
@@ -20,7 +24,7 @@
   and explicit cancellation while removing playback-duration policy cutoffs.
 - Deep-update the operating guide, milestone engineering chapter and dated
   journal without rewriting historical release notes or frozen books.
-  [Release scope and limits](docs/releases/v1.2.0.md).
+  [Release scope and limits](docs/releases/v1.2.1.md).
 
 - Add a manually dispatched, owner/main-only source-release workflow. Package
   exact canonical Git bytes, stage a new draft and verify downloaded assets
