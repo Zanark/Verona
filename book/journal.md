@@ -5,6 +5,68 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-07 - See the graphs before opening details (vr-125)
+
+The owner rejected hidden tiny trends, using Task Manager as a direction for
+an at-a-glance dashboard. Eight metric graphs now sit outside process
+disclosures for each resource, with current values, grid, labelled adaptive
+axes, filled series and click/keyboard expansion. Low whole-machine CPU needs
+a readable axis, not a permanent0-100%line that looks flat.
+
+Timestamp-keyed page-memory histories add only measured RAM/I/O/count readings
+to the existing backend CPU/private samples. Sixty points per group, real-time
+gaps and no invented backfill keep the design bounded and honest. One HTML
+dialog reuses the same live series and stale state, preserves close/return
+focus across polling and keeps mobile axes readable.
+
+The grip request changed too: one fifth of the unactivated64pxcandidate means
+13pxrounded, keeping its30pxheight and the separate38x30settings action.
+The53x32capsule and matching native minimum reserve supersede that candidate;
+qualification does not imply the owner approved the earlier large target.
+
+One maintenance obstacle was substantive rather than cosmetic: a retained
+exited external descriptor blocked the all-owned refresh inventory gate.
+Reverify only proven exited external owners, retain and report their records,
+and recheck identity/exit before successor launch. Live or uncertain owners
+still block. Candidate qualification includes269Python cases, actual native
+pixel/pin checks and expanded/narrow Electron fixture views; publication and
+live activation remain separately evidenced.
+The guarded refresh subsequently completed: the same current head, voice,
+colors, policies, controls and one membership/profile were restored centrally.
+Fresh speech/catch-up completed, actual served source matched the qualified
+allowlist, and live graph expansion/native shell pin readback were verified.
+Existing operator tabs were not force-reloaded. The retained exited external
+record remains unavailable; it was neither removed nor resurrected.
+
+## 2026-12-07 - Preserve projection, reduce empty space (vr-123/124)
+
+The owner's window capture exposed the difference between face size and
+transparent window size. Keep the virtual camera and inverse cursor mapping,
+then crop the physical native window using bounded selected-geometry and
+speech/cosmetic/rotation envelopes. A single whole-head interval box reserved
+too much space; 512 local cells and bounded angular subdivisions reduce that
+slack without pretending sampled poses are a proof. Two coordinate-extrema
+arrays replace any need to retain all speech frames on the CPU.
+
+The owner also found the drag ridge too small. The initial104x32candidate
+reserved a64x30dotted native drag area and separate38x30sliders action.
+Before activation, the later vr125correction reduced only the grip to13px.
+Affordance, actual hit target and viewport reservation must change together.
+
+Windows all-desktops visibility is not Electron's cross-workspace API:
+that call is a Windows no-op. A bounded owned-HWND/PID-checked shell bridge
+pins the application view and reads its actual state. Native qualification
+confirms pinning, popup inheritance and manual-unpin respect on build26200.9911.
+These private COM interfaces can change; errors remain explicit controls
+diagnostics with no retries, app-wide pinning, desktop capture or downloads.
+Chapter10 describes the math, lifecycle and limits. Frozen editions stay frozen.
+
+The interruption ended the previous Manager/Arlo processes; their RAM-only
+memberships cannot be reconstructed from a retained maintenance checkpoint.
+The resumed opt-in uses normal head selection, not replayed speech or silent
+resurrection of Arlo. Qualification and source publication remain distinct
+from human visual/listening acceptance.
+
 ## 2026-12-04 - A resource view with explicit attribution (vr-122)
 
 The Manager now exposes per-head still/CPU/RAM cards, expandable process

@@ -57,14 +57,15 @@ app.whenReady().then(async()=>{
           cpuPercent:name==="qual-a"?null:pid,workingSetBytes:pid*104857600,privateBytes:pid*52428800,
           threads:pid*3,handles:pid*10,processCount:1,partial:false,errors:[],
           readBytesPerSecond:1024,writeBytesPerSecond:512,
-          history:[{at:Date.now()-2000,cpuPercent:pid,privateBytes:pid*52428800},
-                   {at:Date.now(),cpuPercent:pid+1,privateBytes:pid*52428800}],
+          history:Array.from({length:60},(_,index)=>({at:Date.now()-(59-index)*2000,
+            cpuPercent:pid*(.5+.25*Math.sin(index/4)),privateBytes:pid*52428800*(.9+.08*Math.sin(index/9))})),
           processes:[{pid,name:"fixture.exe",cpuPercent:pid,workingSetBytes:104857600,
             privateBytes:52428800,peakWorkingSetBytes:120000000,threads:3,handles:10,uptimeSeconds:20}]});
         value={sampledAt:Date.now(),logicalProcessors:8,intervalSeconds:2,
           overall:group("overall","Overall",4),manager:group("manager","Manager",1),
           heads:fixtureHeads.map((head,index)=>group("head:"+head.session,head.session,index+2)),
           limits:"Normal browser tabs excluded; shared physical pages can be counted more than once."};
+        if(transport.performance)value=transport.performance;
       }
       else if(payload.action==="performance-preview")value={
         image:document.createElement("canvas").toDataURL("image/jpeg"),capturedAt:Date.now()};
@@ -108,7 +109,8 @@ app.whenReady().then(async()=>{
       return {ok:true,json:async()=>snapshot};
     };
     ${source}
-    window.managerTest={choose,refresh,refreshPerformance,heads:fixtureHeads,choices:fixtureChoices,calls:fixtureCalls,transport,stop:()=>clearInterval(timer)};
+    window.managerTest={choose,refresh,refreshPerformance,heads:fixtureHeads,choices:fixtureChoices,calls:fixtureCalls,transport,stop:()=>clearInterval(timer),
+      getPerformance:()=>performanceData,histories:resourceHistories};
   })()`);
   const rows=id=>evaluate(`Array.from(document.querySelectorAll("#${id}>label")).map(label=>({
     label:label.querySelector("span").textContent,value:label.querySelector("input,select").value,
@@ -327,17 +329,61 @@ app.whenReady().then(async()=>{
   await waitFor(`document.querySelectorAll(".head-still:not([hidden])").length===managerTest.heads.length`,"head stills");
   assert.equal(await evaluate(`document.getElementById("workspace").hidden`),true);
   assert.match(await evaluate(`document.querySelector('[data-key="head:qual-a"] .resource-stats').textContent`),/Warming up/);
+  assert.equal(await evaluate(`document.querySelectorAll(".resource-chart").length`),8*(2+await evaluate("managerTest.heads.length")));
+  assert.equal(await evaluate(`[...document.querySelectorAll(".resource-chart")].every(button=>
+    button.getClientRects().length>0&&!button.closest("details"))`),true);
   await evaluate(`window.performanceCard=document.querySelector('[data-key="head:qual-b"]');
-    performanceCard.open=true;performanceCard.querySelector("summary").focus();managerTest.refreshPerformance();`);
+    performanceCard.querySelector("details").open=true;performanceCard.querySelector("summary").focus();managerTest.refreshPerformance();`);
   await waitFor(`document.getElementById("performance-state").textContent.startsWith("Sampled")`,"resource refresh");
-  assert.equal(await evaluate(`performanceCard.open&&document.activeElement===performanceCard.querySelector("summary")`),true);
+  assert.equal(await evaluate(`performanceCard.querySelector("details").open&&document.activeElement===performanceCard.querySelector("summary")`),true);
   assert.match(await evaluate(`performanceCard.querySelector(".resource-details").textContent`),/Private commit/);
   assert.match(await evaluate(`performanceCard.querySelector(".resource-details").textContent`),/GPU \/ VRAMUnavailable/);
   assert.equal(await evaluate(`performanceCard.querySelectorAll("tbody tr").length`),1);
+  await evaluate(`window.cpuGraph=performanceCard.querySelector('[data-field="cpuPercent"]');
+    cpuGraph.focus();cpuGraph.click();`);
+  assert.equal(await evaluate(`document.getElementById("resource-dialog").open`),true);
+  assert.match(await evaluate(`document.getElementById("resource-dialog-title").textContent`),/qual-b.*CPU/);
+  assert.match(await evaluate(`document.querySelector(".resource-expanded-plot svg").getAttribute("aria-label")`),/axis zero to.*last two minutes/);
+  await evaluate(`managerTest.refreshPerformance()`);
+  assert.equal(await evaluate(`document.activeElement===document.querySelector("#resource-dialog button")`),true);
+  await capture("manager-performance-expanded.png");
+  await window.webContents.sendInputEvent({type:"keyDown",keyCode:"Escape"});
+  await window.webContents.sendInputEvent({type:"keyUp",keyCode:"Escape"});
+  await waitFor(`!document.getElementById("resource-dialog").open`,"Escape closes expanded graph");
+  assert.equal(await evaluate(`document.activeElement===cpuGraph`),true);
+  await evaluate(`(async()=>{
+    const sample=structuredClone(managerTest.getPerformance()),at=Date.now();
+    const row=sample.heads.find(row=>row.name==="qual-b");row.cpuPercent=.4;
+    row.history=[{at:at-12000,cpuPercent:.2,privateBytes:100},
+      {at:at-10000,cpuPercent:.3,privateBytes:100},
+      {at:at-8000,cpuPercent:null,privateBytes:100},
+      {at:at,cpuPercent:.4,privateBytes:100}];
+    managerTest.histories.clear();managerTest.transport.performance=sample;
+    await managerTest.refreshPerformance();
+  })()`);
+  assert.match(await evaluate(`cpuGraph.querySelector("svg").getAttribute("aria-label")`),/axis zero to 1.0%/);
+  assert.equal(await evaluate(`cpuGraph.querySelectorAll(".chart-line").length`),2);
+  assert.equal(await evaluate(`performanceCard.querySelector('[data-field="workingSetBytes"] .chart-line').getAttribute("d").includes("L")`),false);
+  await evaluate(`(async()=>{
+    for(let i=0;i<65;i++){
+      const sample=managerTest.transport.performance,row=sample.heads.find(row=>row.name==="qual-b");
+      row.history=[{at:Date.now()+i*2000,cpuPercent:.4,privateBytes:100}];
+      await managerTest.refreshPerformance();
+    }
+  })()`);
+  assert.equal(await evaluate(`managerTest.histories.get("head:qual-b").points.size`),60);
+  await evaluate(`(async()=>{
+    const row=managerTest.transport.performance.heads.find(row=>row.name==="qual-b");
+    row.identity.created++;await managerTest.refreshPerformance();
+  })()`);
+  assert.equal(await evaluate(`managerTest.histories.get("head:qual-b").points.size`),1);
+  await evaluate(`managerTest.transport.performance=null;managerTest.refreshPerformance()`);
+  report.checks.push("Eight always-visible metric graphs per resource support adaptive whole-machine CPU scales, true-time gaps, sparse measured RAM history, 60-sample bounds and identity reset. Expanded graphs refresh without losing close focus; Escape returns to the original graph.");
   await evaluate(`window.performanceCalls=managerTest.calls.length;
     managerTest.transport.hidden=true;managerTest.refreshPerformance();`);
   assert.equal(await evaluate(`managerTest.calls.length===performanceCalls`),true);
   await evaluate(`managerTest.transport.hidden=false`);
+  await evaluate(`window.scrollTo(0,0)`);
   await capture("manager-performance.png");
   await evaluate(`performanceCard.scrollIntoView()`);
   await capture("manager-performance-details.png");
@@ -345,6 +391,10 @@ app.whenReady().then(async()=>{
   await evaluate(`performanceCard.scrollIntoView()`);
   assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
   await capture("manager-performance-360.png");
+  await evaluate(`performanceCard.querySelector('[data-field="workingSetBytes"]').click()`);
+  assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
+  await capture("manager-performance-expanded-360.png");
+  await evaluate(`document.querySelector("#resource-dialog button").click()`);
   await evaluate(`performanceCard.querySelector("img").dispatchEvent(new Event("error"))`);
   assert.equal(await evaluate(`performanceCard.querySelector("img").hidden`),true);
   assert.match(await evaluate(`performanceCard.querySelector(".resource-details").textContent`),
@@ -356,6 +406,8 @@ app.whenReady().then(async()=>{
   report.checks.push("Image display failures hide the broken still, explain the error and retain the bounded preview cache instead of retrying.");
   await evaluate(`managerTest.transport.offline=true;managerTest.refreshPerformance()`);
   await waitFor(`document.getElementById("performance-state").textContent.startsWith("STALE")`,"stale telemetry");
+  await evaluate(`cpuGraph.click()`);
+  assert.match(await evaluate(`document.querySelector(".resource-expanded-state").textContent`),/^STALE/);
   assert.equal(await evaluate(`document.querySelectorAll(".performance-card").length===2+managerTest.heads.length`),true);
   await evaluate(`managerTest.transport.offline=false;managerTest.choose("qual-b");`);
   assert.equal(await evaluate(`document.getElementById("performance-view").hidden`),true);

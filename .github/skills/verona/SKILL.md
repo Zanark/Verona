@@ -258,8 +258,15 @@ inventory as empty. Only the operator's maintenance operation may release its
 own latch or explicitly restore a name.
 
 The head's compact menu uses custom translucent glass, not Windows acrylic.
-Its collapsed entry is one50x28glass capsule: drag the subtle left ridge to
+Its collapsed entry is one53x32glass capsule: drag the13x30dotted area to
 move the head or click the sliders icon for controls, not two dot buttons.
+The owner's latest correction reduces the unactivated64pxgrip to20%width,
+rounded, without shrinking the separate38x30sliders action.
+Managed native bounds crop empty window space while preserving face projection
+and full allowed movement. New Windows windows default to actual per-window
+Show this window on all desktops, separately from Always on top. Manual unpin
+is respected; new controls inherit the parent's current state. Private Explorer
+interface failures stay inside controls and require inspection, never retries.
 Only compact head/model details remain in its header, without duplicate product
 branding. Cohesive duotone vector icons, centered zoom and a labelled100%reset
 sit above opacity/Always on top and the explicit Verona Manager action.

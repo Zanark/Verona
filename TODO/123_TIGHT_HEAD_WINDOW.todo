@@ -1,0 +1,52 @@
+ID: vr-123
+Title: Tighten the native window and provide its compact dotted drag grip
+Status: DONE
+Milestone: Geometry-aware native bounds independent of the preserved projection.
+Dependencies: vr-23, vr-24, vr-69, vr-108, vr-119
+GitHub: https://github.com/Zanark/Verona/issues/122
+Project: https://github.com/users/Zanark/projects/15
+
+Purpose:
+Remove excessive transparent native-window area while retaining face pixel
+size, existing movement, reachable controls and monitor-bounded maximum zoom.
+The owner's follow-up requests a visibly dotted drag area, then vr125reduces
+the unactivated64pxcandidate to20%width:13pxrounded, retaining30pxheight
+and the38x30sliders button.
+
+Tasks:
+- [x] Trace native layout, renderer projection and eye-pivot tracking.
+- [x] Establish an isolated candidate with owned profiles and shared read-only assets.
+- [x] Implement bounded geometry/motion envelopes and consistent viewport cropping.
+- [x] Expose dotted texture and apply the latest compact-grip correction.
+- [x] Qualify native pixel coverage, rotation, zoom, controls and audio ownership.
+- [x] Document limits and activate through a fresh protected owned-head operation.
+- [x] Synchronize issue/Project, verified source and owned continuity.
+
+Acceptance criteria:
+Reduce the native window, not the head, without changing geometry quality,
+cursor limits, manual XYZ, voice or neural inference. Reserve existing idle
+and speech deformation, visible hair and the collapsed drag/sliders capsule.
+Keep cursor projection and screen placement consistent with the crop.
+Do not resize every frame or retain full CPU motion in unlit views.
+Keep monitor bounds, rapid zoom confirmation, controls switching and errors
+explicit. No desktop capture, unrelated restart or user-profile automation.
+Preserve shared Arlo clients/profiles/voice through protected activation.
+
+Completion evidence:
+269candidate Python cases;19,440rotation witnesses; actual cropped native
+presentation/hair/XYZ/tracking/fixed-motion/idle/pinning checks; exact53x32
+capsule and13x30/38x30targets in both layouts. Full fenced recommission
+completed, preserving the current owned head's configuration and one membership;
+original exited external Arlo stays retained/unavailable, never recreated.
+Live source hashes, actual native bounds and shell pin readback verified.
+No human acceptance or universal minimum-area/performance claim is implied.
+
+Completion log:
+- 2026-12-04: The existing480x600base also limits zoom on ordinary monitors.
+  Keep its virtual projection while deriving a smaller native viewport.
+- 2026-12-07: Owner supersedes the wide candidate with20%grip width; both
+  layout and actual native regression pass. Exited external records now have
+  a separately reverified, retained, non-adopting maintenance exclusion.
+- 2026-12-07: Actual successor playback, central membership/profile restoration,
+  fresh catch-up and live source/native/UI readback complete. Publication is
+  the coherent source milestone, not a claim of owner visual acceptance.

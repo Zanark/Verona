@@ -33,7 +33,7 @@ function menuBounds(area, head, anchor, preferredHeight = 304) {
       area.y + area.height - height)))};
 }
 
-function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, origin, python, trusted}) {
+function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, origin, python, trusted, defaultAllDesktops}) {
   const menuURL = `${origin}/head-menu.html`;
   let popup = null, state, pending = null, serial = 0, opening = null, openingManager = false, anchor;
   let preferredHeight = 304, dragging = null;
@@ -78,6 +78,7 @@ function installHeadMenu({BrowserWindow, ipcMain, screen, window, isolated, orig
         webSecurity: true, devTools: false, spellcheck: false, navigateOnDragDrop: false,
         enablePreferredSizeMode: true}});
     popup = owned;
+    defaultAllDesktops?.(owned, window);
     owned.removeMenu();
     owned.webContents.setWindowOpenHandler(() => ({action: "deny"}));
     owned.webContents.on("will-navigate", event => event.preventDefault());

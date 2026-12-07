@@ -42,9 +42,17 @@ Different physical heads cannot reserve the same voice; chats sharing one head
 share its voice. Microsoft speech is archived, not a fallback. A fresh checkout needs
 [setup](docs/prototype-guide.md), not just this command.
 
+**Less empty head-window space:** managed native heads crop around their
+geometry and movement without shrinking the face. A compact dotted drag handle
+sits beside the unchanged sliders button. New Windows heads default to **Show this window on
+all desktops**, separately from Always on top; manual unpin is respected.
+[Mechanism and platform limits](docs/chapters/10-desktop-overlay-and-gaze.md#a-smaller-window-not-a-smaller-face-vr-123).
+
 **Find expensive heads:** open **Performance consumption** in the Manager.
-Actual head stills expand into CPU, resident RAM, private commit, process and
-I/O details, with a combined Manager/head total. Shared-browser rendering and
+CPU, resident RAM, private commit, I/O and process-count graphs are visible
+together for each head, the Manager and the combined total. Click any graph
+to expand it; stills and detailed process inspection remain available.
+Shared-browser rendering and
 driver GPU/VRAM are explicitly excluded; working-set sums are not unique
 physical RAM. [Measurement and ownership limits](docs/chapters/10-desktop-overlay-and-gaze.md#which-head-is-using-the-machine-vr-122).
 

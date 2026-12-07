@@ -13,7 +13,7 @@ app.commandLine.appendSwitch("host-resolver-rules", "MAP * ~NOTFOUND, EXCLUDE 12
 let window, timer, parentWatch, overlay = false, pinned = true, follow = true, controlBounds, overlayBounds;
 let agentSocket;
 let speechDucking;
-let headZoom = 1, overlayAreaKey = "";
+let headZoom = 1, overlayAreaKey = "", overlayEnvelope, overlayViewport;
 let dormant = false;
 const endpoint = process.env.VERONA_LOCAL_URL;
 const agentEnabled = process.env.VERONA_AGENT_MODE === "1";
@@ -34,7 +34,8 @@ function fatal(error) {
   app.exit(1);
 }
 
-function overlayLayout(area, previous, requestedZoom, slot = 0) {
+function overlayLayout(area, previous, requestedZoom, slot = 0, envelope, oldViewport) {
+  if (envelope) return croppedOverlayLayout(area, previous, requestedZoom, slot, envelope, oldViewport);
   const availableWidth = Math.max(1, area.width - 40), availableHeight = Math.max(1, area.height - 40);
   const baseScale = Math.min(1, availableWidth / 480, availableHeight / 600);
   const baseWidth = Math.max(1, Math.floor(480 * baseScale)), referenceHeight = Math.max(1, Math.floor(600 * baseScale));
@@ -50,6 +51,36 @@ function overlayLayout(area, previous, requestedZoom, slot = 0) {
     x: Math.round(Math.max(area.x, Math.min(x, area.x + area.width - width))),
     y: Math.round(Math.max(area.y, Math.min(y, area.y + area.height - height))), width, height,
   } };
+}
+
+function croppedOverlayLayout(area, previous, requestedZoom, slot, envelope, oldViewport) {
+  const aw = Math.max(1, area.width-40), ah = Math.max(1, area.height-40);
+  const spanX = envelope.right-envelope.left, spanY = envelope.bottom-envelope.top;
+  const baseScale = Math.min(1, Math.max(1, aw-16)/(spanX*273*.35), Math.max(1, ah-56)/(spanY*273*.35));
+  const referenceHeight = 600*baseScale, unit = referenceHeight*.91/2;
+  const maxZoom = Math.max(.35, Math.min(2.3, Math.floor(
+    Math.min(Math.max(1, aw-16)/(spanX*unit), Math.max(1, ah-56)/(spanY*unit))*20)/20));
+  const zoom = Math.min(requestedZoom, maxZoom), growth = Math.max(1, zoom);
+  const width = Math.max(69, Math.ceil(spanX*unit*zoom+16));
+  const height = Math.max(64, Math.ceil(spanY*unit*zoom+56));
+  const viewport = {
+    width: Math.max(480*baseScale*growth, 2*Math.max(Math.abs(envelope.left), Math.abs(envelope.right))*unit*zoom+16),
+    height: Math.max(referenceHeight*growth, 2*Math.max(Math.abs(envelope.top), Math.abs(envelope.bottom))*unit*zoom+112),
+  };
+  viewport.left = viewport.width/2+(envelope.left+envelope.right)*unit*zoom/2-width/2;
+  viewport.top = viewport.height/2+(envelope.top+envelope.bottom)*unit*zoom/2-(height+40)/2;
+  const columns = Math.max(1, Math.floor((area.width-20)/(width+12)));
+  const anchor = previous && oldViewport
+    ? {x: previous.x+oldViewport.width/2-oldViewport.left, y: previous.y+oldViewport.height/2-oldViewport.top}
+    : previous ? {x: previous.x+previous.width/2, y: previous.y+previous.height/2} : null;
+  const x = anchor ? anchor.x-viewport.width/2+viewport.left
+    : area.x+area.width-width-20-(slot % columns)*(width+12);
+  const y = anchor ? anchor.y-viewport.height/2+viewport.top
+    : area.y+20+Math.floor(slot/columns)*(height+12);
+  return {zoom, requestedZoom, maxZoom, referenceHeight, viewport, bounds: {
+    x: Math.round(Math.max(area.x, Math.min(x, area.x+area.width-width))),
+    y: Math.round(Math.max(area.y, Math.min(y, area.y+area.height-height))), width, height,
+  }};
 }
 
 async function start(config) {
@@ -85,6 +116,22 @@ async function start(config) {
     },
   });
   window.removeMenu();
+  const pinAllDesktops = require("./all-desktops.cjs").createAllDesktops({python});
+  function defaultAllDesktops(owned, parent) {
+    if (process.platform !== "win32") return;
+    owned.once("show", () => {
+      pinAllDesktops(owned, {parent}).then(result => {
+        owned.emit("verona:all-desktops", result);
+      }).catch(error => {
+        console.error(error.message);
+        owned.emit("verona:all-desktops-failed", error);
+        if (!window.isDestroyed() && !owned.isDestroyed()) {
+          window.webContents.send("verona:window-warning", error.message);
+        }
+      });
+    });
+  }
+  defaultAllDesktops(window);
   window.webContents.setZoomFactor(1);
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event, destination) => {
@@ -113,13 +160,15 @@ async function start(config) {
   });
   const headMenu = require("./head-menu.cjs").installHeadMenu({
     BrowserWindow, ipcMain, screen, window, isolated, origin: url.origin, python, trusted,
+    defaultAllDesktops,
   });
   function resizeOverlay(previous) {
     const area = screen.getDisplayMatching(previous || window.getBounds()).workArea;
     const slot = agentEnabled && Number.isInteger(headSlot) && headSlot >= 0 && headSlot < 8 ? headSlot : 0;
-    const layout = overlayLayout(area, previous, headZoom, slot);
+    const layout = overlayLayout(area, previous, headZoom, slot, overlayEnvelope, overlayViewport);
     overlayAreaKey = JSON.stringify(area);
     headZoom = layout.zoom;
+    overlayViewport = layout.viewport;
     window.setBounds(layout.bounds);
     return layout;
   }
@@ -210,6 +259,15 @@ async function start(config) {
         window.setAlwaysOnTop(overlay && pinned, "pop-up-menu");
         window.webContents.send("verona:mode", { overlay, zoom: headZoom, maxZoom: 2.3, ...layout });
       }
+    } else if (action === "viewport") {
+      if (!value || Object.keys(value).length !== 4
+          || !["left", "right", "top", "bottom"].every(k => typeof value[k] === "number"
+            && Number.isFinite(value[k]) && Math.abs(value[k]) <= 64)
+          || value.left >= value.right || value.top >= value.bottom) {
+        throw Error("Invalid native head envelope.");
+      }
+      overlayEnvelope = value;
+      if (overlay) window.webContents.send("verona:mode", {overlay, ...resizeOverlay(window.getBounds())});
     } else if (action === "zoom" && typeof value === "number" && Number.isFinite(value) && value >= .35 && value <= 2.3) {
       headZoom = value;
       if (overlay) window.webContents.send("verona:mode", { overlay, ...resizeOverlay(window.getBounds()) });

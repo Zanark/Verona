@@ -1,0 +1,44 @@
+ID: vr-125
+Title: At-a-glance resource graphs with click-to-expand inspection
+Status: DONE
+Milestone: Readable simultaneous charts instead of hidden tiny trends.
+Dependencies: vr-122
+
+Purpose:
+The owner rejects the current tiny CPU/private-commit trends and requests a
+Task-Manager-like overview with all graphs visible and individual expansion.
+
+Tasks:
+- [x] Show CPU, resident RAM, private commit, I/O, processes, threads and handles.
+- [x] Provide clear units, time axes, grid, current values and meaningful scales.
+- [x] Expand each graph accessibly on click with the same live bounded data.
+- [x] Preserve gaps, warming/unavailable/stale states and ownership limits.
+- [x] Qualify desktop/narrow layouts, refresh/focus, gaps and chart expansion.
+- [x] Update chapter, ledger, tracking and source publication.
+
+Acceptance criteria:
+Graphs are visible without expanding a head/process details section.
+One expanded graph must remain current without new sampling timers or collectors.
+Use bounded RAM history from confirmed samples, never invented zero values.
+CPU remains whole-machine CPU; adaptive axes are explicitly labelled.
+Missing GPU/VRAM remains unavailable, not a fabricated graph.
+Keep existing per-head previews, process inspection and overall exclusions.
+
+Completion evidence:
+Actual sandboxed Electron fixture checks pass for eight visible graphs per
+resource, adaptive sub-1%CPU axes, gaps/no invented RAM history,60point bounds,
+identity reset, modal refresh/close focus, Escape and360pxlayouts. Native
+compact grip passes both layouts and actual desktop crop/pin qualification.
+269Python cases pass. Owner screenshots specify direction, not a request
+to duplicate Task Manager or measure unsupported machine-wide metrics.
+Full guarded activation completed;22promoted files match their qualified
+hashes. Actual served assets and a separate sandboxed read-only Manager
+renderer show eight graphs for Overall, Manager and both inventory rows,
+including explicitly unavailable external Arlo. Expanded live RAM succeeds.
+Model/voice/colors/policies/current controls and one client remain unchanged.
+
+Completion log:
+- 2026-12-07: Owner rejects the small CPU trend and requests simultaneous
+  charts plus click-to-expand inspection.
+- 2026-12-07: Actual active source/native pin, preserved configuration and live
+  graph readback verified. Existing operator browser tabs are not force-reloaded.

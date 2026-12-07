@@ -3,10 +3,20 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const preparedPython = process.env.VERONA_PYTHON;
 const output = process.argv.find((arg) => arg.startsWith("--qualification-output=")).split("=").slice(1).join("=");
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const report = { checks: [], audio: "Muted native playback; not independent listening acceptance." };
 let fixture;
+const desktopPins = new WeakMap();
+app.on("browser-window-created", (_event, owned) => {
+  const ready = new Promise((resolve, reject) => {
+    owned.once("verona:all-desktops", resolve);
+    owned.once("verona:all-desktops-failed", reject);
+  });
+  ready.catch(() => {});
+  desktopPins.set(owned, ready);
+});
 app.once("browser-window-created", (_event, window) => {
   window.show = () => window.showInactive();
   report.nativeEvents = [];
@@ -47,8 +57,15 @@ async function run(window) {
   assert.equal(await evaluate(`typeof require`), "undefined");
   assert(await evaluate(`document.documentElement.classList.contains("desktop")`));
   report.checks.push("Real sandboxed Electron desktop with isolated preload and ready WebGL2.");
+  if (process.platform === "win32") {
+    const pin = await desktopPins.get(window);
+    assert.equal(pin.pinned, true);
+    report.allDesktops = pin;
+    report.checks.push("Windows shell confirms this owned window is pinned across virtual desktops, not merely topmost.");
+  }
   assert(await evaluate(`window.veronaDesktop.command("arbitrary-file").then(()=>false,()=>true)`));
   report.checks.push("Unrecognized native bridge command rejected.");
+  if (process.argv.includes("--viewport-only")) return tightViewport(window);
   await evaluate(`document.getElementById("follow-eyes").checked=false;
     document.getElementById("follow-eyes").dispatchEvent(new Event("input"));
     document.getElementById("audio").muted=true; document.getElementById("generate").click();`);
@@ -80,6 +97,198 @@ async function run(window) {
     await evaluate(`document.getElementById("pin-overlay").checked=${pinned};
       document.getElementById("pin-overlay").dispatchEvent(new Event("input"));`);
     await waitNative(() => window.isAlwaysOnTop() === pinned, "overlay pin checkbox");
+  }
+
+  async function tightViewport(window) {
+    const evaluate = code => window.webContents.executeJavaScript(code, true);
+    const set = async (id, value) => evaluate(`(() => {
+      const input=document.getElementById(${JSON.stringify(id)});
+      if(input.type==="checkbox")input.checked=${JSON.stringify(value)};
+      else input.value=${JSON.stringify(String(value))};
+      input.dispatchEvent(new Event("input"));
+    })()`);
+    const settle = async () => {
+      await evaluate(`window.veronaDesktop.command("zoom",Number(document.getElementById("zoom").value))`);
+      await pause(120);
+    };
+    await evaluate(`(async()=>{
+      nativeQualification.freeze();
+      const {attachSessionControls}=await import("/session-controls.mjs");
+      const link=document.createElement("link");link.rel="stylesheet";link.href="/session-controls.css";
+      const ready=new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=()=>reject(Error("Fixture style failed"));});
+      document.head.append(link);await ready;
+      attachSessionControls({...window.veronaDesktop,agentControls:async()=>({})},error=>{throw error});
+    })()`);
+    await set("follow-eyes", false);
+    await set("presentation", "facemesh");
+    await set("hair", false);
+    await evaluate(`window.veronaDesktop.command("overlay")`);
+    await set("zoom", .55);
+    await settle();
+    report.viewport = {samples: []};
+    async function pixels(label, seconds = 0) {
+      const value = await evaluate(`(() => {
+        const r=nativeQualification.renderer;r.draw(${seconds});
+        const c=document.getElementById("face"), rect=c.getBoundingClientRect(), gl=c.getContext("webgl2");
+        const p=new Uint8Array(c.width*c.height*4);gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,p);
+        let outside=0,colored=0,left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+        for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+          if(p[(y*c.width+x)*4+3]<5)continue;
+          const px=rect.left+(x+.5)*rect.width/c.width,py=rect.top+(c.height-y-.5)*rect.height/c.height;
+          if(px < -1 || py < -1 || px > innerWidth+1 || py > innerHeight+1)outside++;
+          colored++;left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
+        }
+        const toolbar=document.querySelector(".head-control-tab").getBoundingClientRect();
+        return {outside,colored,headWidth:right-left,headHeight:bottom-top,
+          bounds:{left,right,top,bottom},canvas:{width:rect.width,height:rect.height,left:rect.left,top:rect.top},
+          size:{width:innerWidth,height:innerHeight},zoom:Number(document.getElementById("zoom").value),
+          maxZoom:Number(document.getElementById("zoom").max),fit:r.fit,
+          toolbar:{left:toolbar.left,top:toolbar.top,right:toolbar.right,bottom:toolbar.bottom},error:gl.getError()};
+      })()`);
+      value.label = label; value.native = window.getBounds();
+      assert(value.colored > 100 && value.error === 0, JSON.stringify(value));
+      assert.equal(value.outside, 0, JSON.stringify(value));
+      assert(value.toolbar.left >= 0 && value.toolbar.top >= 0
+        && value.toolbar.right <= value.size.width && value.toolbar.bottom <= value.size.height, JSON.stringify(value));
+      assert.equal(value.native.width, value.size.width); assert.equal(value.native.height, value.size.height);
+      report.viewport.samples.push(value);
+      return value;
+    }
+    const original = await pixels("FaceMesh55");
+    assert(original.size.width*original.size.height < 480*600*.5, JSON.stringify(original));
+    assert.equal(original.canvas.width,480); assert.equal(original.canvas.height,600);
+    report.checks.push("Actual FaceMesh window area is reduced while preserving the original480x600projection.");
+    await fs.writeFile(path.join(output,"tight-head-100.png"),(await window.webContents.capturePage()).toPNG());
+    await set("zoom", 2.3); await settle();
+    const enlarged = await pixels("FaceMesh maximum");
+    assert(enlarged.zoom >= 1.7 && enlarged.headWidth > original.headWidth*1.9, JSON.stringify(enlarged));
+    report.checks.push("Larger native maximum zoom increases actual face pixels instead of restoring empty margins.");
+    await set("zoom", .35); await settle();
+    const small = await pixels("FaceMesh35");
+    assert(small.size.width < original.size.width && small.headWidth < original.headWidth*.7);
+    report.checks.push("Minimum zoom shrinks both face and native bounds while retaining the53x32capsule.");
+    await set("zoom", 1); await settle();
+    for (const id of ["claire","facemesh","facedot","uniform"]) {
+      await set("presentation", id);
+      if(id!=="facemesh")await set("framing", "head-neck");
+      for (const hair of [false,true]) {
+        await set("hair", hair); await settle();
+        await pixels(`${id} hair ${hair}`);
+      }
+      for (const id of ["claire","facedot","uniform"]) {
+        await set("presentation", id); await set("framing","full"); await settle(); await pixels(`${id} full bust`);
+        await set("framing","head-neck"); await settle();
+      }
+    }
+    report.checks.push("All four actual presentations, with hidden/visible hair and cropped framing, retain alpha within the native window.");
+    for (const style of ["claire","curls","curly-fade","swept-quiff"]) {
+      await set("hairstyle", style); await settle(); await pixels(`Hair ${style}`);
+    }
+    report.checks.push("All four hairstyles update bounded native geometry without changing style choices.");
+    await set("presentation", "facemesh"); await set("hair", false);
+    for (const angles of [[.5,.8,.4],[-1.3,-1.7,-.8],[2,2,1.4],[0,0,0]]) {
+      for(const [i,id] of ["tilt","yaw","roll"].entries())await set(id,angles[i]);
+      await settle(); await pixels(`Manual ${angles}`);
+    }
+    report.checks.push("Manual XYZ offset changes re-bound the same head without imposing new angle limits.");
+    await set("cursor-mode", "head"); await settle();
+    const before = window.getBounds();
+    for (const [pitch,yaw] of [[-.45,-.65],[.45,.65],[-.45,.65],[.45,-.65]]) {
+      await evaluate(`nativeQualification.renderer.headAngles=[${pitch},${yaw}];
+        nativeQualification.renderer.lastDraw=performance.now();nativeQualification.renderer.draw(0)`);
+      await pixels(`Head-follow ${pitch},${yaw}`);
+      assert.deepEqual(window.getBounds(),before);
+    }
+    report.checks.push("Full existing head-follow limits fit a stable native window; cursor movement does not resize it.");
+    await set("cursor-mode","eyes"); await settle();
+    const expressions = await evaluate(`(async()=>Object.keys(await(await fetch("/fixture-expressions")).json()))()`);
+    for (const expression of expressions) {
+      const duration = await evaluate(`(async()=>{const r=nativeQualification.renderer;
+        const metadata=await(await fetch("/fixture-expressions")).json();
+        const data=await(await fetch("/fixture-${expression}")).arrayBuffer();
+        r.setClip(data,metadata[${JSON.stringify(expression)}]);r.draw(0);return r.frames/30;
+      })()`);
+      await settle();
+      for (const seconds of [0,duration*.5,duration-.1]) await pixels(`Neural ${expression} ${seconds}`,seconds);
+    }
+    assert.equal(await evaluate(`nativeQualification.renderer.motionData`),null);
+    report.checks.push("Real fixed-audio neural motion derives bounded extrema, retaining no CPU frame copy in unlit mode.");
+    await evaluate(`(async()=>{
+      const r=nativeQualification.renderer,{IDLE_ACTIONS,sampleIdleAction}=await import("/idle-life.mjs");
+      const gl=r.gl,c=r.canvas;
+      window.idleEnvelopeChecks=0;
+      for(const action of IDLE_ACTIONS)for(const side of [-1,1]){
+        r.headAngles=[0,0];r.draw(0,0,sampleIdleAction(action.id,action.duration*.5,side));
+        const rect=c.getBoundingClientRect(),data=new Uint8Array(c.width*c.height*4);
+        gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,data);
+        for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+          if(data[(y*c.width+x)*4+3]<5)continue;
+          const px=rect.left+(x+.5)*rect.width/c.width,py=rect.top+(c.height-y-.5)*rect.height/c.height;
+          if(px < -1 || py < -1 || px > innerWidth+1 || py > innerHeight+1)throw Error("Idle clips native bounds: "+action.id);
+        }
+        idleEnvelopeChecks++;
+      }
+    })()`);
+    assert.equal(await evaluate(`idleEnvelopeChecks`),60);
+    report.checks.push("All30idle actions, both directions, including full yawn and sneeze, remain inside the stable native envelope.");
+    await evaluate(`nativeQualification.renderer.headAngles=[0,0];nativeQualification.renderer.draw(0)`);
+    await settle();
+    const beforeRapid = window.getBounds();
+    await evaluate(`for(const value of [1.4,1.1,1.4]){
+      const z=document.getElementById("zoom");z.value=String(value);z.dispatchEvent(new Event("input"));
+    }`);
+    await settle();
+    assert.equal(await evaluate(`document.getElementById("zoom").value`),"1.4");
+    await set("zoom",1); await settle();
+    assert.deepEqual(window.getBounds(),beforeRapid);
+    report.checks.push("Rapid zoom acknowledgements converge on the final input and preserve the head anchor on reset.");
+    await evaluate(`document.getElementById("overlay-toggle").click()`);
+    const menuDeadline = Date.now()+5000;
+    while (Date.now() < menuDeadline
+      && await evaluate(`document.getElementById("overlay-toggle").getAttribute("aria-expanded")`)!=="true") await pause(40);
+    assert(BrowserWindow.getAllWindows().length > 1);
+    assert.equal(await evaluate(`document.getElementById("overlay-toggle").getAttribute("aria-expanded")`),"true");
+    assert.deepEqual(window.getBounds(),beforeRapid);
+    report.checks.push("The actual53x32capsule opens a separate owned controls window without enlarging the head.");
+    const popup = BrowserWindow.getAllWindows().find(owned => owned !== window);
+    const popupPin = await desktopPins.get(popup);
+    assert(popupPin.pinned && popupPin.inherited);
+    report.popupAllDesktops = popupPin;
+    report.checks.push("The separate owned controls view inherits and confirms the head's all-desktops state.");
+    await evaluate(`document.getElementById("overlay-toggle").click()`);
+    const handle = window.getNativeWindowHandle().readBigUInt64LE().toString();
+    execFileSync(preparedPython, ["-c", `import ctypes,sys
+from verona.all_desktops import DesktopShell,window_owner,check
+hwnd,pid=map(int,sys.argv[1:])
+assert window_owner(hwnd)==pid
+with DesktopShell() as shell:
+    view=shell.view(hwnd)
+    check(shell.method(shell.pins,8,ctypes.c_void_p)(shell.pins,view))
+    assert not shell.pinned(view)
+`, handle, String(process.pid)], {cwd:path.join(__dirname,".."), windowsHide:true});
+    await evaluate(`document.getElementById("overlay-toggle").click()`);
+    const unpinnedDeadline = Date.now()+5000;
+    while (Date.now() < unpinnedDeadline && BrowserWindow.getAllWindows().length<2) await pause(40);
+    const unpinnedPopup = BrowserWindow.getAllWindows().find(owned => owned !== window);
+    const inheritedOff = await desktopPins.get(unpinnedPopup);
+    assert.equal(inheritedOff.pinned,false);
+    report.checks.push("An explicit unpin of the owned fixture head is respected by newly opened controls.");
+    const saved = window.getBounds();
+    await evaluate(`window.veronaDesktop.command("controls")`);
+    assert.equal(await evaluate(`document.getElementById("face").style.position`),"");
+    await evaluate(`window.veronaDesktop.command("overlay")`); await settle();
+    assert.deepEqual(window.getBounds(),saved);
+    const inspectPin = require("../desktop/all-desktops.cjs").createAllDesktops({python:preparedPython});
+    assert.equal((await inspectPin(window,{inspect:true})).pinned,false);
+    report.checks.push("Switching Controls and Overlay does not force a manually unpinned head back onto every desktop.");
+    report.checks.push("Controls restores normal canvas layout; returning preserves the cropped head placement and same renderer.");
+    for (const bad of ["null","{}","{left:0,right:0,top:0,bottom:1}","{left:NaN,right:1,top:0,bottom:1}"]) {
+      assert(await evaluate(`window.veronaDesktop.command("viewport",${bad}).then(()=>false,()=>true)`));
+    }
+    report.checks.push("Invalid/non-finite/degenerate envelopes fail through the trusted native command boundary.");
+    await fs.writeFile(path.join(output,"tight-head-final.png"),(await window.webContents.capturePage()).toPNG());
+    await fs.writeFile(path.join(output,"desktop-report.json"),JSON.stringify(report,null,2));
+    window.close();
   }
   await pause(200);
   const after = await evaluate(`({source:document.getElementById("audio").src,

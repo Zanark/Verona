@@ -43,6 +43,20 @@ async function run() {
       assert(moved.bounds.x >= small.x && moved.bounds.x + moved.bounds.width <= small.x + small.width);
       assert(moved.bounds.y >= small.y && moved.bounds.y + moved.bounds.height <= small.y + small.height);
       assert(moved.referenceHeight < enlarged.referenceHeight && moved.zoom >= 1);
+      const envelope = {left: -.4, right: .4, top: -.5, bottom: .6};
+      const tight = context.overlayLayout(area, original, 1, 0, envelope);
+      assert(tight.bounds.width < 260 && tight.bounds.height < 370);
+      assert.equal(tight.referenceHeight, 600);
+      assert.equal(tight.maxZoom, 2.3);
+      const zoomed = context.overlayLayout(area, tight.bounds, 2.3, 0, envelope, tight.viewport);
+      const anchor = (layout, axis, dimension, offset) => layout.bounds[axis]+layout.viewport[dimension]/2-layout.viewport[offset];
+      assert(Math.abs(anchor(tight,"x","width","left")-anchor(zoomed,"x","width","left")) <= 1);
+      assert(Math.abs(anchor(tight,"y","height","top")-anchor(zoomed,"y","height","top")) <= 1);
+      const tiny = context.overlayLayout(small, zoomed.bounds, 2.3, 0, envelope, zoomed.viewport);
+      assert(tiny.bounds.x >= small.x && tiny.bounds.x+tiny.bounds.width <= small.x+small.width);
+      assert(tiny.bounds.y >= small.y && tiny.bounds.y+tiny.bounds.height <= small.y+small.height);
+      const reduced = context.overlayLayout(area, tight.bounds, .35, 0, envelope, tight.viewport);
+      assert(reduced.bounds.width < tight.bounds.width && reduced.bounds.height < tight.bounds.height);
     }
   }
   let windowOptions, appId;

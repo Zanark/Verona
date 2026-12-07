@@ -2,6 +2,27 @@
 
 ## Scope and startup
 
+vr-125 replaces hidden tiny resource trends with eight always-visible graphs
+per resource, adaptive labelled axes, true-time gaps and accessible expansion.
+Keep existing demand-only sampling and at most60page-memory samples per group;
+do not invent GPU data, machine-wide disk metrics or missing history.
+The owner's latest grip correction supersedes the unactivated104pxcandidate:
+one53x32glass capsule,13x30dotted native drag target (20%of64px, rounded) and
+the unchanged38x30sliders action. Do not shrink the settings target.
+vr-123 retains the virtual600reference projection/cursor offsets while cropping
+native bounds from selected geometry/motion/idle/rotation.
+No per-frame native
+resize/full-mesh scan or full CPU motion retention in unlit views.
+vr-124 defaults new owned Windows windows to per-view all-desktops pinning,
+with HWND/PID checks and actual shell readback. Electron's cross-workspace API
+is a Windows no-op. Respect manual unpin; popups inherit current parent state.
+Private shell ABI failures remain controls diagnostics; never pin an app ID,
+switch desktops, capture the desktop or replay an uncertain pin mutation.
+Planned recommission can exclude only reverified exited external owners after
+pre-request connection failure and unchanged descriptor proof. Retain their
+records, report exclusions and revalidate them before successor launch.
+Responding, unknown, changed or owned-unavailable heads still block.
+
 vr-121 replaces the first-free32-name pool with stateless four-CV-syllable
 composition over65.6millioncoined names. Keep uniform available-rank selection,
 case-insensitive descriptor/live-child/retired exclusions and atomic creation.

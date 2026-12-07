@@ -147,8 +147,8 @@ export function attachSessionControls(desktop, failure) {
     }, true);
     const grip = document.createElement("span");
     grip.className = "head-drag-grip drag-handle";
-    grip.title = "Drag to move this head";
-    grip.setAttribute("aria-label", "Drag to move this head");
+    grip.title = "Drag this dotted area to move the head";
+    grip.setAttribute("aria-label", "Drag this dotted area to move the head");
     const tab = document.createElement("div");
     tab.className = "head-control-tab";
     toggle.before(tab);

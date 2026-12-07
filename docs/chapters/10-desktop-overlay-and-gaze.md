@@ -6,11 +6,86 @@ Only Kokoro is active; physical heads hold exclusive style locks. Native
 voice changes await confirmed ownership, and incompatible old heads are not
 silently adopted or restarted. Shared chats still share one head and FIFO.
 
+## A smaller window, not a smaller face (vr-123)
+
+The managed native head now separates its virtual projection from its physical
+window. `desktop/main.cjs:croppedOverlayLayout` retains the 600-reference-height
+camera and derives a smaller monitor-bounded window from the current selected
+geometry and permitted movement. An absolutely positioned canvas extends under
+the crop. Its rectangle offsets also participate in cursor inversion and toolbar
+placement, preserving face pixels and gaze instead of squeezing the face into
+a smaller canvas. Mode changes retain the same renderer and audio owner.
+
+`native-viewport.mjs:geometryBounds` groups selected skin, visible hair and
+eyes into at most 512 spatial cells. Speech uploads reduce packed frames to
+two per-coordinate Int16 extrema arrays, independent of clip length. Unlit
+views still discard the full CPU motion copy. Bounds include current cosmetic
+deformations and Akari's nonlinear complete-pose warp. `movementEnvelope`
+uses conservative interval rotations with bounded pitch/yaw subdivisions,
+reserving the existing head-follow/idle limits plus manual XYZ. Resource,
+clip and configuration changes rebuild envelopes; pointer movement does not
+scan the full mesh or resize the native window every frame.
+
+```mermaid
+flowchart TD
+  A[Selected geometry and packed clip extrema] --> B[Bounded spatial cells]
+  B --> C[Cosmetic and permitted rotation envelopes]
+  C --> D[Preserved virtual camera and cursor coordinates]
+  D --> E[Monitor-bounded native crop]
+  E --> F[Same face pixels, less transparent window area]
+```
+
+The collapsed entry is now one **53x32** glass capsule with a **13x30 dotted
+drag area** and a separate **38x30 sliders button**. This explicitly supersedes
+the older 50x28 entry. The owner first requested a wider dotted grip, then
+corrected the unactivated 64px candidate to 20% of its width. Thirteen pixels
+is that width rounded; height and the sliders target are deliberately unchanged.
+The grip uses native drag hit testing; the button remains `no-drag`. Dots
+remain visible in solid accessibility treatments, with no hover target movement.
+The crop reserves the entry and full movement, so some empty space remains;
+this is not a mathematically minimum rectangle or reduced movement/quality.
+Standalone desktop inline controls retain their original layout.
+
+Qualification includes packed-extrema/cursor checks, 19,440 rotation witnesses,
+real sandboxed native pixel checks over four presentations/hairstyles,
+fixed neural clips, Akari and all 30 idle actions in both directions. These
+are bounded regression witnesses, not acceptance of every future clip or pose.
+Changes to blink, idle, cheekiness or the anime warp must update these bounds.
+
+## Windows: show this window on all desktops (vr-124)
+
+New native windows default to actual per-window virtual-desktop pinning,
+separate from **Always on top**. Electron's `setVisibleOnAllWorkspaces`
+does not implement this on Windows. The original stdlib bridge
+`all_desktops.py:pin_window` verifies HWND/PID ownership, obtains Explorer's
+application view, calls `IVirtualDesktopPinnedApps.PinView` once after show
+and reads back `IsViewPinned`. `desktop/all-desktops.cjs` runs a bounded
+prepared-Python child with a sanitized environment. It never uses app-ID
+pinning, changes the active desktop, captures the desktop or requires admin,
+downloaded DLLs or another dependency.
+
+The separate controls popup inherits the parent's current pin state.
+Manual unpin is respected: reopening controls or switching modes does not
+force the head back onto every desktop. Each new physical window receives
+the default again; this is not persistent per-head preference storage.
+Failures, changed ownership and unconfirmed results remain diagnostics inside
+controls, never banners over the face or automatic retries. The shell worker
+has an eight-second self-owned deadline; termination means an uncertain outcome,
+not proof that no mutation happened.
+
+These are private Windows shell interfaces, verified against public interface
+declarations in [VirtualDesktopAccessor](https://github.com/Ciantic/VirtualDesktopAccessor/blob/master/src/interfaces.rs),
+not copied application code or a supported future-Windows guarantee.
+Actual Windows 11 build 26200.9911 qualification confirms head/popup pin
+readback and manual-unpin respect. A changed Explorer ABI may fail explicitly;
+there is no success-shaped Electron fallback.
+
 ## Which head is using the machine? (vr-122)
 
 The Manager sidebar's **Performance consumption** view shows Overall Verona,
 Manager/shared support and one card per head. Each head card uses a small
-actual still of that head; expand it for resident RAM, private commit,
+actual still of that head. All eight resource graphs are visible without
+disclosure; expand an individual graph or open process details for resident RAM, private commit,
 whole-machine CPU, process counts/table, threads, handles, lifetime peak
 resident memory, uptime, I/O rates and recent trends. Sorting by CPU or RAM
 helps find expensive heads without changing their quality or configuration.
@@ -63,8 +138,71 @@ There is no background monitor when the view is closed/hidden. Each group
 keeps at most 60 samples in RAM; head replacement resets that head's history,
 departed process baselines/groups are pruned and Manager restart loses it all.
 Transport failures preserve the last confirmed sample with a STALE warning.
-Expanded cards retain disclosure/focus and horizontal process-table position.
-Collapsed cards do not rebuild charts/tables on each sample.
+Process disclosures retain focus and horizontal process-table position.
+Collapsed process details do not rebuild their table on each sample.
+
+### A dashboard, not hidden sparklines (vr-125)
+
+The owner rejected the tiny CPU/private-commit trends and requested a
+Task-Manager-like overview. `manager.js:resourceMetrics` defines eight graphs:
+CPU, resident RAM, private commit, I/O read, I/O write, processes, threads and
+handles. Every Overall/Manager/head card shows this responsive grid immediately.
+Current values, distinct series colors, filled lines, grid, two-minute time
+labels and an explicit numeric axis make small changes inspectable. This is
+the app's attributable process data, not a clone of machine-wide Task Manager.
+
+`recordResourceHistory` merges the backend's bounded CPU/private history with
+actual confirmed current readings for the additional metrics, keyed by sample
+timestamp. Cached responses do not create extra points; absent older RAM or
+I/O readings remain absent. The page retains at most 60 points per current
+resource, prunes departed groups and resets a head on process identity change.
+Additional histories begin on opening this view and disappear with the page;
+there is no disk log, new collector, timer, dependency or fabricated backfill.
+
+`resourcePlot` uses actual elapsed timestamps rather than sample index. Missing
+values and gaps of at least six seconds break both line and fill; a single
+reading is a point, not a manufactured flat history. Axis ceilings use rounded
+observed peaks, with CPU capped at 100% and explicitly labelled **whole
+machine**. Thus a 0.4% reading need not be indistinguishable from zero on a
+100% plot. Adaptive axes must not be interpreted as fixed-scale comparisons
+between cards. Resident/private values remain bytes; I/O labels are bytes/s,
+not disk-only throughput.
+
+Each chart is a real keyboard-operable button. `openResourceChart` opens one
+native HTML dialog with the same bounded live series; Escape/Close returns
+focus to the retained chart button. Polls update chart content without
+replacing focused buttons or the dialog's Close action. Expansion resizes
+the graph coordinates to the actual viewport so mobile axis text stays
+readable. Stale transport state is repeated in the dialog; vanished resources
+are explicitly unavailable. Leaving Performance closes expansion and retains
+the existing no-sampling-while-hidden rule.
+
+Qualification uses the actual sandboxed Electron DOM with deterministic
+fixtures: eight visible graphs per resource, sub-1% scales, gaps, no invented
+RAM backfill, 60-point bounds, identity reset, live modal focus, Escape,
+staleness and 360px layouts. This is technical/visual fixture inspection,
+not a human acceptance or universal dashboard-performance claim.
+
+### Retained external records are not refresh targets
+
+The existing full recommission originally required every inventory row to be
+owned and ready. A retained descriptor for a confirmed exited external owner
+therefore blocked refreshing otherwise valid owned heads. Preparation now
+calls `recommission.py:exited_external`: exclusion requires an explicitly
+unowned/exited row, a fresh pre-request connection failure, confirmed process
+exit and an unchanged descriptor. Responding, unknown, changed, busy or
+unavailable owned heads still block. The eight-owned-head cap and 64-record
+inventory bound remain enforced.
+
+Excluded records stay in place and in unavailable inventory, are named in
+operation results and privately checkpointed for unchanged-identity/exit
+revalidation by `validate_bootstrap` before a successor can start. They are
+never adopted, deleted, restarted or assigned old speech. The preparation-only
+support is qualified before the explicit refresh imports it; ordinary runtime
+assets are promoted only after the existing fenced drain, owner-exit and
+descriptor-removal barrier. Captured memberships/profiles restore centrally
+before fresh voice qualification/lifecycle publication. A failed operation
+is inspected under its retained ID, not replayed.
 
 `desktop/head-preview.cjs:createHeadPreview` captures only the owned head's
 webContents, with `stayHidden`, one in-flight capture, aspect-preserving 160px

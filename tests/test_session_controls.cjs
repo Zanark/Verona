@@ -160,21 +160,25 @@ app.whenReady().then(async()=>{
         visible:toggle.getClientRects().length>0,buttons:tab.querySelectorAll("button").length,
         icon:toggle.querySelectorAll("svg").length,text:tab.textContent.trim(),
         grip:getComputedStyle(grip).webkitAppRegion,buttonRegion:getComputedStyle(toggle).webkitAppRegion,
+        gripWidth:grip.getBoundingClientRect().width,gripHeight:grip.getBoundingClientRect().height,
+        dots:getComputedStyle(grip,"::before").backgroundImage,
         tracking:controls.describe().find(c=>c.id==="follow-eyes"),errors};
     })()`,true);
     assert.equal(result.visible,true);assert.equal(result.opened,true);assert.equal(result.collapsed,true);
     assert.equal(result.buttons,1);assert.equal(result.icon,1);assert.equal(result.text,"");
-    assert.equal(result.box.width,50);assert.equal(result.box.height,28);
-    assert.equal(result.target.width,32);assert.equal(result.target.height,26);
+    assert.equal(result.box.width,53);assert.equal(result.box.height,32);
+    assert.equal(result.target.width,38);assert.equal(result.target.height,30);
+    assert.equal(result.gripWidth,13);assert.equal(result.gripHeight,30);assert.match(result.dots,/radial-gradient/);
     assert.equal(result.grip,"drag");assert.equal(result.buttonRegion,"no-drag");
     assert.equal(result.tracking.label,"Follow cursor (eyes or head)");
     assert.equal(result.tracking.value,false);assert.deepEqual(result.errors,[]);
     report.nativeTabs.push({layout:original?"Claire":"MPFB",...result});
     const r=result.box;
+    await new Promise(resolve=>setTimeout(resolve,150));
     await fs.writeFile(path.join(output,original?"claire-compact-tab.png":"mpfb-compact-tab.png"),
-      (await window.webContents.capturePage({x:Math.floor(r.x)-8,y:0,width:66,height:48})).toPNG());
+      (await window.webContents.capturePage({x:Math.floor(r.x)-8,y:0,width:120,height:52})).toPNG());
   }
-  report.checks.push("Both native layouts expose one 50x28 glass capsule, an unbuttoned drag ridge and a 32x26 settings action; popup visibility preserves its original handshake. Follow cursor is correctly named without silently enabling it.");
+  report.checks.push("Both native layouts expose one53x32glass capsule, a13x30dotted drag area (one fifth of the candidate's64px width, rounded) and a separate38x30settings action; popup visibility preserves its handshake. Follow cursor does not silently enable tracking.");
   window.destroy();
   await fs.writeFile(path.join(output,"controls-report.json"),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));app.quit();

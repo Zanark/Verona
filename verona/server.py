@@ -36,6 +36,7 @@ STATIC = {
     "/anime-style.mjs": ("anime-style.mjs", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/orientation.mjs": ("orientation.mjs", "text/javascript; charset=utf-8"),
+    "/native-viewport.mjs": ("native-viewport.mjs", "text/javascript; charset=utf-8"),
     "/framing.mjs": ("framing.mjs", "text/javascript; charset=utf-8"),
     "/presentations.mjs": ("presentations.mjs", "text/javascript; charset=utf-8"),
     "/hairstyles.mjs": ("hairstyles.mjs", "text/javascript; charset=utf-8"),

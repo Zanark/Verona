@@ -1,6 +1,9 @@
 Verona workstream index
 
 Stable ID | File | Status | Outcome
+vr-125 | 125_RESOURCE_GRAPH_DASHBOARD.todo | DONE | Eight visible graphs per resource, live expansion and compact grip; qualified and active
+vr-124 | 124_ALL_DESKTOPS_DEFAULT.todo | DONE | Actual owned-window pin readback, popup inheritance/manual-unpin; qualified and active
+vr-123 | 123_TIGHT_HEAD_WINDOW.todo | DONE | Tight native bounds with unchanged projection/movement; protected active refresh
 vr-122 | 122_MANAGER_RESOURCE_VIEW.todo | DONE | Per-head still/CPU/RAM cards and deduplicated overall resource view
 vr-121 | 121_STATELESS_HEAD_NAMES.todo | DONE |65.6millionstateless coined names;248Python cases, protected Manager activation
 vr-120 | 120_EXPRESSION_DELIVERY_QUALIFICATION.todo | DONE |243Python cases; real fixed-audio facial/cue differences, no dropped expression or forced mood

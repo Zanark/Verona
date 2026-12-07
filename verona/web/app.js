@@ -12,6 +12,7 @@ import { createIdleSound } from "/idle-sound.mjs";
 import { attachPerformanceMode } from "/performance-mode.mjs";
 import { attachEyebrows, EYEBROW_GLSL } from "/eyebrows.mjs";
 import { EyeOpacityLayer } from "/eye-opacity.mjs";
+import {motionExtrema, geometryBounds, movementEnvelope} from "/native-viewport.mjs";
 
 const $ = (id) => document.getElementById(id);
 const desktop = window.veronaDesktop;
@@ -574,6 +575,7 @@ class FaceRenderer {
     }
     const eyes = meta.eyes;
     const eyeData = new Int16Array(binary,eyes.positionOffset,eyes.vertices*3);
+    this.eyeData = desktop ? eyeData : null;
     this.eyes = {
       paint: this.anime ? this.buffer(gl.ARRAY_BUFFER, paintData("eyes", eyes.vertices)) : null,
       positions:this.buffer(gl.ARRAY_BUFFER,eyeData),
@@ -909,6 +911,8 @@ class FaceRenderer {
     this.motionData = this.view.style === 0 ? new Int16Array(binary) : null;
     this.frames = metadata.frames;
     const positions = new Int16Array(binary);
+    this.nativeMotionBounds = desktop && document.documentElement.classList.contains("managed-head")
+      ? motionExtrema(positions, this.neutralData) : null;
     this.mouthOpenings = Float32Array.from({length: this.frames}, (_, frame) =>
       sampleMouthOpening(positions, this.meta, this.mouthPairs, frame*this.meta.vertices*3)
         - this.restMouthOpening);
@@ -924,6 +928,7 @@ class FaceRenderer {
     this.mouthOpening = 0;
     this.cheekinessExpression = 0;
     this.motionData = null;
+    this.nativeMotionBounds = null;
     this.releaseNormalSlots();
   }
 
@@ -1014,6 +1019,25 @@ class FaceRenderer {
     gl.uniform1i(u.pass, 0);
   }
 
+  updateNativeViewport(manual, headMode) {
+    if (!desktop || !document.documentElement.classList.contains("managed-head")) return;
+    const hair = this.hairVisible[this.presentationId] ? this.hairData : null;
+    const geometryKey = [this.skin, hair, this.nativeMotionBounds];
+    if (!this.nativeGeometryKey || geometryKey.some((v, i) => v !== this.nativeGeometryKey[i])) {
+      this.nativeGeometry = geometryBounds(this.meta, this.facialProfile, this.neutralData,
+        this.skin.vertices, hair, this.activeHair.vertices, this.nativeMotionBounds, this.anime, this.eyeData);
+      this.nativeGeometryKey = geometryKey;
+      this.nativeEnvelopeKey = null;
+    }
+    const settlingHead = !headMode && this.headAngles.some(v => Math.abs(v) > .0001);
+    const key = [...manual, this.fit, headMode, settlingHead];
+    if (this.nativeEnvelopeKey && key.every((v, i) => v === this.nativeEnvelopeKey[i])) return;
+    this.nativeEnvelopeKey = key;
+    const fit = {...this.fit, scale: this.fit.scale*(headMode ? .8 : 1)};
+    const envelope = movementEnvelope(this.nativeGeometry, this.meta, fit, manual, headMode || settlingHead);
+    desktop.command("viewport", envelope).catch(failure);
+  }
+
   placeOverlayTools(pose, fitScale, zoom, rect) {
     if (!desktop || !document.documentElement.classList.contains("overlay")) return;
     const showHair = this.hairVisible[this.presentationId];
@@ -1048,13 +1072,15 @@ class FaceRenderer {
       const p = this.fit.center.map((value, axis) => (point[axis] - value)*fitScale);
       const x = pose.rotation[0]*p[0] + pose.rotation[3]*p[1] + pose.rotation[6]*p[2] + pose.offset[0];
       const y = pose.rotation[1]*p[0] + pose.rotation[4]*p[1] + pose.rotation[7]*p[2] + pose.offset[1];
-      const screenX = rect.width/2 + x*zoom*.91*rect.height/2;
+      const screenX = rect.left + rect.width/2 + x*zoom*.91*rect.height/2;
       left = Math.min(left, screenX); right = Math.max(right, screenX);
-      top = Math.min(top, rect.height/2 - y*zoom*.91*rect.height/2);
+      top = Math.min(top, rect.top + rect.height/2 - y*zoom*.91*rect.height/2);
     }
     const toolbar = $("overlay-toolbar");
-    const topValue = `${Math.max(8, Math.min(rect.height-36, top-36)).toFixed(1)}px`;
-    const leftValue = `${Math.max(25, Math.min(rect.width-25, (left+right)/2)).toFixed(1)}px`;
+    const managed = document.documentElement.classList.contains("managed-head");
+    const halfWidth = managed ? 26.5 : 25, topRoom = managed ? 40 : 36;
+    const topValue = `${Math.max(8, Math.min(innerHeight-topRoom, top-topRoom)).toFixed(1)}px`;
+    const leftValue = `${Math.max(halfWidth, Math.min(innerWidth-halfWidth, (left+right)/2)).toFixed(1)}px`;
     if (toolbar.style.getPropertyValue("--head-tools-top") !== topValue) toolbar.style.setProperty("--head-tools-top", topValue);
     if (toolbar.style.getPropertyValue("--head-tools-left") !== leftValue) toolbar.style.setProperty("--head-tools-left", leftValue);
   }
@@ -1161,6 +1187,7 @@ class FaceRenderer {
       || this.headAngles.some((value, i) => Math.abs(headTarget[i] - value) >= .0001));
     const pose = trackedHeadPose([this.headAngles[0]+idle.pitch, this.headAngles[1]+idle.yaw],
       manual, center, scale, idle.roll);
+    this.updateNativeViewport(manual, headMode);
     this.placeOverlayTools(pose, fitScale, zoom, rect);
     gl.uniformMatrix3fv(u.rotation, false, pose.rotation);
     gl.uniform3fv(u.rotationOffset, pose.offset);
@@ -1741,6 +1768,7 @@ document.documentElement.addEventListener("mouseleave", () => {
   if (!desktop) { cursor = null; if (!performanceSleeping) draw(); }
 });
 if (desktop) {
+  desktop.onWindowWarning?.(message => failure(new Error(message)));
   document.documentElement.classList.add("desktop");
   $("desktop-bar").hidden = false;
   $("desktop-actions").hidden = false;
@@ -1750,10 +1778,16 @@ if (desktop) {
     cursor = position;
     if (!raf) raf = requestAnimationFrame(animate);
   });
-  desktop.onMode(({ overlay, referenceHeight, zoom, requestedZoom, maxZoom }) => {
+  desktop.onMode(({ overlay, referenceHeight, zoom, requestedZoom, maxZoom, viewport }) => {
     const changed = document.documentElement.classList.contains("overlay") !== overlay;
     document.documentElement.classList.toggle("overlay", overlay);
     if (changed) collapseOverlayTools();
+    const canvas = $("face");
+    for (const [name, value] of Object.entries(overlay && viewport
+      ? {position: "absolute", width: `${viewport.width}px`, height: `${viewport.height}px`,
+        left: `${-viewport.left}px`, top: `${-viewport.top}px`} : {position: "", width: "", height: "", left: "", top: ""})) {
+      canvas.style[name] = value;
+    }
     if (overlay) {
       overlayReferenceHeight = referenceHeight;
       overlayHeadZoom = zoom;

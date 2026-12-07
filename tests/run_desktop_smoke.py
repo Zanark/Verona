@@ -5,9 +5,11 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import threading
 import time
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from verona.desktop import ELECTRON, ROOT, stop_desktop
@@ -20,6 +22,7 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--zoom-only", action="store_true", help="Qualify zoom and same-owner playback without desktop capture.")
     parser.add_argument("--ear-hair", action="store_true", help="Add matched full/cropped lateral-head pixel witnesses to --zoom-only.")
+    parser.add_argument("--viewport-fixture", type=Path, help="Use an existing public-safe mesh/expression fixture; no TTS or inference.")
     args = parser.parse_args()
     if args.ear_hair and not args.zoom_only:
         parser.error("--ear-hair requires --zoom-only; it does not qualify desktop composition.")
@@ -33,7 +36,35 @@ def main() -> None:
 
 
 def run(args) -> None:
-    state = create_state()
+    if args.viewport_fixture:
+        from verona.server import State, WEB
+        fixture = args.viewport_fixture.resolve()
+        mesh_metadata = json.loads((fixture / "mesh.json").read_text())
+        state = State(SimpleNamespace(mesh_metadata=mesh_metadata,
+                                      mesh_bytes=(fixture / "mesh.bin").read_bytes()),
+                      [{"name": "Kokoro Heart", "culture": "en-US"}])
+        state.appearance = {"model": "akari" if "anime" in mesh_metadata else "claire",
+                            "session": "Fixture", "colors": {}}
+        source = (WEB / "app.js").read_text(encoding="utf-8")
+        probe = args.output.resolve() / "viewport-app.js"
+        probe.write_text(source + """
+window.nativeQualification = {get renderer() { return renderer; },
+  freeze() { audio.pause(); blinking?.setActive(false); idleLife?.setActive(false);
+    cancelAnimationFrame(raf); raf=0; }, draw};
+""", encoding="utf-8")
+        state.static["/app.js"] = (str(probe), "text/javascript; charset=utf-8")
+        if (fixture / "expressions.json").is_file():
+            expressions = fixture / "expressions.json"
+            for expression in json.loads(expressions.read_text()):
+                state.static[f"/fixture-{expression}"] = (str(fixture / f"{expression}.bin"), "application/octet-stream")
+        else:
+            metadata = json.loads((fixture / "motion.json").read_text())
+            expressions = args.output.resolve() / "fixture-expressions.json"
+            expressions.write_text(json.dumps({metadata["expression"]: metadata}), encoding="utf-8")
+            state.static[f"/fixture-{metadata['expression']}"] = (str(fixture / "motion.bin"), "application/octet-stream")
+        state.static["/fixture-expressions"] = (str(expressions), "application/json")
+    else:
+        state = create_state()
     server = LocalServer(0, state)
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": .05})
     thread.start()
@@ -42,6 +73,7 @@ def run(args) -> None:
                     "LOCALAPPDATA", "PATH") if key in os.environ}
     try:
         environment["VERONA_LOCAL_URL"] = server.url
+        environment["VERONA_PYTHON"] = sys.executable
         with tempfile.TemporaryDirectory(prefix="owned-desktop-", dir=args.output) as directory:
             with (args.output / "desktop-stderr.log").open("w") as log:
                 child = subprocess.Popen(
@@ -49,7 +81,8 @@ def run(args) -> None:
                      f"--user-data-dir={Path(directory).resolve()}",
                      f"--qualification-output={args.output.resolve()}",
                      *(["--zoom-only"] if args.zoom_only else []),
-                     *(["--ear-hair"] if args.ear_hair else [])],
+                     *(["--ear-hair"] if args.ear_hair else []),
+                     *(["--viewport-only"] if args.viewport_fixture else [])],
                     text=True, cwd=ROOT, env=environment,
                     stdout=log, stderr=log,
                 )

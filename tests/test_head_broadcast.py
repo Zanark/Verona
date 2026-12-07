@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-from verona.agent import manager_path, private_descriptor, session_path
+from verona.agent import AgentError, manager_path, private_descriptor, session_path
 from verona.head_events import (HeadEvents, acknowledge, client_path, consume, feed,
                                 read, signed, verified, watch, write)
 from verona.maintenance import maintenance_path
@@ -203,4 +203,49 @@ class BroadcastTests(unittest.TestCase):
     def test_busy_or_unowned_prepare_releases_only_its_latch(self):
         with self.assertRaisesRegex(RuntimeError, "owned, idle"):
             prepare(self.manager, lambda: [{"owned": False}], "6" * 32)
+        self.assertFalse(maintenance_path().exists())
+
+    def test_prepare_excludes_only_reverified_exited_external_and_retains_its_descriptor(self):
+        before = session_path("Arlo").read_bytes()
+        identifier = "6" * 32
+        external = {"session": "Arlo", "owned": False, "exited": True}
+        with patch("verona.recommission.call", side_effect=AgentError("connection-refused", "Unavailable.")), patch(
+                "verona.recommission.descriptor_process_state", return_value="exited"):
+            result = prepare(self.manager, lambda: [external], identifier)
+        self.assertEqual(result["heads"], [])
+        self.assertEqual(result["excludedExitedExternal"], ["Arlo"])
+        self.assertEqual(session_path("Arlo").read_bytes(), before)
+        value = checkpoint(identifier)
+        self.assertEqual(value["excludedExitedExternal"][0]["descriptor"], self.head)
+        value["state"] = "starting"
+        write(operation_path(identifier), value)
+        manager_path().unlink()
+        with patch("verona.recommission.descriptor_process_state", return_value="exited"):
+            validate_bootstrap(identifier)
+            write(session_path("Arlo"), {**self.head, "instance": "1" * 32})
+            with self.assertRaisesRegex(RuntimeError, "external head changed"):
+                validate_bootstrap(identifier)
+
+    def test_external_response_unknown_owner_and_post_request_failure_block_exclusion(self):
+        external = {"session": "Arlo", "owned": False, "exited": True}
+        cases = [(None, "exited"), ("connection-refused", "unknown"),
+                 ("response-timeout", "exited")]
+        for index, (code, owner) in enumerate(cases):
+            with self.subTest(code=code, owner=owner), patch(
+                    "verona.recommission.call",
+                    side_effect=AgentError(code, "Unavailable.") if code else None,
+                    return_value={"ready": True}), patch(
+                    "verona.recommission.descriptor_process_state", return_value=owner):
+                with self.assertRaisesRegex(RuntimeError, "External head"):
+                    prepare(self.manager, lambda: [external], f"{index + 6:032x}")
+                self.assertFalse(maintenance_path().exists())
+
+    def test_external_changed_descriptor_blocks_exclusion_before_checkpoint(self):
+        external = {"session": "Arlo", "owned": False, "exited": True}
+        with patch("verona.recommission.call", side_effect=AgentError("connection-refused", "Unavailable.")), patch(
+                "verona.recommission.descriptor_process_state", return_value="exited"), patch(
+                "verona.recommission.read_descriptor", side_effect=[self.head, {**self.head, "pid": 999}]):
+            with self.assertRaisesRegex(RuntimeError, "identity is unconfirmed"):
+                prepare(self.manager, lambda: [external], "6" * 32)
+        self.assertFalse(operation_path("6" * 32).exists())
         self.assertFalse(maintenance_path().exists())

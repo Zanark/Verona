@@ -382,6 +382,7 @@ await refresh();
 timer=setInterval(()=>{if(!document.hidden){refresh();if(performanceOpen)refreshPerformance();}},2000);
 
 function showPerformance(open) {
+  if(!open)$("resource-dialog")?.close();
   if(performanceOpen!==open)performanceEpoch++;
   performanceOpen=open;
   $("workspace").hidden=open;$("performance-view").hidden=!open;
@@ -395,24 +396,123 @@ function resourceBytes(value) {
   return `${value.toFixed(unit?1:0)} ${units[unit]}`;
 }
 function resourceCPU(value) {return Number.isFinite(value)?`${value.toFixed(1)}%`:"Warming up / unavailable";}
-function resourceChart(history,field,label) {
-  const root=document.createElement("figure"),caption=document.createElement("figcaption");
-  caption.textContent=label;root.append(caption);
-  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
-  svg.setAttribute("viewBox","0 0 300 64");svg.setAttribute("role","img");svg.setAttribute("aria-label",label);
-  const values=history.filter(point=>Number.isFinite(point[field]));
-  const max=field==="cpuPercent"?100:Math.max(1,...values.map(point=>point[field]));
-  caption.textContent=`${label} (0-${field==="cpuPercent"?"100%":resourceBytes(max)})`;
-  let d="",last=null;
-  for(const [index,point] of history.entries()){
-    if(!Number.isFinite(point[field])){last=null;continue;}
-    const x=history.length>1?index*300/(history.length-1):0,y=60-point[field]/max*56;
-    d+=`${last!==null&&point.at-last<6000?"L":"M"}${x.toFixed(1)},${y.toFixed(1)} `;
-    last=point.at;
+const resourceMetrics=[
+  {field:"cpuPercent",label:"CPU",color:"#72c9ff",format:resourceCPU},
+  {field:"workingSetBytes",label:"Resident RAM",color:"#bb9cff",format:resourceBytes},
+  {field:"privateBytes",label:"Private commit",color:"#8caeff",format:resourceBytes},
+  {field:"readBytesPerSecond",label:"I/O read",color:"#72dfbe",format:v=>Number.isFinite(v)?`${resourceBytes(v)}/s`:"Unavailable"},
+  {field:"writeBytesPerSecond",label:"I/O write",color:"#f0c47d",format:v=>Number.isFinite(v)?`${resourceBytes(v)}/s`:"Unavailable"},
+  ...["processCount","threads","handles"].map((field,index)=>({
+    field,label:["Processes","Threads","Handles"][index],color:["#8dd0d9","#e39dd3","#dcad94"][index],
+    format:v=>Number.isFinite(v)?Math.round(v).toLocaleString():"Unavailable"}))
+];
+const resourceHistories=new Map();
+let expandedResource=null;
+function resourceRows(){return performanceData?[performanceData.overall,performanceData.manager,...performanceData.heads]:[];}
+function recordResourceHistory() {
+  const active=new Set();
+  for(const row of resourceRows()){
+    active.add(row.key);
+    const identity=JSON.stringify(row.identity??null),previous=resourceHistories.get(row.key);
+    const points=previous?.identity===identity?previous.points:new Map();
+    const supplied=row.history??[],last=supplied.at(-1),at=last?.at??performanceData.sampledAt;
+    for(const point of supplied)points.set(point.at,{...points.get(point.at),...point});
+    points.set(at,{...points.get(at),at,...Object.fromEntries(resourceMetrics.map(({field})=>[field,row[field]]))});
+    const history=[...points.values()].sort((a,b)=>a.at-b.at).slice(-60);
+    resourceHistories.set(row.key,{identity,points:new Map(history.map(point=>[point.at,point]))});
   }
-  path.setAttribute("d",d);svg.append(path);root.append(svg);
-  if(!values.length){const text=document.createElement("p");text.textContent="Waiting for measurable samples.";root.append(text);}
-  return root;
+  for(const key of resourceHistories.keys())if(!active.has(key))resourceHistories.delete(key);
+}
+function resourcePlot(row,metric,expanded=false) {
+  const history=[...(resourceHistories.get(row.key)?.points.values()??[])];
+  const width=expanded?Math.max(300,Math.min(1000,innerWidth-112)):600;
+  const height=expanded?Math.max(240,Math.min(440,innerHeight*.45)):240,left=16,right=width-16,top=46,bottom=height-38;
+  const finite=history.filter(point=>Number.isFinite(point[metric.field]));
+  const peak=Math.max(0,...finite.map(point=>point[metric.field]));
+  const magnitude=10**Math.floor(Math.log10(Math.max(1,peak)));
+  const maximum=[1,2,5,10].map(v=>v*magnitude).find(v=>v>=Math.max(1,peak))??magnitude*10;
+  const max=metric.field==="cpuPercent"?Math.min(100,maximum):maximum;
+  const end=history.at(-1)?.at??performanceData.sampledAt,start=end-120000;
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox",`0 0 ${width} ${height}`);svg.setAttribute("role","img");
+  svg.setAttribute("aria-label",`${metric.label}, ${metric.format(row[metric.field])}; axis zero to ${metric.format(max)}; last two minutes`);
+  svg.style.setProperty("--chart-color",metric.color);
+  const node=(type,attributes,text)=>{
+    const result=document.createElementNS(ns,type);
+    for(const [key,value]of Object.entries(attributes))result.setAttribute(key,String(value));
+    if(text!==undefined)result.textContent=text;
+    svg.append(result);return result;
+  };
+  for(let i=0;i<=6;i++){
+    const x=left+(right-left)*i/6;
+    node("line",{x1:x,x2:x,y1:top,y2:bottom,class:"chart-grid"});
+  }
+  for(let i=0;i<=4;i++){
+    const y=top+(bottom-top)*i/4;
+    node("line",{x1:left,x2:right,y1:y,y2:y,class:"chart-grid"});
+  }
+  node("text",{x:left,y:27,class:"chart-axis"},`0 - ${metric.format(max)}${metric.field==="cpuPercent"?" · whole machine":""}`);
+  node("text",{x:left,y:height-9,class:"chart-axis"},"2 min ago");
+  node("text",{x:right,y:height-9,"text-anchor":"end",class:"chart-axis"},"Latest sample");
+  let segment=[];
+  const flush=()=>{
+    if(!segment.length)return;
+    const line=segment.map(([x,y],index)=>`${index?"L":"M"}${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+    const first=segment[0],last=segment.at(-1);
+    node("path",{d:`${line} L${last[0]},${bottom} L${first[0]},${bottom} Z`,class:"chart-area"});
+    node("path",{d:line,class:"chart-line"});
+    if(segment.length===1)node("circle",{cx:first[0],cy:first[1],r:3,class:"chart-point"});
+    segment=[];
+  };
+  let lastAt=null;
+  for(const point of history){
+    if(point.at<start)continue;
+    if(!Number.isFinite(point[metric.field])){flush();lastAt=null;continue;}
+    if(lastAt!==null&&point.at-lastAt>=6000)flush();
+    segment.push([left+(point.at-start)/120000*(right-left),
+      bottom-Math.max(0,Math.min(max,point[metric.field]))/max*(bottom-top)]);
+    lastAt=point.at;
+  }
+  flush();
+  if(!finite.length)node("text",{x:width/2,y:(top+bottom)/2,"text-anchor":"middle",class:"chart-axis"},"Waiting for measurable samples");
+  return svg;
+}
+function updateResourceChart(button,row,metric) {
+  button.querySelector(".chart-value").textContent=metric.format(row[metric.field]);
+  button.querySelector(".chart-plot").replaceChildren(resourcePlot(row,metric));
+  button.setAttribute("aria-label",`Expand ${row.name}: ${metric.label}, ${metric.format(row[metric.field])}`);
+}
+function resourceChart(row,metric) {
+  const button=document.createElement("button");button.type="button";button.className="resource-chart";
+  button.dataset.field=metric.field;button.style.setProperty("--chart-color",metric.color);
+  button.innerHTML='<span class="chart-heading"><span class="chart-title"></span><strong class="chart-value"></strong></span><span class="chart-plot"></span><span class="chart-expand">Expand graph</span>';
+  button.querySelector(".chart-title").textContent=metric.label;
+  button.addEventListener("click",()=>openResourceChart(row.key,metric.field));
+  updateResourceChart(button,row,metric);return button;
+}
+function resourceDialog() {
+  let dialog=$("resource-dialog");
+  if(dialog)return dialog;
+  dialog=document.createElement("dialog");dialog.id="resource-dialog";
+  dialog.setAttribute("aria-labelledby","resource-dialog-title");
+  dialog.innerHTML='<div class="section-heading"><h2 id="resource-dialog-title"></h2><button type="button" class="quiet">Close graph</button></div><p class="resource-expanded-value"></p><div class="resource-expanded-plot"></div><p class="hint">Last two minutes; gaps mean missing samples or paused sampling. Scales adapt to observed usage; CPU is a share of the whole machine, not a single core.</p><p class="resource-expanded-state" role="status"></p>';
+  dialog.querySelector("button").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("close",()=>{expandedResource=null;});
+  window.addEventListener("resize",()=>{if(expandedResource)renderResourceDialog();});
+  document.body.append(dialog);return dialog;
+}
+function openResourceChart(key,field) {
+  expandedResource={key,field};renderResourceDialog();resourceDialog().showModal();
+}
+function renderResourceDialog() {
+  if(!expandedResource)return;
+  const dialog=resourceDialog(),row=resourceRows().find(row=>row.key===expandedResource.key);
+  const metric=resourceMetrics.find(metric=>metric.field===expandedResource.field);
+  if(!row){dialog.querySelector(".resource-expanded-state").textContent="This resource is no longer available.";return;}
+  $("resource-dialog-title").textContent=`${row.name} / ${metric.label}`;
+  dialog.querySelector(".resource-expanded-value").textContent=metric.format(row[metric.field]);
+  dialog.querySelector(".resource-expanded-plot").replaceChildren(resourcePlot(row,metric,true));
+  dialog.querySelector(".resource-expanded-state").textContent=$("performance-state").textContent;
 }
 function renderPerformance() {
   if(!performanceData)return;
@@ -424,9 +524,9 @@ function renderPerformance() {
   for(const [index,row] of rows.entries()){
     let card=existing.get(row.key);
     if(!card){
-      card=document.createElement("details");card.className="performance-card";card.dataset.key=row.key;
-      card.innerHTML='<summary><img class="head-still" hidden alt=""><span class="resource-title"></span><span class="resource-stats"></span></summary><p class="resource-warning"></p><div class="resource-details"></div>';
-      card.addEventListener("toggle",()=>{if(performanceOpen)renderPerformance();});
+      card=document.createElement("article");card.className="performance-card";card.dataset.key=row.key;
+      card.innerHTML='<header class="resource-heading"><img class="head-still" hidden alt=""><h3 class="resource-title"></h3><span class="resource-stats"></span></header><p class="resource-warning"></p><div class="resource-charts"></div><details class="resource-inspector"><summary>Metrics and included processes</summary><div class="resource-details"></div></details>';
+      card.querySelector("details").addEventListener("toggle",()=>{if(performanceOpen)renderPerformance();});
       card.querySelector("img").addEventListener("error",()=>{
         const preview=previewCache.get(row.key);
         if(preview?.image){
@@ -450,8 +550,11 @@ function renderPerformance() {
       root.insertBefore(card,root.children[index]||null);focused?.focus({preventScroll:true});
     }
     existing.delete(row.key);
+    const charts=card.querySelector(".resource-charts");
+    if(!charts.children.length)charts.append(...resourceMetrics.map(metric=>resourceChart(row,metric)));
+    else for(const [index,metric]of resourceMetrics.entries())updateResourceChart(charts.children[index],row,metric);
     const body=card.querySelector(".resource-details");
-    if(!card.open){body.replaceChildren();continue;}
+    if(!card.querySelector("details").open){body.replaceChildren();continue;}
     const previousScroll=body.querySelector(".resource-processes");
     const scrollOffset=previousScroll?.scrollLeft||0,scrollFocused=previousScroll===document.activeElement;
     body.replaceChildren();
@@ -472,9 +575,6 @@ function renderPerformance() {
       term.textContent=label;valueNode.textContent=String(value);metrics.append(term,valueNode);
     }
     body.append(metrics);
-    const charts=document.createElement("div");charts.className="resource-charts";
-    charts.append(resourceChart(row.history,"cpuPercent","CPU trend / last 60 samples"),
-      resourceChart(row.history,"privateBytes","Private commit trend / last 60 samples"));body.append(charts);
     const table=document.createElement("table"),scroll=document.createElement("div");scroll.className="resource-processes";
     const caption=document.createElement("caption");caption.textContent="Included processes (peak RAM is per-process lifetime, not a simultaneous group peak)";
     table.append(caption);
@@ -500,7 +600,9 @@ function renderPerformance() {
   for(const card of existing.values())card.remove();
   const active=new Set(heads.map(row=>row.key));
   for(const key of previewCache.keys())if(!active.has(key))previewCache.delete(key);
-  $("performance-limits").textContent=performanceData.limits;
+  $("performance-limits").textContent=performanceData.limits+
+    " Trends keep at most 60 samples per resource in page memory. Additional RAM, I/O and count history begins when this view is opened; missing history is not zero.";
+  renderResourceDialog();
 }
 async function loadPerformancePreviews() {
   if(previewsBusy||!performanceOpen||document.hidden||!performanceData)return;
@@ -531,6 +633,7 @@ async function refreshPerformance() {
     const data=await request({action:"performance"},AbortSignal.timeout(10000));
     if(!performanceOpen||epoch!==performanceEpoch)return;
     performanceData=data;
+    recordResourceHistory();
     $("performance-error").textContent="";
     $("performance-state").textContent=`Sampled ${new Date(data.sampledAt).toLocaleTimeString()}; ${data.logicalProcessors} logical processors.`;
     renderPerformance();void loadPerformancePreviews();
@@ -539,6 +642,7 @@ async function refreshPerformance() {
       $("performance-error").textContent=`Usage unavailable: ${error.message}`;
       $("performance-state").textContent=performanceData?
         `STALE: last successful sample ${new Date(performanceData.sampledAt).toLocaleTimeString()}.`:"No resource sample available.";
+      renderResourceDialog();
     }
   }finally{performanceBusy=false;}
 }

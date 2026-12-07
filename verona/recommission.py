@@ -26,6 +26,22 @@ def checkpoint(identifier):
     return read(operation_path(identifier), maximum=4194304)
 
 
+def exited_external(head):
+    if head.get("owned") is not False or head.get("exited") is not True:
+        return None
+    descriptor = read_descriptor(session_path(head["session"]))
+    try:
+        call(descriptor, {"action": "status"}, timeout=.8)
+    except AgentError as error:
+        if (error.code not in {"connection-refused", "connect-timeout", "connect-failed"}
+                or descriptor_process_state(descriptor["pid"]) != "exited"
+                or read_descriptor(session_path(head["session"])) != descriptor):
+            raise RuntimeError("External head exit/identity is unconfirmed; no exclusion was prepared.") from error
+    else:
+        raise RuntimeError("External head responded; no exclusion was prepared.")
+    return {"session": head["session"], "descriptor": descriptor}
+
+
 def prepare(manager, inventory, identifier):
     path = operation_path(identifier)
     if path.exists():
@@ -33,15 +49,21 @@ def prepare(manager, inventory, identifier):
     begin(identifier)
     try:
         heads = inventory()
-        if len(heads) > 8:
-            raise RuntimeError("More than eight heads; no bounded recommission was prepared.")
-        saved = []
+        if len(heads) > 64:
+            raise RuntimeError("More than 64 inventory records; no bounded recommission was prepared.")
+        saved, excluded = [], []
         for head in heads:
+            external = exited_external(head)
+            if external is not None:
+                excluded.append(external)
+                continue
             sharing = head.get("sharing")
             if (not head.get("owned") or not head.get("ready") or head.get("appearancePending")
                     or head.get("state") not in {"idle", "completed", "cancelled", "failed"}
                     or (isinstance(sharing, dict) and (sharing["active"] or sharing["queued"]))):
                 raise RuntimeError("Recommission requires confirmed owned, idle heads and a drained FIFO.")
+            if len(saved) >= 8:
+                raise RuntimeError("More than eight owned heads; no bounded recommission was prepared.")
             descriptor = read_descriptor(session_path(head["session"]))
             members = HeadEvents(manager).records(head["session"])
             saved.append({"session": head["session"], "descriptor": descriptor,
@@ -53,11 +75,13 @@ def prepare(manager, inventory, identifier):
                               {"voice", "performance-mode", "mouth-transparency"}}},
                           "clients": sharing.get("clients", 0) if isinstance(sharing, dict) else 0})
         value = {"id": identifier, "state": "prepared", "manager": manager,
+                 "excludedExitedExternal": excluded,
                  "heads": saved, "cancelled": [], "created": time.time()}
         from .agent import private_descriptor
         path.parent.mkdir(parents=True, exist_ok=True)
         private_descriptor(path, value)
-        return {"id": identifier, "state": "prepared", "heads": [h["session"] for h in saved]}
+        return {"id": identifier, "state": "prepared", "heads": [h["session"] for h in saved],
+                "excludedExitedExternal": [h["session"] for h in excluded]}
     except (OSError, RuntimeError, ValueError, KeyError, TypeError):
         end(identifier)
         raise
@@ -85,6 +109,10 @@ def validate_bootstrap(identifier):
     value = checkpoint(identifier)
     if value["state"] != "starting" or value["id"] != identifier:
         raise RuntimeError("Recommission bootstrap is not in its confirmed startup phase.")
+    for head in value.get("excludedExitedExternal", []):
+        if (read_descriptor(session_path(head["session"])) != head["descriptor"]
+                or descriptor_process_state(head["descriptor"]["pid"]) != "exited"):
+            raise RuntimeError("Excluded external head changed; no successor was started.")
     for path, descriptor in [(manager_path(), value["manager"])] + [
             (session_path(h["session"]), h["descriptor"]) for h in value["heads"]]:
         if descriptor_process_state(descriptor["pid"]) != "exited" or not absent(path):
@@ -255,6 +283,7 @@ def run(identifier, *, stay_with_manager=False):
     value.update(state="completed", publishedSubscriptions=published)
     write(path, value)
     result = {"id": identifier, "state": "completed", "heads": proofs,
+              "excludedExitedExternal": [h["session"] for h in value.get("excludedExitedExternal", [])],
               "publishedSubscriptions": published, "legacyAdoption": value["legacyAdoption"],
               "priorClients": sum(h["clients"] for h in value["heads"])}
     if stay_with_manager:

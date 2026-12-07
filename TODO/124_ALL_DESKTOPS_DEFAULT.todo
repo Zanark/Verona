@@ -1,0 +1,39 @@
+ID: vr-124
+Title: Default native heads to Show this window on all desktops
+Status: DONE
+Milestone: Verified per-window Windows virtual-desktop pinning.
+Dependencies: vr-10, vr-99, vr-108
+
+Purpose:
+Make each native head visible across Windows virtual desktops by default,
+without pinning unrelated applications or changing the active desktop.
+
+Tasks:
+- [x] Verify Electron's API limits and identify the current Windows build.
+- [x] Inspect and qualify an owned-HWND Windows implementation.
+- [x] Verify actual shell pin state, ownership and explicit failures.
+- [x] Document platform limits and include only qualified owned activation.
+- [x] Synchronize the original issue/Project and source publication.
+
+Acceptance criteria:
+Read back actual per-window pin state, not just an API return or always-on-top.
+Only touch verified owned head/control windows; never pin an entire app ID,
+switch desktops, capture the desktop, require admin or install a dependency.
+Apply at window creation, not repeated polling or forced re-pinning after
+the user manually unpins. Unsupported/private shell interfaces and uncertain
+responses remain visible diagnostics, never success-shaped fallbacks.
+Preserve shared membership, speech and existing window controls.
+
+Completion evidence:
+Research confirms Electron setVisibleOnAllWorkspaces does nothing on Windows.
+The current host reports Windows11build26200.9911(25H2). Actual native
+head/popup pinning and manual-unpin readback pass, including the compact-grip
+regression. Focused Python/Node worker guards pass. Guarded live activation
+completed; actual current-head shell readback confirms pinned:true with no
+inspection mutation. Manual-unpin inheritance is qualified in owned fixtures.
+
+Completion log:
+- 2026-12-04: Owner requests default per-window visibility on all desktops.
+  Inspect shell interface declarations rather than using Electron's no-op.
+- 2026-12-07: Full recommission, source parity and actual live pin inspection
+  complete; external exited records retained. No future-Windows guarantee.
