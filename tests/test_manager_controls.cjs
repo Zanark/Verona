@@ -395,6 +395,16 @@ app.whenReady().then(async()=>{
   assert.equal(await evaluate(`document.querySelectorAll(".resource-chart").length`),8*(2+await evaluate("managerTest.heads.length")));
   assert.equal(await evaluate(`[...document.querySelectorAll(".resource-chart")].every(button=>
     button.getClientRects().length>0&&!button.closest("details"))`),true);
+  assert.equal(await evaluate(`[...document.querySelectorAll(".resource-chart")].every(button=>{
+    const y=button.querySelector(".chart-y-label"),x=button.querySelector(".chart-x-label");
+    const units={cpuPercent:"% of whole machine",workingSetBytes:"bytes",privateBytes:"bytes",
+      readBytesPerSecond:"bytes/s",writeBytesPerSecond:"bytes/s",processCount:"count",threads:"count",handles:"count"};
+    return y.textContent.startsWith("Y (vertical): ")&&y.textContent.includes(units[button.dataset.field])&&
+      x.textContent.includes("X (horizontal): Time before latest sample (seconds)")&&
+      Number.parseFloat(getComputedStyle(x).fontSize)>=12&&
+      [...button.querySelectorAll(".chart-x-tick")].map(node=>node.textContent).join(",")==="120 s,60 s,0 s";
+  })`),true);
+  assert.deepEqual(await evaluate(`[...document.querySelector('[data-field="processCount"]').querySelectorAll(".chart-y-tick")].map(node=>node.textContent)`),["1","0"]);
   await evaluate(`window.performanceCard=document.querySelector('[data-key="head:qual-b"]');
     performanceCard.querySelector("details").open=true;performanceCard.querySelector("summary").focus();managerTest.refreshPerformance();`);
   await waitFor(`document.getElementById("performance-state").textContent.startsWith("Sampled")`,"resource refresh");
@@ -406,7 +416,9 @@ app.whenReady().then(async()=>{
     cpuGraph.focus();cpuGraph.click();`);
   assert.equal(await evaluate(`document.getElementById("resource-dialog").open`),true);
   assert.match(await evaluate(`document.getElementById("resource-dialog-title").textContent`),/qual-b.*CPU/);
-  assert.match(await evaluate(`document.querySelector(".resource-expanded-plot svg").getAttribute("aria-label")`),/axis zero to.*last two minutes/);
+  assert.match(await evaluate(`document.querySelector(".resource-expanded-plot svg").getAttribute("aria-label")`),/X axis: time, 120 to 0 seconds before the latest confirmed sample; Y axis: CPU \(% of whole machine\), zero to/);
+  assert.match(await evaluate(`document.querySelector(".resource-expanded-plot .chart-y-label").textContent`),/Y \(vertical\): CPU \(% of whole machine\)/);
+  assert.match(await evaluate(`document.querySelector(".resource-expanded-plot .chart-x-label").textContent`),/X \(horizontal\): Time before latest sample \(seconds\)/);
   await evaluate(`managerTest.refreshPerformance()`);
   assert.equal(await evaluate(`document.activeElement===document.querySelector("#resource-dialog button")`),true);
   await capture("manager-performance-expanded.png");
@@ -424,7 +436,15 @@ app.whenReady().then(async()=>{
     managerTest.histories.clear();managerTest.transport.performance=sample;
     await managerTest.refreshPerformance();
   })()`);
-  assert.match(await evaluate(`cpuGraph.querySelector("svg").getAttribute("aria-label")`),/axis zero to 1.0%/);
+  assert.match(await evaluate(`cpuGraph.querySelector("svg").getAttribute("aria-label")`),/Y axis: CPU \(% of whole machine\), zero to 1.0%/);
+  assert.deepEqual(await evaluate(`[...cpuGraph.querySelectorAll(".chart-y-tick")].map(node=>node.textContent)`),["1.0%","0.5%","0.0%"]);
+  assert.equal(await evaluate(`(()=>{
+    const ticks=[...cpuGraph.querySelectorAll(".chart-x-tick")].map(node=>Number(node.getAttribute("x")));
+    const pair=cpuGraph.querySelector(".chart-line").getAttribute("d").match(/[ML]([\\d.]+),/g)
+      .map(value=>Number(value.slice(1,-1)));
+    const latest=Number(cpuGraph.querySelector(".chart-point").getAttribute("cx"));
+    return ticks[1]===(ticks[0]+ticks[2])/2&&Math.abs((pair[1]-pair[0])/(ticks[2]-ticks[0])-2/120)<.0001&&latest===ticks[2];
+  })()`),true);
   assert.equal(await evaluate(`cpuGraph.querySelectorAll(".chart-line").length`),2);
   assert.equal(await evaluate(`performanceCard.querySelector('[data-field="workingSetBytes"] .chart-line').getAttribute("d").includes("L")`),false);
   await evaluate(`(async()=>{
@@ -456,7 +476,15 @@ app.whenReady().then(async()=>{
   await capture("manager-performance-360.png");
   await evaluate(`performanceCard.querySelector('[data-field="workingSetBytes"]').click()`);
   assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
+  assert.equal(await evaluate(`(()=>{
+    const root=document.querySelector(".resource-expanded-plot"),bounds=root.getBoundingClientRect();
+    return root.querySelector(".chart-y-label").textContent.includes("Resident RAM (bytes)")&&
+      [...root.querySelectorAll(".chart-axis-caption,svg text")].every(node=>{
+        const box=node.getBoundingClientRect();return box.left>=bounds.left-1&&box.right<=bounds.right+1;
+      })&&[...root.querySelectorAll(".chart-y-tick")].every(node=>/[KMG]?i?B$/.test(node.textContent));
+  })()`),true);
   await capture("manager-performance-expanded-360.png");
+  report.checks.push("Every metric labels horizontal sample-relative time and vertical quantity/units in readable HTML; positioned unit-bearing ticks, true-time coordinates, whole-machine CPU and discrete one-process scales remain correct in overview and narrow expansion.");
   await evaluate(`document.querySelector("#resource-dialog button").click()`);
   await evaluate(`performanceCard.querySelector("img").dispatchEvent(new Event("error"))`);
   assert.equal(await evaluate(`performanceCard.querySelector("img").hidden`),true);

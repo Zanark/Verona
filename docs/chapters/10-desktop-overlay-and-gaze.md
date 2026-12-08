@@ -427,6 +427,44 @@ RAM backfill, 60-point bounds, identity reset, live modal focus, Escape,
 staleness and 360px layouts. This is technical/visual fixture inspection,
 not a human acceptance or universal dashboard-performance claim.
 
+### Axes must name their dimensions (vr-131)
+
+The owner's follow-up exposed a distinction: a displayed numeric range is
+not enough to explain a graph. `manager.js:resourceMetrics` now names each
+quantity and its units; `resourcePlot` renders explicit **Y (vertical)** and
+**X (horizontal)** captions in both the overview and expanded dialog.
+These are ordinary 12px HTML text, not labels shrunk with a miniature SVG.
+The SVG's accessible description identifies the two dimensions separately.
+
+X is **seconds before the latest confirmed sample**, from 120 on the left,
+through 60 at the midpoint, to zero on the right. Zero does not mean wall-clock
+now: paused/hidden sampling and transport failure can leave an older sample.
+The STALE state remains visible. Three positioned time ticks use the same
+horizontal projection as the data; real-time gaps are still gaps.
+
+Y is the named quantity, rising from zero at the bottom to the adaptive
+ceiling at the top. CPU ticks carry whole-machine percentages; memory ticks
+carry B/KiB/MiB/GiB; I/O ticks carry byte units per second; process/thread/handle
+axes explicitly say count. Value ticks sit at their actual vertical grid
+positions instead of a detached range caption. A one-process scale has only
+zero and one ticks, not duplicated rounded half-process labels. Memory byte
+units do not make private commit resident RAM or I/O disk-only throughput.
+
+The existing timestamp merge, 60-sample bound, missing-value segmentation,
+collector/cache, focus preservation and native dialog remain unchanged.
+Isolated sandboxed Electron qualification covers all eight visible axis
+captions, actual two-second X separation, sub-1% CPU/value ticks, integer-count
+scales, expanded accessible descriptions and uncut 360px labels. Overview
+and narrow expanded software-composited images were inspected. These are
+technical/visual checks, not owner acceptance or a new performance benchmark.
+Only the three compatible Manager frontend assets need delivery; no head,
+audio owner, selected setting or membership needs to restart.
+Delivery verified the actual three served hashes and unchanged head instance,
+process identity, appearance, voice and four clients. A separate actual HTTP
+page verified the overview and expanded captions under production CSP, with
+the final expanded capture inspected. Existing tabs must reload to receive
+new assets; delivery never forcibly reloads them.
+
 ### Retained external records are not refresh targets
 
 The existing full recommission originally required every inventory row to be

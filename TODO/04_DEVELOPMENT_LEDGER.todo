@@ -1,6 +1,26 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-08 - vr131 makes resource graph dimensions explicit
+Cause: owner cannot identify either axis despite the earlier range/endpoints.
+Action: readable HTML X/Y captions for all eight metrics, positioned unit-
+bearing Y ticks and120/60/0second X ticks anchored to the latest sample.
+CPU stays whole-machine; byte/rate/count semantics stay distinct. One-count
+scales omit the rounded midpoint. Accessible SVG descriptions name both axes.
+Evidence:26sandboxed Electron Manager checks pass in an isolated candidate.
+True-time two-second spacing and latest-point alignment, sub-1%CPU ticks,
+count endpoints, all metric captions and360pxexpanded bounds are covered.
+Overview and narrow expanded software-composited captures actually inspected.
+Limits: adaptive scales, no new historical data, no resource benchmark or
+owner acceptance. Demand-only sampling and current shared head unchanged.
+Delivery is a compatible Manager-only frontend promotion, not recommission.
+Actual three served assets match qualified hashes. Same head instance,
+process identity, model/voice/colors and four clients verified before/after;
+no restart or forced operator-tab reload. Actual HTTP overview/expanded
+labels verified. The first live image preceded dialog paint despite correct
+DOM; early paint subscription plus150ms/frame barrier produces the inspected
+expanded live image. Receipts retained; only read-only verification repeated.
+
 2026-12-08 - vr130 strengthens sway and separates inactive records
 Cause: owner requests50%more hair sway and separate stale-head presentation.
 Action: complete shared field/Jacobian gain1.5, with2.25cm/1.875cmXZ

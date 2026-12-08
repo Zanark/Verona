@@ -406,13 +406,13 @@ function resourceBytes(value) {
 }
 function resourceCPU(value) {return Number.isFinite(value)?`${value.toFixed(1)}%`:"Warming up / unavailable";}
 const resourceMetrics=[
-  {field:"cpuPercent",label:"CPU",color:"#72c9ff",format:resourceCPU},
-  {field:"workingSetBytes",label:"Resident RAM",color:"#bb9cff",format:resourceBytes},
-  {field:"privateBytes",label:"Private commit",color:"#8caeff",format:resourceBytes},
-  {field:"readBytesPerSecond",label:"I/O read",color:"#72dfbe",format:v=>Number.isFinite(v)?`${resourceBytes(v)}/s`:"Unavailable"},
-  {field:"writeBytesPerSecond",label:"I/O write",color:"#f0c47d",format:v=>Number.isFinite(v)?`${resourceBytes(v)}/s`:"Unavailable"},
+  {field:"cpuPercent",label:"CPU",axis:"CPU (% of whole machine)",color:"#72c9ff",format:resourceCPU},
+  {field:"workingSetBytes",label:"Resident RAM",axis:"Resident RAM (bytes)",color:"#bb9cff",format:resourceBytes},
+  {field:"privateBytes",label:"Private commit",axis:"Private commit (bytes)",color:"#8caeff",format:resourceBytes},
+  {field:"readBytesPerSecond",label:"I/O read",axis:"I/O read (bytes/s)",color:"#72dfbe",format:v=>Number.isFinite(v)?`${resourceBytes(v)}/s`:"Unavailable"},
+  {field:"writeBytesPerSecond",label:"I/O write",axis:"I/O write (bytes/s)",color:"#f0c47d",format:v=>Number.isFinite(v)?`${resourceBytes(v)}/s`:"Unavailable"},
   ...["processCount","threads","handles"].map((field,index)=>({
-    field,label:["Processes","Threads","Handles"][index],color:["#8dd0d9","#e39dd3","#dcad94"][index],
+    field,label:["Processes","Threads","Handles"][index],axis:`${["Processes","Threads","Handles"][index]} (count)`,count:true,color:["#8dd0d9","#e39dd3","#dcad94"][index],
     format:v=>Number.isFinite(v)?Math.round(v).toLocaleString():"Unavailable"}))
 ];
 const resourceHistories=new Map();
@@ -435,7 +435,7 @@ function recordResourceHistory() {
 function resourcePlot(row,metric,expanded=false) {
   const history=[...(resourceHistories.get(row.key)?.points.values()??[])];
   const width=expanded?Math.max(300,Math.min(1000,innerWidth-112)):600;
-  const height=expanded?Math.max(240,Math.min(440,innerHeight*.45)):240,left=16,right=width-16,top=46,bottom=height-38;
+  const height=expanded?Math.max(240,Math.min(440,innerHeight*.45)):240,left=expanded?100:144,right=width-16,top=18,bottom=height-44;
   const finite=history.filter(point=>Number.isFinite(point[metric.field]));
   const peak=Math.max(0,...finite.map(point=>point[metric.field]));
   const magnitude=10**Math.floor(Math.log10(Math.max(1,peak)));
@@ -444,7 +444,7 @@ function resourcePlot(row,metric,expanded=false) {
   const end=history.at(-1)?.at??performanceData.sampledAt,start=end-120000;
   const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
   svg.setAttribute("viewBox",`0 0 ${width} ${height}`);svg.setAttribute("role","img");
-  svg.setAttribute("aria-label",`${metric.label}, ${metric.format(row[metric.field])}; axis zero to ${metric.format(max)}; last two minutes`);
+  svg.setAttribute("aria-label",`${metric.label}, ${metric.format(row[metric.field])}; X axis: time, 120 to 0 seconds before the latest confirmed sample; Y axis: ${metric.axis}, zero to ${metric.format(max)}`);
   svg.style.setProperty("--chart-color",metric.color);
   const node=(type,attributes,text)=>{
     const result=document.createElementNS(ns,type);
@@ -460,9 +460,13 @@ function resourcePlot(row,metric,expanded=false) {
     const y=top+(bottom-top)*i/4;
     node("line",{x1:left,x2:right,y1:y,y2:y,class:"chart-grid"});
   }
-  node("text",{x:left,y:27,class:"chart-axis"},`0 - ${metric.format(max)}${metric.field==="cpuPercent"?" · whole machine":""}`);
-  node("text",{x:left,y:height-9,class:"chart-axis"},"2 min ago");
-  node("text",{x:right,y:height-9,"text-anchor":"end",class:"chart-axis"},"Latest sample");
+  for(const i of metric.count&&max===1?[0,4]:[0,2,4]){
+    node("text",{x:left-10,y:top+(bottom-top)*i/4+8,"text-anchor":"end",class:"chart-axis chart-y-tick"},
+      metric.format(max*(1-i/4)));
+  }
+  for(const [index,age]of [120,60,0].entries()){
+    node("text",{x:left+(right-left)*index/2,y:height-9,"text-anchor":index===0?"start":index===2?"end":"middle",class:"chart-axis chart-x-tick"},`${age} s`);
+  }
   let segment=[];
   const flush=()=>{
     if(!segment.length)return;
@@ -483,8 +487,12 @@ function resourcePlot(row,metric,expanded=false) {
     lastAt=point.at;
   }
   flush();
-  if(!finite.length)node("text",{x:width/2,y:(top+bottom)/2,"text-anchor":"middle",class:"chart-axis"},"Waiting for measurable samples");
-  return svg;
+  if(!finite.length)node("text",{x:(left+right)/2,y:(top+bottom)/2,"text-anchor":"middle",class:"chart-axis"},"No samples yet");
+  const plot=document.createElement("span");plot.className="resource-plot";
+  plot.innerHTML='<span class="chart-axis-caption chart-y-label"></span><span class="chart-axis-caption chart-x-label"></span>';
+  plot.firstChild.textContent=`Y (vertical): ${metric.axis}`;
+  plot.lastChild.textContent="X (horizontal): Time before latest sample (seconds)";
+  plot.insertBefore(svg,plot.lastChild);return plot;
 }
 function updateResourceChart(button,row,metric) {
   button.querySelector(".chart-value").textContent=metric.format(row[metric.field]);

@@ -82,12 +82,15 @@ summary { cursor: pointer; min-height: 32px; padding: 5px 0; }
 .chart-title { font-weight:600; color:var(--chart-color); }
 .chart-value { font-size:14px; font-variant-numeric:tabular-nums; }
 .chart-expand { display:block; color:var(--muted); font-size:11px; text-align:right; }
+.resource-plot { display:block; }
+.chart-axis-caption { display:block; color:var(--muted); font-size:12px; line-height:1.4; margin:7px 0; overflow-wrap:anywhere; }
+.chart-y-label { min-height:2.8em; }
 .chart-plot svg,.resource-expanded-plot svg { display:block; width:100%; height:auto; }
 .chart-grid { stroke:var(--line); stroke-width:1; vector-effect:non-scaling-stroke; }
 .chart-line { fill:none; stroke:var(--chart-color); stroke-width:1.6; vector-effect:non-scaling-stroke; }
 .chart-area { fill:var(--chart-color); fill-opacity:.12; stroke:none; }
 .chart-point { fill:var(--chart-color); }
-.chart-axis { fill:var(--muted); font-size:24px; font-family:"Segoe UI",sans-serif; }
+.chart-axis { fill:var(--muted); font-size:28px; font-family:"Segoe UI",sans-serif; }
 .resource-expanded-plot .chart-axis { font-size:18px; }
 .resource-inspector>summary { color:var(--muted); font-size:13px; }
 #resource-dialog { color:var(--text); background:var(--surface); border:1px solid var(--field-line); border-radius:14px; width:min(1100px,calc(100vw - 32px)); max-height:calc(100vh - 32px); padding:24px; overflow:auto; }

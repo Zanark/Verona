@@ -5,6 +5,35 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-08 - A range is not an explanation (vr-131)
+
+The owner could see the performance curves but could not identify either
+axis. The earlier ceiling and endpoint captions supplied numbers without
+adequately naming their dimensions. Every graph now explicitly identifies
+vertical Y as its measured quantity and horizontal X as elapsed time before
+the latest confirmed sample. These captions stay at readable HTML text size
+instead of shrinking with the compact SVG.
+
+Positioned Y ticks carry percentages, byte units, byte rates or discrete
+counts. A scale with one process must not round its midpoint into a second
+"1" label, so it displays only zero and one. The X ticks are120,60and0seconds
+and use the data's actual timestamp projection. Zero belongs to the latest
+confirmed sample, not necessarily now; the existing stale warning, missing
+intervals and demand-only history are retained rather than disguised.
+
+The isolated Manager suite passes26checks, including actual two-second
+spacing, unit captions, one-process endpoints and360pxexpanded label bounds.
+Its overview and narrow expanded software-composited images were inspected.
+This is not human readability acceptance or a resource-cost measurement.
+The existing shared head needs no restart: only compatible HTML/CSS/JS assets
+are involved, and existing operator tabs are not forcibly reloaded.
+The three served asset hashes now match the qualified frontend, while the
+same head instance/process, appearance, selected voice and four memberships
+remain intact. Actual HTTP overview/expanded captions were verified. The
+first live image still showed pre-dialog paint; an early offscreen paint
+listener and150ms/frame barrier produced the inspected final expanded image.
+Only read-only verification repeated, never delivery or runtime maintenance.
+
 ## 2026-12-08 - Stronger motion without a faster spring (vr-130)
 
 The owner asked for50%more sway and confirmed that old unavailable heads

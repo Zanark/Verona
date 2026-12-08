@@ -1685,6 +1685,19 @@
       "issueStateReason": "COMPLETED",
       "verified": true,
       "projectStatus": "Done"
+    },
+    "vr-131": {
+      "source": "TODO/131_RESOURCE_GRAPH_AXES.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABmVw0mw",
+      "number": 130,
+      "url": "https://github.com/Zanark/Verona/issues/130",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhPdZ9g",
+      "title": "Make performance graph axes and units explicit",
+      "managedBody": "\n<!-- verona-workstream:vr-131 -->\nWorkstream source: `TODO/131_RESOURCE_GRAPH_AXES.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-131\nTitle: Make performance graph axes and units explicit\nIssue: https://github.com/Zanark/Verona/issues/130\nStatus: DONE\nMilestone: Readable time and quantity axes in overview and expansion\nDependencies: vr-125 graph dashboard and vr-130 Manager baseline.\n\nPurpose:\nThe owner cannot tell what either graph axis represents. Numeric range\nendpoints alone do not communicate time direction, quantity or units.\n\nTasks:\nLabel horizontal time and vertical metric axes on every graph.\nAdd positioned time/value ticks with explicit units and accessible text.\nPreserve measured-time spacing, adaptive scales, gaps and sampling limits.\nQualify isolated overview/expanded/narrow layouts before frontend delivery.\nDocument mechanisms/evidence and verify issue/Project/Git publication.\n\nAcceptance criteria:\nEvery overview and expanded graph identifies X as seconds before the latest\nconfirmed sample, left120to right0, not wall-clock now or sample index.\nY identifies CPU share, memory bytes, byte rates or discrete counts.\nNumeric ticks correspond to actual plotted coordinates. One-count scales\ndo not manufacture fractional counts or repeated rounded tick values.\nLabels stay legible in the responsive grid and360pxexpanded dialog.\nKeyboard/focus, stale/missing history,60point bounds and demand-only cache\nremain intact. No head restart, settings mutation, timer or new history.\n\nCompletion evidence:\nAll26sandboxed Electron Manager checks pass. New cases cover all eight\naxis captions/units, actual two-second time spacing/latest-point alignment,\nsub-1%CPU ticks, one-process endpoints and360pxexpanded label bounds.\nOverview and narrow expanded software-composited images actually inspected.\nThree compatible Manager assets now serve exact qualified hashes from the\nexisting HTTP owner, without restart or forced reload. Head instance,\nprocess identity, model/voice/colors and all four memberships are unchanged.\nActual HTTP overview and expanded graph labels verified independently;\nfinal expanded live image inspected. First capture showed pre-dialog paint\ndespite correct DOM; a fresh read-only capture used an early paint listener,\n150mswait and frame barrier. Both receipts remain, no delivery replay.\nPrivate receipts: .local/qualification/graph-axes-131/manager/controls-report.json,\ndelivery.json and live-second/live-axes.json. Existing tabs need page reload\nto load these assets; they are not forcibly disturbed.\nNo owner visual acceptance or new resource benchmark claimed.\n\nCompletion log:\n2026-12-08: Began an isolated sparse candidate overfc36a4f. Protected live\nsource and current shared head remain unchanged during preparation.\n2026-12-08: Qualified frontend-only promotion and actual HTTP verification\ncomplete. Existing Rejezevu and Manager owners remain running unchanged.\nGit source publication and issue/Project readback are separate closeout gates.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "verified": true,
+      "projectStatus": "Done"
     }
   },
   "verifiedAt": "2026-12-03T10:22:03.314046+00:00"

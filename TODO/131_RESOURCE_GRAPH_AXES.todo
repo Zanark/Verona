@@ -1,0 +1,51 @@
+ID: vr-131
+Title: Make performance graph axes and units explicit
+Issue: https://github.com/Zanark/Verona/issues/130
+Status: DONE
+Milestone: Readable time and quantity axes in overview and expansion
+Dependencies: vr-125 graph dashboard and vr-130 Manager baseline.
+
+Purpose:
+The owner cannot tell what either graph axis represents. Numeric range
+endpoints alone do not communicate time direction, quantity or units.
+
+Tasks:
+Label horizontal time and vertical metric axes on every graph.
+Add positioned time/value ticks with explicit units and accessible text.
+Preserve measured-time spacing, adaptive scales, gaps and sampling limits.
+Qualify isolated overview/expanded/narrow layouts before frontend delivery.
+Document mechanisms/evidence and verify issue/Project/Git publication.
+
+Acceptance criteria:
+Every overview and expanded graph identifies X as seconds before the latest
+confirmed sample, left120to right0, not wall-clock now or sample index.
+Y identifies CPU share, memory bytes, byte rates or discrete counts.
+Numeric ticks correspond to actual plotted coordinates. One-count scales
+do not manufacture fractional counts or repeated rounded tick values.
+Labels stay legible in the responsive grid and360pxexpanded dialog.
+Keyboard/focus, stale/missing history,60point bounds and demand-only cache
+remain intact. No head restart, settings mutation, timer or new history.
+
+Completion evidence:
+All26sandboxed Electron Manager checks pass. New cases cover all eight
+axis captions/units, actual two-second time spacing/latest-point alignment,
+sub-1%CPU ticks, one-process endpoints and360pxexpanded label bounds.
+Overview and narrow expanded software-composited images actually inspected.
+Three compatible Manager assets now serve exact qualified hashes from the
+existing HTTP owner, without restart or forced reload. Head instance,
+process identity, model/voice/colors and all four memberships are unchanged.
+Actual HTTP overview and expanded graph labels verified independently;
+final expanded live image inspected. First capture showed pre-dialog paint
+despite correct DOM; a fresh read-only capture used an early paint listener,
+150mswait and frame barrier. Both receipts remain, no delivery replay.
+Private receipts: .local/qualification/graph-axes-131/manager/controls-report.json,
+delivery.json and live-second/live-axes.json. Existing tabs need page reload
+to load these assets; they are not forcibly disturbed.
+No owner visual acceptance or new resource benchmark claimed.
+
+Completion log:
+2026-12-08: Began an isolated sparse candidate overfc36a4f. Protected live
+source and current shared head remain unchanged during preparation.
+2026-12-08: Qualified frontend-only promotion and actual HTTP verification
+complete. Existing Rejezevu and Manager owners remain running unchanged.
+Git source publication and issue/Project readback are separate closeout gates.

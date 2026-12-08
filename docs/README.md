@@ -1,5 +1,10 @@
 # Verona engineering book
 
+**Explicit performance axes (vr-131):**
+[chapter10](chapters/10-desktop-overlay-and-gaze.md#axes-must-name-their-dimensions-vr-131)
+explains sample-relative time, unit-bearing vertical values and readable
+overview/expanded captions, without changing sampling or restarting a head.
+
 **Stronger response and clearer inventory (vr-130):**
 [chapter10](chapters/10-desktop-overlay-and-gaze.md#stronger-sway-and-retained-inactive-records-vr-130)
 explains1.5xlong-hair displacement, matching bounds/normals and the Manager's

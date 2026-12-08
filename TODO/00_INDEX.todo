@@ -1,6 +1,7 @@
 Verona workstream index
 
 Stable ID | File | Status | Outcome
+vr-131 | 131_RESOURCE_GRAPH_AXES.todo | DONE | Explicit time/metric axes and unit-bearing ticks;26Manager checks, actual HTTP delivery, no head restart
 vr-130 | 130_SWAY_AND_INACTIVE_HEADS.todo | DONE | 1.5x long-hair response, separate inactive records and qualified protected activation
 vr-129 | 129_LONG_HAIR_DYNAMICS.todo | DONE | Long-only anchored inertia, rigid short styles; measured and explicitly approved protected refresh complete
 vr-128 | 128_LOCAL_STORAGE_CLEANUP.todo | DONE | Removed4.5766GiB generated/duplicate payloads;19,795retained hashes exact, live head preserved
