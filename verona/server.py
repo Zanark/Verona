@@ -41,6 +41,9 @@ STATIC = {
     "/presentations.mjs": ("presentations.mjs", "text/javascript; charset=utf-8"),
     "/hairstyles.mjs": ("hairstyles.mjs", "text/javascript; charset=utf-8"),
     "/hair-physics.mjs": ("hair-physics.mjs", "text/javascript; charset=utf-8"),
+    "/easter-eggs.mjs": ("easter-eggs.mjs", "text/javascript; charset=utf-8"),
+    "/interaction-runtime.mjs": ("interaction-runtime.mjs", "text/javascript; charset=utf-8"),
+    "/rainbow-flow.mjs": ("rainbow-flow.mjs", "text/javascript; charset=utf-8"),
     "/agent-player.mjs": ("agent-player.mjs", "text/javascript; charset=utf-8"),
     "/speech-ducking.mjs": ("speech-ducking.mjs", "text/javascript; charset=utf-8"),
     "/face-colors.mjs": ("face-colors.mjs", "text/javascript; charset=utf-8"),
@@ -100,6 +103,13 @@ class State:
         self.speech_worker = None
         self.static = {}
         self.appearance = None
+        from .easter_settings import read_settings
+        try:
+            self.easter_egg_settings = read_settings()
+            self.easter_egg_settings_error = None
+        except (ValueError, OSError, RuntimeError) as error:
+            self.easter_egg_settings = None
+            self.easter_egg_settings_error = f"Interaction settings unavailable: {error}"
 
 
 class LocalServer(ThreadingHTTPServer):
@@ -229,6 +239,8 @@ class Handler(BaseHTTPRequestHandler):
                     "mesh": state.engine.mesh_metadata,
                     "limits": {"characters": MAX_TEXT, "seconds": None},
                     "appearance": state.agent.appearance if state.agent else state.appearance,
+                    "easterEggSettings": state.easter_egg_settings,
+                    "easterEggSettingsError": state.easter_egg_settings_error,
                 })
         elif self.path == "/api/mesh":
             if self.guard(authenticated=True):

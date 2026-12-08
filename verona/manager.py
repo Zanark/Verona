@@ -22,6 +22,7 @@ from .speech import installed_voices
 from .local_voices import choose_session_voice
 from .shared import SharedHead, apply_profile
 from .audio_settings import read_settings, save_settings
+from . import easter_settings
 from .head_names import automatic_head_name
 
 
@@ -578,7 +579,7 @@ class SessionManager:
             authority = value.pop("maintenanceOperation", None)
             if authority not in (None, os.environ["VERONA_RECOMMISSION_ID"]):
                 raise RuntimeError("Recommission operation changed; no action was accepted.")
-            if action not in {"status", "list", "inspect", "global-audio"} or "settings" in value:
+            if action not in {"status", "list", "inspect", "global-audio", "easter-eggs"} or "settings" in value:
                 if authority != os.environ["VERONA_RECOMMISSION_ID"]:
                     raise RuntimeError("Manager is restoring a planned recommission; no new work was accepted.")
         if action == "prepare-recommission":
@@ -608,6 +609,18 @@ class SessionManager:
                 self.events.attach({"client": member["client"], "clientToken": member["clientToken"]},
                                    name, member["profile"], saved=member)
                 return {"restored": True, "session": result["session"]}
+        if action == "easter-eggs":
+            if set(value) not in ({"action"}, {"action", "settings"}):
+                raise ValueError("Invalid universal interaction action fields.")
+            if "settings" in value:
+                from .maintenance import ensure_available
+                ensure_available()
+            with self.lock:
+                if self.closing:
+                    raise RuntimeError("Manager is closing; no interaction setting was changed.")
+                settings = (easter_settings.save_settings(value["settings"])
+                            if "settings" in value else easter_settings.read_settings())
+            return {"easterEggSettings": settings}
         if action == "global-audio":
             if set(value) not in ({"action"}, {"action", "settings"}):
                 raise ValueError("Invalid global audio action fields.")
@@ -703,7 +716,7 @@ class SessionManager:
         if action == "status":
             return {"ready": True, "manager": True,
                     "voiceProvider": "kokoro", "voiceOwnership": 1,
-                    "sharedProfiles": 1, "sharedReplacement": 1, "globalAudioSettings": 1,
+                    "sharedProfiles": 1, "sharedReplacement": 1, "globalAudioSettings": 1, "easterEggSettings": 1,
                     "lifecycleEvents": 1 if self.events else 0,
                     "joinSubscriptions": 1 if self.events else 0, "performanceTelemetry": 1,
                     "profileControls": sorted(PROFILE_CONTROLS)}
@@ -716,7 +729,7 @@ class SessionManager:
             with self.shared_lock:
                 choices = [self._choice_snapshot(choice) for choice in self.choices.values()]
             return {"sessions": self.list(), "models": MODELS, "choices": choices,
-                    "globalAudioSettings": 1,
+                    "globalAudioSettings": 1, "easterEggSettings": 1,
                     "retiredHeads": sorted(retired_names())}
         if action == "choose":
             return self.choose(value["choice"], value["session"])

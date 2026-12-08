@@ -2,6 +2,22 @@
 
 ## Scope and startup
 
+vr-135 adds exactly three secret cursor interactions: dizzy rainbow, nose-boop
+sneeze and head pats. The owner's latest correction makes the master OFF by
+default and requires a head restart to enable or apply policy changes. Snapshot
+policy once per head/server startup: disabled and physical-performance heads
+must not import interaction/gesture/liquid modules, allocate their state or
+install policy watchers. Individual choices remain saved. Hard-disable effects
+in physical performance mode, including
+speech. Respect reduced motion. Reuse cursor events, procedural poses and the
+single RAF; no cursor history, new audio, timer, neural work or minigame.
+The finite filled 3D liquid is a bounded ballistic approximation, not a fluid
+or collision solver. Reset/yield on speech/preparation, lost/hidden context,
+follow/resource/mode changes and scheduling gaps. Keep event-boundary native
+reserves and preserve requested zoom. Policy errors fail closed with controls
+diagnostics; saving confirms durable policy, not a running-head change.
+Never put these reactions in GIFs, galleries or promotional previews.
+
 vr-134 defaults new named heads to a uniform random choice across the seven
 supported model IDs. Explicit choices stay fixed; repeats remain possible.
 Resolve only at actual creation, once before engine/adapter/appearance setup.

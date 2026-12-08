@@ -12,6 +12,126 @@ Only Kokoro is active; physical heads hold exclusive style locks. Native
 voice changes await confirmed ownership, and incompatible old heads are not
 silently adopted or restarted. Shared chats still share one head and FIFO.
 
+## Bounded optional cursor interactions (vr-135)
+
+The owner narrowed this feature to exactly three short interactions and
+explicitly excluded GIFs and showcases. The Manager's **Universal settings**
+form saves a master switch and three individual booleans. **The latest owner
+correction makes the master off by default and requires restarting each head
+to apply changes.** Individual choices initially remain selected, behind a
+closed spoiler disclosure; they do nothing while the master is off. Physical performance
+mode and reduced-motion preferences override this policy; waking for speech
+does not enable the effects. No creation-only head/voice policy changes.
+
+```mermaid
+flowchart TD
+  A[Existing cursor event] --> B{Following, visible and idle?}
+  B -->|No| C[Discard gesture state]
+  B -->|Yes| D[Project cached rest-space feature guides]
+  D --> E[Constant-state deliberate gesture detector]
+  E --> F{Eligible and outside cooldown?}
+  F -->|Yes| G[Finite procedural reaction on the existing RAF]
+  G --> H{Speech, disable, loss or discontinuity?}
+  H -->|Yes| C
+  H -->|No| I[Finish, restore native reserve and release RAF]
+```
+
+### Input, approximation and scheduling
+
+`easter-eggs.mjs:EasterEggs` keeps one previous cursor sample, angular
+accumulation, nose-entry timing and crown stroke counters, not a path or saved
+interaction history. Roughly four consistent circles within6.5seconds trigger
+dizziness; reversing/jittering or stale movement does not accumulate forever.
+A brief nose touch followed by lift triggers the existing2.7second sneeze
+pose; repeated crown strokes trigger a short relaxed-eye/tilt pose.
+There is a shared12second post-reaction cooldown, no queued reaction and no
+new sound. These are authored hit guides and procedural motion, not tactile,
+anatomical, emotional or contact-correct simulation.
+
+`featureAnchors` locates a nearest neutral nose guide and the central crown
+from current geometry only when those resources change. `projectFeature`
+uses the renderer's actual fit, XYZ/follow rotation, pivot offset and zoom,
+including Akari's coordinated warp. Only a few cached points project per draw.
+Native cursor messages include physical screen coordinates so a crop moving
+under a stationary pointer does not become an artificial gesture.
+No extra cursor IPC clock or per-frame mesh scan is introduced.
+The disabled startup path does not import `interaction-runtime.mjs`,
+`easter-eggs.mjs` or `rainbow-flow.mjs`: no detector, projected guides, effect
+program/VAO or interaction media-query listener is created. Physical-performance
+startup takes that same path even if the saved master is on. When only other
+reactions are enabled, the liquid module is not imported either. The small
+startup policy record and null integration checks remain; this is not a claim
+that the whole face uses zero memory or CPU.
+
+`app.js:draw` samples a reaction instead of autonomous idle motion, suspends
+the idle clock during it and keeps the existing RAF only while needed.
+Speech/preparation, follow off, hidden document, context loss, mode/resource
+changes and scheduling gaps discard state. Existing autonomous idle actions
+remain independent of this optional interaction policy. Manual view changes cancel rather
+than trying to retarget an in-flight effect. Performance heads never allocate
+the effect pass. Failures remain in controls, not banners over the face.
+
+### Finite liquid, not a fluid engine
+
+`rainbow-flow.mjs:RainbowFlow` evaluates ballistic parcels
+`p = origin + velocity * age + gravity * age^2 / 2` in the vertex shader.
+Emission lasts1.95seconds, followed by at most.72seconds of parcel lifetime.
+A low-sided shaded tube has moving surface variation, start/stop taper and
+16bounded gravity-driven drops. It remains filled and depth-tested in all
+four presentations; it does not inherit dots or wireframe. The source follows
+the model's mouth guide, while gravity remains screen-down. Head tracking
+temporarily holds during emission/tail so old liquid does not rotate rigidly
+with a new cursor target; the saved follow mode is unchanged.
+
+There are at most two additional draws while liquid is visible, no new face
+attributes, mesh uploads, full-screen textures, bloom or retained fluid grid.
+The small shader/VAO is lazy and reused; context loss or the required head
+restart releases it. Native bounds reserve the worst finite trajectory at
+reaction start/end, never each frame. A small display can temporarily fit a
+smaller head; the native host retains requested zoom and restores it when the
+reserve clears. Placement may still be monitor-clamped. This is a lightweight
+gravity/inertia approximation, not splashing/contact or a physical fluid solve.
+
+### Durable policy and failure boundaries
+
+`easter_settings.py` validates exactly four booleans and atomically replaces
+the bounded JSON file under the owned local application-data directory.
+Only a missing file defaults off; corrupt, oversized or unreadable files are
+retained and reported. The Manager alone mutates universal policy behind the
+normal maintenance barrier. An uncertain save requires inspection, not replay.
+
+`server.py:State` captures policy and any diagnostic once per head/server
+startup. `/api/session` returns that snapshot, not a new disk read. Saving in
+Manager does not hot-load, reconfigure or unload existing renderer modules.
+Even reloading that renderer retains its server's startup choice; restart the
+head/server after saving. This deliberate boundary supersedes the earlier
+unactivated live-watcher candidate. No policy watcher, subscription, revision
+stream or settings polling remains. Corrupt startup settings prevent loading
+the feature and remain a controls diagnostic; a valid save plus head restart
+recovers. An unconfirmed Manager write still requires inspection, never replay.
+
+The isolated candidate passes90focused Python regressions, six deterministic
+Node gesture/bounds cases and28actual sandboxed Manager DOM checks. Actual
+native Claire and Akari fixtures each pass nine checks, including all four
+presentations, real cursor IPC, finite release of the single RAF, two native
+resizes per reaction, monitor-clamped/requested zoom restoration, preparation
+and performance cancellation, and real context loss. Four further native
+startup fixtures cover default off, physical performance, liquid-disabled
+head pats and malformed saved policy. Resource-request records prove the
+forbidden modules are absent, including after saving and renderer reload.
+Initial syntax, premature settling-assertion and test-scope errors were
+retained and corrected. Timing receipts describe cached geometry only, not a
+warm-head off/on benchmark, GPU completion or universal frame-rate guarantee.
+At source promotion, the previous Manager and all recorded head processes had
+already exited, proven by read-only PID checks after the failed connection.
+Activation preparation stopped before creating an operation plan or requesting
+maintenance. All23allowlisted source files were promoted with exact candidate
+hashes under repeated all-exited/unchanged-descriptor checks. No runtime owner,
+descriptor or RAM-only membership was recreated or recovered. This delivery is
+for the next explicit launch, not a restored-head HTTP or live activation claim.
+Human animation acceptance remains a separate boundary.
+No GIF or promotional capture is part of qualification or delivery.
+
 ## Random is a creation policy, not an identity (vr-134)
 
 The owner reports repeatedly starting with Claire and asks for randomized new

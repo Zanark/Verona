@@ -3,7 +3,7 @@ import {HairPhysics, HAIR_PHYSICS_GLSL, HAIR_SWAY_LIMIT, dynamicHairStyle} from 
 import { JAW_CROP, trimJawTopology } from "/framing.mjs";
 import { PRESENTATIONS, presentation, frontFaceTopology, topologyEdges, presentationFit } from "/presentations.mjs";
 import { HAIRSTYLES, hairstyle, createHairstyle, HAIR_FADE_GLSL } from "/hairstyles.mjs";
-import {ANIME_GLSL, animeFitPositions} from "/anime-style.mjs";
+import {ANIME_GLSL, animeFitPositions, animePoint} from "/anime-style.mjs";
 import { startAgent } from "/agent-player.mjs";
 import { attachSpeechDucking } from "/speech-ducking.mjs";
 import { APPEARANCE_KEYS, COLOR_SWATCHES, createAppearance, parseFaceColor } from "/face-colors.mjs";
@@ -43,6 +43,15 @@ for (const id of ["eye-glow-strength", "eye-glow-opacity"]) $(id).addEventListen
   syncEyeOpacity();
 });
 const restingIdle = idlePose();
+let easterEggs=null, interactions=null;
+function resetInteractions() {
+  const reserved=easterEggs?.kind==="rainbow";
+  easterEggs?.reset();
+  if(renderer){renderer.flowAnchor=null;renderer.cursorFeatures=null;renderer.lastInteractionCursor=null;}
+  if(reserved&&renderer)renderer.updateNativeViewport(
+    rotationMatrix(Number($("tilt").value),Number($("yaw").value),Number($("roll").value)),
+    $("cursor-mode").value==="head");
+}
 for (const action of IDLE_ACTIONS) $("idle-action").add(new Option(action.label, action.id));
 const appearance = createAppearance(colors => {
   renderer?.setAppearance(colors);
@@ -610,6 +619,8 @@ class FaceRenderer {
     gl.depthFunc(gl.LEQUAL);
     canvas.addEventListener("webglcontextlost", (event) => {
       event.preventDefault();
+      resetInteractions();
+      this.rainbowFlow?.dispose();this.rainbowFlow=null;
       audio.pause();
       preview.pause();
       blinking?.setActive(false);
@@ -1037,12 +1048,28 @@ class FaceRenderer {
       this.nativeEnvelopeKey = null;
     }
     const settlingHead = !headMode && this.headAngles.some(v => Math.abs(v) > .0001);
-    const key = [...manual, this.fit, headMode, settlingHead];
+    const rainbow=easterEggs?.kind==="rainbow";
+    const key = [...manual, this.fit, headMode, settlingHead, rainbow];
     if (this.nativeEnvelopeKey && key.every((v, i) => v === this.nativeEnvelopeKey[i])) return;
     this.nativeEnvelopeKey = key;
     const fit = {...this.fit, scale: this.fit.scale*(headMode ? .8 : 1)};
     const envelope = movementEnvelope(this.nativeGeometry, this.meta, fit, manual, headMode || settlingHead);
+    if(rainbow) {
+      interactions.reserve(envelope,fit,this.meta);
+    }
     desktop.command("viewport", envelope).catch(failure);
+  }
+
+  interactionCursor(position) {
+    interactions?.cursor(this,position);
+  }
+
+  interactionFrame(pose,fitScale,zoom,rect,now) {
+    interactions?.frame(this,pose,fitScale,zoom,rect,now);
+  }
+
+  drawInteraction(now,fitScale,zoom,aspect) {
+    interactions?.draw(this,now,fitScale,zoom,aspect);
   }
 
   placeOverlayTools(pose, fitScale, zoom, rect) {
@@ -1096,7 +1123,7 @@ class FaceRenderer {
 
   draw(seconds, blink = 0, idle = restingIdle, resting = false) {
     const gl = this.gl;
-    if (gl.isContextLost()) { this.gazeMoving = false; this.hairPhysics.reset(); return; }
+    if (gl.isContextLost()) { this.gazeMoving = false; this.hairPhysics.reset(); resetInteractions(); return; }
     const polygonView = this.view.style > 0 || $("appearance").value === "polygon";
     const ratio = Math.min(window.devicePixelRatio || 1, this.view.style === 4 ? 1.5 : polygonView ? 2 : 1.5);
     const width = Math.max(1, Math.round(this.canvas.clientWidth * ratio));
@@ -1190,7 +1217,8 @@ class FaceRenderer {
       const next = value + (desired[i] - value) * smoothing;
       return Math.abs(desired[i] - next) < .0001 ? desired[i] : next;
     });
-    this.headAngles = performanceSleeping ? [0, 0] : settle(this.headAngles, headTarget);
+    const holdHead=interactions?.holdHead(now);
+    this.headAngles = performanceSleeping ? [0, 0] : holdHead?this.headAngles:settle(this.headAngles, headTarget);
     this.gaze = headMode || performanceSleeping ? [0, 0] : settle(this.gaze, target);
     this.gazeMoving = !performanceSleeping && (this.gaze.some((value, i) => Math.abs(target[i] - value) >= .0001)
       || this.headAngles.some((value, i) => Math.abs(headTarget[i] - value) >= .0001));
@@ -1203,6 +1231,7 @@ class FaceRenderer {
     gl.uniform1f(u.hairTwist, this.hairPhysics.twist);
     this.updateNativeViewport(manual, headMode);
     this.placeOverlayTools(pose, fitScale, zoom, rect);
+    this.interactionFrame(pose,fitScale,zoom,rect,now);
     gl.uniformMatrix3fv(u.rotation, false, pose.rotation);
     gl.uniform3fv(u.rotationOffset, pose.offset);
     gl.uniform2f(u.gaze, Math.max(-.42, Math.min(.42, this.gaze[0]*(1-idle.gazeWeight)+idle.gazeX)),
@@ -1223,6 +1252,7 @@ class FaceRenderer {
       if ($("geometry-details").textContent !== description) $("geometry-details").textContent = description;
       this.geometryKey = null;
       this.canvas.dataset.presentation = this.presentationId;
+      this.drawInteraction(now,fitScale,zoom,width/height);
       this.eyeOpacityLayer.finish(headOpacity);
       return;
     }
@@ -1296,19 +1326,24 @@ class FaceRenderer {
         + (this.headOnly ? `; jaw-following cut, ${this.neck.depth.toFixed(1)} cm neck.` : ".")
         + " Framing changes rendering only, not speech generation.";
     }
+    this.drawInteraction(now,fitScale,zoom,width/height);
     this.eyeOpacityLayer.finish(headOpacity);
   }
 }
 
 function draw() {
   const blink = blinking?.sample();
-  const idle = idleLife?.sample() || restingIdle;
+  const wasReacting=easterEggs?.moving;
+  const reaction=easterEggs?.sample(performance.now(),interactionAvailable());
+  if(wasReacting&&!easterEggs.moving)idleLife?.refresh();
+  const idle = reaction || idleLife?.sample() || restingIdle;
   if (renderer) {
     renderer.draw(audio.currentTime, blink?.amount || 0, idle,
       agentOutput && !agentLocked && audio.paused && preview.paused);
     if (renderer.canvas.dataset.idleAction !== (idle.id || "")) renderer.canvas.dataset.idleAction = idle.id || "";
   }
   const status = performanceSleeping ? "Performance mode: idle life and blinking suspended until speech."
+    : reaction ? "Interactive reaction."
     : idle.moving ? IDLE_ACTIONS.find(action => action.id === idle.id).label
     : !$("idle-life").checked ? "Idle life off."
     : idleAvailable() ? "Idle life ready: occasional local actions; no session decisions."
@@ -1322,13 +1357,24 @@ function draw() {
 }
 
 function idleAvailable() {
+  return !easterEggs?.moving&&restAvailable();
+}
+
+function interactionAvailable() {
+  return Boolean(easterEggs?.settings.enabled&&!physicalPerformance&&!interactions.reduced.matches&&!document.hidden
+    &&$("follow-eyes").checked&&cursor&&restAvailable());
+}
+
+function restAvailable() {
   return Boolean(renderer && !performanceSleeping && !renderer.gl.isContextLost() && !busy && !agentLocked
+    &&audio.paused&&preview.paused
     && (!clip || audio.ended || agentOutput && audio.paused)
     && (!previewUrl || preview.ended || agentOutput && preview.paused)
     && !audio.seeking && !preview.seeking);
 }
 
 function refreshIdleLife() {
+  if(!interactionAvailable())resetInteractions();
   idleLife?.refresh();
   $("idle-preview").disabled = !$("idle-life").checked || !idleAvailable() || document.hidden;
   $("clear-speech").disabled = busy || agentLocked || (!clip && !previewUrl);
@@ -1735,6 +1781,8 @@ for (const id of ["pattern-density", "pattern-gap"]) $(id).addEventListener("inp
   pattern[id === "pattern-density" ? 0 : 1] = Number($(id).value);
   syncPresentationControls(); draw();
 });
+for(const id of ["presentation","mesh-detail","neck-depth","hairstyle","hair","framing","tilt","yaw","roll","zoom"])
+  $(id).addEventListener("input",()=>{if(!applyingDesktopZoom)resetInteractions();},true);
 $("presentation").addEventListener("input", () => {
   try { renderer.setPresentation($("presentation").value); syncPresentationControls(); draw(); }
   catch (error) { syncPresentationControls(); failure(error); }
@@ -1761,9 +1809,11 @@ $("hair-physics").addEventListener("input", () => {
 });
 document.addEventListener("visibilitychange", () => {
   renderer?.hairPhysics.reset();
+  resetInteractions();
   draw();
 });
 $("cursor-mode").addEventListener("input", () => {
+  resetInteractions();
   if (renderer) { renderer.gaze = [0, 0]; renderer.headAngles = [0, 0]; }
   draw();
 });
@@ -1778,6 +1828,7 @@ $("reset-view").addEventListener("click", () => {
   draw();
 });
 $("follow-eyes").addEventListener("input", async () => {
+  resetInteractions();
   try { if (desktop) await desktop.command("follow", $("follow-eyes").checked); }
   catch (error) { failure(error); }
   draw();
@@ -1785,10 +1836,11 @@ $("follow-eyes").addEventListener("input", async () => {
 window.addEventListener("mousemove", (event) => {
   if (performanceSleeping || !$("follow-eyes").checked || desktop) return;
   cursor = { x: event.clientX, y: event.clientY };
+  renderer?.interactionCursor(cursor);
   if (!raf) raf = requestAnimationFrame(animate);
 });
 document.documentElement.addEventListener("mouseleave", () => {
-  if (!desktop) { cursor = null; if (!performanceSleeping) draw(); }
+  if (!desktop) { cursor = null;resetInteractions();if (!performanceSleeping) draw(); }
 });
 if (desktop) {
   desktop.onWindowWarning?.(message => failure(new Error(message)));
@@ -1799,10 +1851,12 @@ if (desktop) {
   desktop.onCursor((position) => {
     if (performanceSleeping || !$("follow-eyes").checked) return;
     cursor = position;
+    renderer?.interactionCursor(position);
     if (!raf) raf = requestAnimationFrame(animate);
   });
-  desktop.onMode(({ overlay, referenceHeight, zoom, requestedZoom, maxZoom, viewport }) => {
+  desktop.onMode(({ overlay, referenceHeight, zoom, requestedZoom, maxZoom, viewport, interactionZoom }) => {
     const changed = document.documentElement.classList.contains("overlay") !== overlay;
+    if(changed)resetInteractions();
     document.documentElement.classList.toggle("overlay", overlay);
     if (changed) collapseOverlayTools();
     const canvas = $("face");
@@ -1816,8 +1870,8 @@ if (desktop) {
       overlayHeadZoom = zoom;
     }
     const input = $("zoom"), current = Number(input.value);
-    input.max = String(maxZoom);
-    if (changed || current === requestedZoom) input.value = String(zoom);
+    input.max = String(Math.max(maxZoom,interactionZoom??0));
+    if (changed || current === requestedZoom) input.value = String(interactionZoom??zoom);
     applyingDesktopZoom = true;
     try { input.dispatchEvent(new Event("input")); }
     finally { applyingDesktopZoom = false; }
@@ -1931,6 +1985,17 @@ try {
   $("status").textContent = `Ready. Verona styling / ${session.mesh.identity} motion; ${session.mesh.vertices.toLocaleString()} connected face points.`;
   const performanceOnly = session.appearance?.performanceMode === true;
   physicalPerformance = performanceOnly;
+  if(session.easterEggSettingsError)failure(new Error(session.easterEggSettingsError));
+  if(session.easterEggSettings?.enabled===true&&!performanceOnly) {
+    try {
+      const {InteractionRuntime}=await import("/interaction-runtime.mjs");
+      const liquid=session.easterEggSettings.rainbow?await import("/rainbow-flow.mjs"):null;
+      interactions=new InteractionRuntime(session.easterEggSettings,liquid,{
+        available:interactionAvailable,refresh:refreshIdleLife,wake:draw,reset:resetInteractions,failure,$
+      });
+      easterEggs=interactions.eggs;
+    } catch(error) {failure(error);}
+  }
   $("performance-badge").hidden = !performanceOnly;
   $("performance-status").hidden = !performanceOnly;
   attachPerformanceMode(performanceOnly, $("head-opacity"), [audio, preview], state => {

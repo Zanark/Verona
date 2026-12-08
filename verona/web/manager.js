@@ -8,6 +8,22 @@ let globalAudioSupported = false, globalAudioEditing = false, globalAudioLoaded 
 let performanceOpen=false, performanceBusy=false, performanceEpoch=0, performanceData=null, previewsBusy=false;
 const previewCache=new Map();
 const drafts = new Map(), pending = new Set();
+const eggKeys = ["enabled","rainbow","sneeze","headpat"];
+let eggsSupported=false, eggsLoaded=false, eggsEditing=false;
+function eggSettingsConfirmed(result) {
+  const settings=result.easterEggSettings;
+  if(!settings||Object.keys(settings).length!==eggKeys.length
+      ||eggKeys.some(key=>typeof settings[key]!=="boolean"))
+    throw new Error("Invalid universal interaction settings; inspect before saving.");
+  for(const key of eggKeys)$(`eg-${key}`).checked=settings[key];
+  eggsLoaded=true;eggsEditing=false;
+  $("eg-state").textContent="Saved for all heads. Restart each head to apply changes; disabled heads do not load the effects.";
+}
+async function refreshEggSettings() {
+  if(!eggsSupported||eggsEditing||pending.has("save-easter-eggs"))return;
+  try {eggSettingsConfirmed(await request({action:"easter-eggs"}));}
+  catch(error) {eggsLoaded=false;$("eg-state").textContent=error.message||String(error);}
+}
 function globalAudioConfirmed(result) {
   const percent = result.audioSettings?.spotifyDuckingPercent;
   if (!Number.isInteger(percent) || percent < 0 || percent > 100)
@@ -236,6 +252,9 @@ function display() {
   const audioAvailable=available&&globalAudioSupported&&globalAudioLoaded&&!pending.has("save-global-audio");
   $("spotify-duck-percent").disabled=!audioAvailable;
   $("save-global-audio").disabled=!audioAvailable;
+  const eggsAvailable=available&&eggsSupported&&eggsLoaded&&!pending.has("save-easter-eggs");
+  for(const key of eggKeys)$(`eg-${key}`).disabled=!eggsAvailable;
+  $("save-easter-eggs").disabled=!eggsAvailable;
   if(!available)for(const button of $("head-choices").querySelectorAll("button"))button.disabled=true;
   $("create-head").disabled=!available||pending.has("create-head");
   $("save-colors").disabled=!selected||!session?.ready||!available||pending.has("save-colors");
@@ -282,6 +301,8 @@ async function refresh() {
     if(started!==revision){refreshAgain=true;return;}
     sessions=rows;
     globalAudioSupported=result.globalAudioSettings===1;
+    eggsSupported=result.easterEggSettings===1;
+    if(!eggsSupported){eggsLoaded=false;$("eg-state").textContent="This Manager needs an authorised update for Easter eggs.";}
     if(!globalAudioSupported) {
       globalAudioLoaded=false;
       $("global-audio-state").textContent="The running Manager needs an authorised upgrade to edit universal audio.";
@@ -296,6 +317,7 @@ async function refresh() {
     showHeadChoices(result.choices||[]);
     if(errorKind==="refresh"){$("error").textContent="";errorKind="";}
     await refreshGlobalAudio();
+    await refreshEggSettings();
     display();
   } catch(error){
     if(!stopped){connection="stale";fail(error,"refresh");display();}
@@ -305,6 +327,23 @@ async function refresh() {
   }
 }
 $("new").addEventListener("click",()=>{choose(null);$("name").focus();});
+for(const key of eggKeys)$(`eg-${key}`).addEventListener("input",()=>{
+  eggsEditing=true;$("eg-state").textContent="Unsaved universal changes.";
+});
+$("easter-eggs").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!eggsSupported||!eggsLoaded)return;
+  await act("save-easter-eggs","Saving...",async()=>{
+    try {
+      eggSettingsConfirmed(await request({action:"easter-eggs",
+        settings:Object.fromEntries(eggKeys.map(key=>[key,$(`eg-${key}`).checked]))}));
+    } catch(error) {
+      eggsLoaded=false;eggsEditing=false;
+      $("eg-state").textContent="Save unconfirmed. Refresh to inspect before another change.";
+      throw error;
+    }
+  });
+});
 $("spotify-duck-percent").addEventListener("input",()=>{
   globalAudioEditing=true;
   $("spotify-duck-value").textContent=`${$("spotify-duck-percent").value}%`;

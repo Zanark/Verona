@@ -1,0 +1,77 @@
+ID: vr-135
+Issue: https://github.com/Zanark/Verona/issues/134
+Title: Add three bounded optional cursor interactions
+Status: DONE
+Milestone: Secret interactive reactions with universal policy and bounded work
+Dependencies: Existing cursor IPC, procedural idle poses, shared WebGL renderer,
+single RAF, native cropped viewport and Manager-only universal settings.
+
+Purpose:
+The owner requests playful cursor interactions, then narrows the agreed scope
+to exactly three. The latest correction makes them off by default, entirely
+unloaded while disabled, with a head restart required to apply settings. They
+must be brief, lightweight and absent
+in physical performance mode. No GIF, gallery or promotional preview.
+
+Tasks:
+Implement saved master and three individual boolean settings in the Manager.
+Snapshot policy at head/server startup; conditionally import effects only for
+enabled normal heads. No watcher, hot loading or polling.
+Recognize deliberate circles, brief nose touches and repeated crown strokes
+from existing cursor events in both follow modes using projected native guides.
+Reuse bounded procedural poses and add a finite solid 3D ballistic liquid pass.
+Use one RAF, bounded cooldowns/resources and event-boundary viewport reserves.
+Yield to speech/preparation and reset on disabled/hidden/unavailable context,
+resource/mode changes or scheduling gaps. Qualify in the isolated candidate.
+Preserve live owners through any required protected activation. If the recorded
+owners have already exited, publish source without recreating a shared head
+or claiming that lost RAM-only membership was restored.
+
+Acceptance criteria:
+Exactly three reactions; no minigame, new sound, collision/fluid-solver claim,
+cursor history, neural inference, model selection change or extra frame loop.
+Rainbow geometry remains volumetric and filled in every presentation; finite
+emission, gravity, drops, taper and cleanup are observable, not a static prop.
+Settings use exact booleans, atomic saving, explicit diagnostics/fail-closed
+startup and no uncertain-write replay. Disabled/performance heads import no
+interaction/gesture/liquid modules or effect state. Renderer reload cannot
+adopt newly saved policy; a head/server restart is required. Performance mode blocks effects
+even while speaking. Native bounds change at reaction boundaries, not per frame.
+No GIF or showcase publication, no automatic capture, no live-owner disruption.
+
+Completion evidence:
+Qualified candidate source is promoted to the main checkout; no live activation
+or human acceptance is claimed.
+Focused policy/audio/session/shared/lifecycle/server regressions pass90Python
+tests; deterministic gesture/bounds scope passes six Node cases.
+Actual sandboxed Manager passes28checks with default-off/restart/readback UX.
+Native Claire/Akari each pass nine checks across four presentations, real cursor
+IPC, finite RAF release, bounded native resizing, zoom restoration, cancellation
+and actual WebGL context loss. Four extra native startup fixtures prove default
+off, performance override, liquid-disabled head pats and malformed policy do
+not load the forbidden modules, including after save/renderer reload.
+Initial syntax, premature RAF settling and test-scope failures remain retained.
+All23allowlisted destination files match the qualified candidate at promotion.
+Before promotion, read-only inspection proved the Manager and all three recorded
+head PIDs exited. The prepared-activation command failed on the unavailable
+Manager before creating a plan or requesting maintenance. No runtime was
+recreated, recovered, closed or replayed; descriptor files remain byte-identical.
+Earlier live-head/membership observations are historical, not current readiness.
+Actual restored-head HTTP delivery is not claimed. Source publication does not
+reconstruct RAM-only memberships or authorize recovery of a manually closed head.
+
+Completion log:
+2026-12-08: Scope narrowed by owner to dizzy rainbow, nose-boop sneeze and
+head pats. Initial default on later superseded; performance off. Owner is away;
+no further questions.
+2026-12-08: Created isolated candidate over771f3ef, preserving live source.
+Implemented policy, bounded detectors, shared-pose integration
+and procedural 3D pass. No GIF or public visual artifact has been created.
+2026-12-08: Owner changes default to OFF with an actual no-load/restart boundary
+and explicitly requests push. Removed the unactivated watcher/IPC mechanism;
+implemented startup snapshot and dynamic imports. Qualified revised behavior.
+2026-12-08: Production owners had independently exited before activation
+preparation. Promoted exact qualified source under an all-exited/unchanged-
+descriptor guard instead; did not resurrect a head or reuse a checkpoint.
+Finished source/documentation delivery; remote commit identity belongs to Git
+history, separately from runtime activation and human animation acceptance.

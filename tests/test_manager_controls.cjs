@@ -59,6 +59,7 @@ app.whenReady().then(async()=>{
         control("volume","range","0.8")]}));
     const fixtureCalls=[],fixtureChoices=[];
     let fixtureAudio={spotifyDuckingPercent:10};
+    let fixtureEggs={enabled:false,rainbow:true,sneeze:true,headpat:true};
     const transport={offline:false,hold:null,release:null,reject:null};
     Object.defineProperty(document,"hidden",{configurable:true,get:()=>transport.hidden===true});
     window.fetch=async(_,options)=>{
@@ -69,7 +70,7 @@ app.whenReady().then(async()=>{
       const blocked=held?new Promise(resolve=>{transport.release=resolve;transport.hold=null;}):null;
       if(blocked&&payload.action!=="list")await blocked;
       let value;
-      if(payload.action==="list")value={globalAudioSettings:1,models:fixtureModels,choices:fixtureChoices,sessions:fixtureHeads.map(({controls,...head})=>head)};
+      if(payload.action==="list")value={globalAudioSettings:1,easterEggSettings:1,models:fixtureModels,choices:fixtureChoices,sessions:fixtureHeads.map(({controls,...head})=>head)};
       else if(payload.action==="performance"){
         const group=(key,name,pid)=>({key,name,identity:{pid,created:pid*100},
           cpuPercent:name==="qual-a"?null:pid,workingSetBytes:pid*104857600,privateBytes:pid*52428800,
@@ -90,6 +91,10 @@ app.whenReady().then(async()=>{
       else if(payload.action==="global-audio"){
         if(payload.settings)fixtureAudio={...payload.settings};
         value={audioSettings:fixtureAudio};
+      }
+      else if(payload.action==="easter-eggs"){
+        if(payload.settings)fixtureEggs={...payload.settings};
+        value={easterEggSettings:fixtureEggs};
       }
       else if(payload.action==="choose"){
         const index=fixtureChoices.findIndex(choice=>choice.choice===payload.choice);
@@ -142,6 +147,28 @@ app.whenReady().then(async()=>{
   assert.equal(await evaluate(`document.getElementById("close").getClientRects().length`),0);
   assert.equal(await evaluate(`document.getElementById("model").value`),"random");
   assert.equal(await evaluate(`document.querySelectorAll("#close").length`),1);
+  assert.equal(await evaluate(`document.getElementById("eg-enabled").checked`),false);
+  assert.equal(await evaluate(`document.querySelector("#easter-eggs details").open`),false);
+  await evaluate(`(async()=>{
+    const input=document.getElementById("eg-enabled");input.checked=true;input.dispatchEvent(new Event("input"));
+    await managerTest.refresh();
+  })()`);
+  assert.equal(await evaluate(`document.getElementById("eg-enabled").checked`),true);
+  await evaluate(`document.getElementById("easter-eggs").requestSubmit()`);
+  await waitFor(`managerTest.calls.some(c=>c.action==="easter-eggs"&&c.settings?.enabled===true)`,"save universal interactions");
+  await waitFor(`!document.getElementById("save-easter-eggs").disabled`,"confirmed interaction save");
+  assert.match(await evaluate(`document.getElementById("eg-state").textContent`),/Saved for all heads/);
+  assert.match(await evaluate(`document.getElementById("eg-state").textContent`),/Restart each head/);
+  await evaluate(`(()=>{
+    managerTest.transport.reject="easter-eggs";
+    document.getElementById("easter-eggs").requestSubmit();
+  })()`);
+  await waitFor(`document.getElementById("eg-state").textContent.includes("unconfirmed")`,"unconfirmed interaction save");
+  assert.equal(await evaluate(`document.getElementById("save-easter-eggs").disabled`),true);
+  await evaluate(`managerTest.refresh()`);
+  assert.equal(await evaluate(`document.getElementById("eg-enabled").checked`),true);
+  assert.equal(await evaluate(`document.getElementById("save-easter-eggs").disabled`),false);
+  report.checks.push("Universal Easter egg settings default off, explain restart/no-load semantics, preserve unsaved edits, save exact booleans and inspect unconfirmed writes without replay; individual surprises remain collapsed.");
   await evaluate(`(async()=>{
     managerTest.heads.push(
       {session:"retained-exited",state:"unavailable",exited:true,ready:false,owned:false,

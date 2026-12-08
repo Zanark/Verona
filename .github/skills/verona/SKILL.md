@@ -856,6 +856,13 @@ caches or desktop placement; profiles themselves remain with the broker.
 
 ## 8. Best performance without pretending the face is real-time inference
 
+Optional cursor Easter eggs are off by default. Manager's Universal settings
+saves the choice for future head/server startup; restart the head after saving.
+Disabled and physical-performance heads do not import the interaction/gesture/
+liquid modules, create effect state or watch for policy changes. Saving or
+reloading only the renderer does not enable them. Existing idle life is
+independent. Keep these secret reactions out of GIFs and showcases.
+
 Current loading contract (vr-57, extended by vr-65/66): FaceMesh is a
 presentation, not a second neural identity. The manager does not load a model
 or numerical/inference libraries; each warm head loads either Mark's own

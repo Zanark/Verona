@@ -50,6 +50,18 @@
       <p id="global-audio-state" class="hint" role="status">Waiting for the Manager.</p>
       <button id="save-global-audio" type="submit" disabled>Save universal audio</button>
     </form>
+    <form id="easter-eggs" class="surface">
+      <h3>Universal settings</h3>
+      <label class="check-label"><input id="eg-enabled" type="checkbox" disabled> Enable Easter eggs</label>
+      <p class="hint">Off by default: disabled heads do not load the effects. Save, then restart each head to apply changes. Only while following the cursor; never in performance mode or during speech.</p>
+      <details><summary>Individual surprises (spoilers)</summary>
+        <label class="check-label"><input id="eg-rainbow" type="checkbox" disabled> Dizzy rainbow</label>
+        <label class="check-label"><input id="eg-sneeze" type="checkbox" disabled> Nose-boop sneeze</label>
+        <label class="check-label"><input id="eg-headpat" type="checkbox" disabled> Head pats</label>
+      </details>
+      <p id="eg-state" class="hint" role="status">Waiting for the Manager.</p>
+      <button id="save-easter-eggs" type="submit" disabled>Save universal settings</button>
+    </form>
     <form id="create" class="surface">
       <h3>A face for this session</h3><p class="hint">Choose its identity once. Customize its colors below before creating.
         New sessions automatically choose an unused installed voice, preferring the optional offline Kokoro pack.

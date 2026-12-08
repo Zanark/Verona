@@ -5,6 +5,49 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-08 - A surprise needs an end, not another loop (vr-135)
+
+The owner asked for interactive Easter eggs, then cut the scope to three:
+dizzy rainbow, nose-boop sneeze and head pats. The latest correction supersedes
+the initial default-on choice: **off by default, not loaded while disabled,
+and a head restart required to apply changes**. They remain absent from
+performance mode and kept out of GIFs/showcases. Elaborate props
+and minigames are not part of this implementation.
+
+The engineering boundary is finite optional motion. Existing cursor events
+feed constant-state detectors; existing idle-pose fields drive the face.
+A short shaded volumetric liquid pass analytically advects bounded parcels
+under gravity, then stops emitting and disappears. This is not a fluid solver.
+The existing RAF and native lifetime still own everything; idle work does
+not become a new continuous frame loop or polling timer.
+
+Universal policy is strict, atomic and Manager-owned. Each head/server takes
+one startup snapshot. No live watcher remains; neither saving nor a renderer
+reload can enable a disabled head. Only an enabled normal head dynamically
+imports the interaction runtime/controller, and only an enabled rainbow
+choice imports liquid rendering. Missing policy defaults off; malformed
+policy keeps the feature unloaded with diagnostics. This is a genuine loading
+boundary, not an always-loaded animation hidden by a checkbox.
+
+The isolated candidate passes90Python regressions, six Node cases and28actual
+Manager checks. Claire and Akari each pass nine native fixture checks, with
+finite RAF release, four filled presentations, native clipping and zoom,
+cursor IPC and real context loss. Four startup fixtures prove no-load/default,
+performance, liquid-disabled and corruption behavior. Initial export syntax,
+too-early RAF settling and test-scope failures remain in private receipts.
+No whole-app memory saving, warm-head speedup, owner acceptance or universal
+frame-rate claim follows.
+
+The final handoff met a different boundary: the previous Manager and recorded
+heads had already exited. The protected preparation could not reach its Manager,
+and read-only process checks confirmed exit rather than merely guessing from a
+failed connection. No operation plan or maintenance request had been created.
+The qualified source was promoted with exact hashes while leaving every
+descriptor untouched. Recreating the old shared face would not restore its
+RAM-only memberships, so no head was resurrected and no old speech was replayed.
+The feature is source-delivered for the next explicit launch, off by default;
+this is not a claim that the former shared head was refreshed or restored.
+
 ## 2026-12-08 - Randomize creation, not identity (vr-134)
 
 The owner reports that new heads too often start as Claire. New-head creation

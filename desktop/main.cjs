@@ -14,6 +14,7 @@ let window, timer, parentWatch, overlay = false, pinned = true, follow = true, c
 let agentSocket;
 let speechDucking;
 let headZoom = 1, overlayAreaKey = "", overlayEnvelope, overlayViewport;
+let interactionZoom = null;
 let dormant = false;
 const endpoint = process.env.VERONA_LOCAL_URL;
 const agentEnabled = process.env.VERONA_AGENT_MODE === "1";
@@ -170,7 +171,7 @@ async function start(config) {
     headZoom = layout.zoom;
     overlayViewport = layout.viewport;
     window.setBounds(layout.bounds);
-    return layout;
+    return {...layout, interactionZoom};
   }
   window.on("moved", () => {
     if (overlay && JSON.stringify(screen.getDisplayMatching(window.getBounds()).workArea) !== overlayAreaKey) {
@@ -260,15 +261,23 @@ async function start(config) {
         window.webContents.send("verona:mode", { overlay, zoom: headZoom, maxZoom: 2.3, ...layout });
       }
     } else if (action === "viewport") {
-      if (!value || Object.keys(value).length !== 4
+      if (!value || ![4,5].includes(Object.keys(value).length)
+          || Object.keys(value).some(key=>!["left","right","top","bottom","interactionReserve"].includes(key))
+          || ("interactionReserve" in value && value.interactionReserve !== true)
           || !["left", "right", "top", "bottom"].every(k => typeof value[k] === "number"
             && Number.isFinite(value[k]) && Math.abs(value[k]) <= 64)
           || value.left >= value.right || value.top >= value.bottom) {
         throw Error("Invalid native head envelope.");
       }
-      overlayEnvelope = value;
+      if(value.interactionReserve) {
+        if(interactionZoom===null)interactionZoom=headZoom;
+      } else if(interactionZoom!==null) {
+        headZoom=interactionZoom;interactionZoom=null;
+      }
+      overlayEnvelope = Object.fromEntries(["left","right","top","bottom"].map(key=>[key,value[key]]));
       if (overlay) window.webContents.send("verona:mode", {overlay, ...resizeOverlay(window.getBounds())});
     } else if (action === "zoom" && typeof value === "number" && Number.isFinite(value) && value >= .35 && value <= 2.3) {
+      if(interactionZoom!==null)interactionZoom=value;
       headZoom = value;
       if (overlay) window.webContents.send("verona:mode", { overlay, ...resizeOverlay(window.getBounds()) });
     } else if (action === "pin" && typeof value === "boolean") {
@@ -290,7 +299,8 @@ async function start(config) {
     const key = `${point.x},${point.y},${bounds.x},${bounds.y}`;
     if (key !== previous) {
       previous = key;
-      window.webContents.send("verona:cursor", { x: point.x - bounds.x, y: point.y - bounds.y });
+      window.webContents.send("verona:cursor", { x: point.x - bounds.x, y: point.y - bounds.y,
+        screenX:point.x,screenY:point.y });
     }
   }
   function syncCursorTimer() {
