@@ -1,4 +1,4 @@
-export const HAIR_MOTION_GAIN = 1.5;
+export const HAIR_MOTION_GAIN = 3;
 export const HAIR_SWAY_LIMIT = Object.freeze([1.5, 1.25].map(limit => limit*HAIR_MOTION_GAIN));
 export const dynamicHairStyle = style => style === "claire" || style === "curls";
 

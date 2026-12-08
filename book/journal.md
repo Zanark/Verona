@@ -5,6 +5,41 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-08 - Double the current hair displacement (vr-133)
+
+The owner requests2Xmore hair movement. The previous long-hair field already
+had1.5gain, so doubling current movement means3over the original field,
+not2. One shared constant multiplies displacement and its inverse-transpose
+normal Jacobian and derives the conservative native/toolbar reserve. Those
+reserves grow from2.25/1.875to4.5/3.75cmXZbefore Akari warp.
+
+This changes amount, not speed: the same bounded inertial modes, spring
+timing/damping, root anchoring, delayed tips and torsion remain. Both short
+cuts stay rigid, and settling/reset/RAF rules do not change. More reserved
+window space is an explicit consequence; there is no new collision/contact
+simulation or measured performance improvement. Technical qualification,
+activation and the owner's motion-naturalness acceptance remain separate.
+
+The actual shared shader measures1.999999859times the prior displacement
+over664witnesses. All16style/view cases, actual RAF settling/disable,
+19,440native movement witnesses and19native fixture checks pass.
+Three initial renderer receipts retain a one-pixel difference under a
+monkeypatch that bypassed short-style eligibility; the exact raster cause
+is not established. The integration check now uses the real short-style
+sampler and requires zero modes and exact pixels; the separate forced-nonzero
+shader guard remains. No pixel tolerance or production workaround was added.
+Representative motion/native images were inspected, not accepted by the owner.
+
+A fresh protected recommission promotes13qualified files only after old
+owners exit/remove descriptors. New animated playback and actual served
+gain3are verified, together with all41available controls, Kokoro Heart,
+appearance and four exact membership profiles/versions. Existing exited
+external records remain. One actual Spotify session measures100%, the saved
+20%speech target and restoration to100%; this is not a resource benchmark
+or universal audio guarantee. No creation-only policy changes, old speech
+replay, collision simulation or new release. Placement/current clips/inactive
+caches cannot be retained across the refresh.
+
 ## 2026-12-08 - Widen the handle, not the whole control (vr-132)
 
 The owner found the13pxdotted drag section too small and requested50%more.

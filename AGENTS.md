@@ -2,6 +2,12 @@
 
 ## Scope and startup
 
+vr-133 doubles the current long-hair displacement, not its speed: complete
+field/Jacobian gain3 supersedes vr-130's1.5. Derived native/toolbar reserves
+are4.5cm/3.75cmXZbefore Akari warp. Preserve spring timing, roots, rigid
+short cuts, resets and RAF release. This is not new collision simulation,
+a resource benchmark or owner acceptance of the resulting movement.
+
 vr-132 increases the current native drag strip width by exactly50%, from13
 to19.5CSSpx. The single capsule is59.5x32; its38x30settings action and
 30pxdrag height are unchanged. This supersedes vr-125's13pxgrip only.

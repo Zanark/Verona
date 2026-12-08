@@ -451,8 +451,9 @@ merely to apply a new default.
 The shared `hair-physics` checkbox enables bounded inertial bending, delayed
 tips and turning response only for Claire waves (`claire`, also Akari's legacy
 bob ID) and Spiral curls (`curls`). Both short fades remain completely rigid.
-The owner's follow-up amplifies long-style displacement by50%; it does not
-change spring timing or add collision simulation.
+The owner's latest follow-up doubles the current long-style displacement:
+gain3 over the original field, versus the previous1.5. It does not change
+spring timing or add collision simulation.
 New players enable it
 without changing hair visibility/style. It is an eligible sparse visual-profile
 boolean, discoverable through `controls`; disabling restores static hair.

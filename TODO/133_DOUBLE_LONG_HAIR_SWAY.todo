@@ -1,0 +1,61 @@
+ID: vr-133
+Issue: https://github.com/Zanark/Verona/issues/132
+Title: Double the current long-hair sway amount
+Status: DONE
+Milestone: Twice current displacement without changing spring timing
+Dependencies: vr-129 long-only dynamics, vr-130 current1.5field gain and
+vr-132 active source baseline.
+
+Purpose:
+The owner requests2Xmore hair movement. Double the current amplitude, not
+the original baseline or animation speed.
+
+Tasks:
+Raise shared complete displacement/Jacobian gain from1.5to3 and derive
+matching4.5/3.75cmXZnative/toolbar reserves. Keep long-only eligibility,
+short-style rigidity, spring timing/damping, reset and RAF behavior.
+Qualify actual shader gain/normals/bounds, all style/view cases and native fit.
+Safely activate the explicitly restart-authorized current head, preserving
+configuration and memberships. Document evidence and verify source tracking.
+
+Acceptance criteria:
+Actual long-hair displacement is2Xthe previous1.5field, including bounded
+poses; roots and short cuts do not move. Normals stay consistent with the
+deformed surface, and maximum movement fits native/anime reserves.
+Timing/damping and existing lifecycle/reset/resource behavior do not change.
+No new mesh/attributes/buffers/history/timer or collision simulation.
+Runtime delivery preserves actual selected voice, appearance, policies,
+available controls and captured memberships/profiles.
+
+Completion evidence:
+Isolated double-sway-133/hair-final:664actual GLSL witnesses measured gain
+2.999999788, relative to vr-1301.999999859. All16style/view cases pass;
+both short styles remain pixel-identical with their actual sampler, with
+zero modes, and the independent nonzero-uniform rigid shader guard passes.
+Actual RAF settling/disable and representative long-style captures pass.
+Numerical dynamics/reset checks and19,440native movement witnesses pass.
+The actual native fixture passes19checks; three representative motion/native
+images were inspected, not accepted as a human naturalness evaluation.
+Fresh protected operation42284522755a451f99507dbbeb971776 completed.
+Old-owner exit/removal preceded13file promotion; fresh animated speech passed.
+Independent actual HTTP readback confirms the qualified module/gain3.
+All41available controls, appearance, Kokoro Heart and four memberships with
+exact sparse profiles/versions are preserved. Existing exited external records
+remain. The measured Spotify session returned from100%through the saved20%
+speech target to100%; this is one actual session, not a universal guarantee.
+Historical resource measurements are not a new benchmark for this gain.
+Technical checks do not imply owner acceptance of motion naturalness.
+
+Completion log:
+2026-12-08: Began isolated candidate over761cfa1. Interpreted2Xas twice the
+currently active amplitude; current runtime stays unchanged during preparation.
+2026-12-08: Retained three failed renderer receipts. The old integration
+monkeypatch forced nonzero short-style modes, bypassing the actual style gate,
+and found one changed raster pixel. Its precise raster cause is not established.
+Use the real short-style sampler for strict zero-mode/pixel-identity integration
+checks; retain the separate forced-nonzero shader guard and new pixel diagnostics.
+The corrected fixture passes without a pixel tolerance or production workaround.
+2026-12-08: Qualified source activated on the current logical head through a
+fresh full recommission; no creation-policy change, speech replay or external
+record deletion. Placement/current clips/inactive caches cannot be preserved.
+Source tracking/publication is verified separately from owner acceptance.

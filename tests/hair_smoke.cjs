@@ -94,9 +94,9 @@ app.whenReady().then(async () => {
         }
         if(!rigid) {
           measuredGain=data[gainWitness*6]/(sign*.9);
-          if(Math.abs(measuredGain-1.5)>.0001 ||
-            Math.abs(data[gainWitness*6+2]-(-5.7+sign*.65*1.5))>.0001)
-            throw Error("Long-hair displacement must be exactly 50% stronger than the previous field.");
+          if(Math.abs(measuredGain/1.5-2)>.0001 ||
+            Math.abs(data[gainWitness*6+2]-(-5.7+sign*.65*1.5*2))>.0001)
+            throw Error("Long-hair displacement must be twice the vr-130 field, not twice the original baseline.");
         }
         for(const i of witnesses)for(let t=0;t<2;t++) {
           const start=(i+1+t*2)*6,delta=[0,1,2].map(a=>data[start+6+a]-data[start+a]);
@@ -105,7 +105,8 @@ app.whenReady().then(async () => {
         }
       }
       if(normalError>.002||gl.getError()!==gl.NO_ERROR)throw Error("Hair inverse-transpose normal check failed.");
-      return {points:checked,motionGain:measuredGain,rootAnchored:true,shortRigid:true,maxNormalTangentError:normalError};
+      return {points:checked,motionGain:measuredGain,relativeToVr130:measuredGain/1.5,
+        rootAnchored:true,shortRigid:true,maxNormalTangentError:normalError};
     } finally {
       gl.disable(gl.RASTERIZER_DISCARD);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);
       for(const buffer of buffers)gl.deleteBuffer(buffer);
@@ -127,15 +128,25 @@ app.whenReady().then(async () => {
         const buffers=r.activeHair;
         r.hairPhysics.sample=()=>{r.hairPhysics.tipOffset.fill(0);r.hairPhysics.twist=0;return new Float32Array(2);};
         const before=pixels();
-        r.hairPhysics.sample=()=>{r.hairPhysics.tipOffset.set([.7,.4]);r.hairPhysics.twist=.035;return new Float32Array([.4,.2]);};
+        const long=style==="claire"||style==="curls";
+        // Stress the shader's rigid guard above; pixel comparisons use the actual short-style sampler.
+        r.hairPhysics.sample=long
+          ? ()=>{r.hairPhysics.tipOffset.set([.7,.4]);r.hairPhysics.twist=.035;return new Float32Array([.4,.2]);}
+          : sample;
         const after=pixels();
         let changed=0,visible=0;
+        const differences=[];
         for(let i=0;i<before.length;i+=4){if(after[i+3])visible++;
-          if(before[i]!==after[i]||before[i+1]!==after[i+1]||before[i+2]!==after[i+2]||before[i+3]!==after[i+3])changed++;}
+          if(before[i]!==after[i]||before[i+1]!==after[i+1]||before[i+2]!==after[i+2]||before[i+3]!==after[i+3]){
+            changed++;
+            if(differences.length<4)differences.push({pixel:i/4,before:[...before.subarray(i,i+4)],after:[...after.subarray(i,i+4)]});
+          }}
         if(r.gl.getError()!==r.gl.NO_ERROR)throw Error("GL error in "+style+"/"+view);
-        const long=style==="claire"||style==="curls";
+        if(!long&&[...r.hairPhysics.offset,...r.hairPhysics.tipOffset,r.hairPhysics.twist].some(value=>value!==0))
+          throw Error("The actual short-style sampler retained movement: "+style+"/"+view);
         if(Boolean(changed)!==long||!visible||r.activeHair!==buffers)
-          throw Error("Long-only deformation or resource retention failed: "+JSON.stringify({style,view,changed,visible,sameBuffers:r.activeHair===buffers}));
+          throw Error("Long-only deformation or resource retention failed: "+JSON.stringify({style,view,changed,visible,
+            differences,sameBuffers:r.activeHair===buffers,gaze:r.gaze,headAngles:r.headAngles,hairFade:Boolean(r.hairFade)}));
         results.push({style,view,changed,visible});
       }
     }

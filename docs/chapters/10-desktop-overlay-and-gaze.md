@@ -12,7 +12,52 @@ Only Kokoro is active; physical heads hold exclusive style locks. Native
 voice changes await confirmed ownership, and incompatible old heads are not
 silently adopted or restarted. Shared chats still share one head and FIFO.
 
+## Twice the current sway, not twice the speed (vr-133)
+
+The owner next requests2Xmore hair movement. This doubles the current
+vr-130 amplitude: `HAIR_MOTION_GAIN` changes from1.5to3, not from1to2.
+The complete cubic bend, tip and torsion displacement and its analytical
+normal Jacobian share that gain. Spring frequency, damping, inertial drive,
+bounded solver modes, fixed roots, style eligibility and settling/reset
+rules are unchanged. Both short fades stay completely rigid. No new
+geometry, attributes, buffers, timer or history are introduced.
+
+The same exported gain derives `HAIR_SWAY_LIMIT`, so native/toolbar reserves
+increase from2.25/1.875to4.5/3.75cmXZbefore Akari warp. More reserved space
+is a conservative cost of the requested amplitude; it does not change the
+virtual face projection or require per-frame mesh scans/native resizing.
+The larger envelope is not a claim that hair cannot intersect the face.
+
+Actual GLSL qualification compares displacement against the previous1.5gain,
+checks both signs, roots/short-style rigidity, maximum reserves and analytical
+normals against finite-difference tangents. Existing style/view, settling,
+reset and native-fit checks remain applicable. Technical qualification,
+activation and owner naturalness acceptance are separate. Historical resource
+measurements below predate this change; no new performance claim follows.
+
+The isolated renderer measures gain2.999999788, or1.999999859times vr-130,
+over664shader witnesses. All16style/view cases, actual RAF settling/disable,
+19,440native movement witnesses and19native fixture checks pass. Initial
+integration receipts retained one changed raster pixel when a monkeypatch
+forced nonzero modes into a short cut, bypassing its real style gate; the
+precise raster cause is not established. The integration comparison now
+exercises the actual short-style sampler and requires zero modes and exact
+pixel identity. The separate forced-nonzero shader guard remains in place.
+No pixel tolerance or production workaround was introduced. Representative
+images were inspected; this is not owner acceptance of the motion.
+
+A fresh protected refresh delivers the qualified module after proven old-owner
+exit/removal and completes fresh native animated playback. Independent actual
+HTTP readback confirms gain3; all41available controls, appearance, Kokoro Heart
+and four exact membership profiles/versions are preserved. Existing exited
+external descriptors remain. One actual Spotify session qualifies the saved
+20%speech target and restoration; no new resource benchmark is claimed.
+Placement, current clips and inactive caches cannot be preserved.
+
 ## Stronger sway and retained inactive records (vr-130)
+
+The amplitude and reserve numbers in this section record vr-130. Vr-133
+above supersedes those numbers only; the inactive-record behavior remains.
 
 The owner's follow-up requests50%more sway. `HAIR_MOTION_GAIN` scales the
 complete existing cubic/torsion field by1.5, not the animation clock or spring

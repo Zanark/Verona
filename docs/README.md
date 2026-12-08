@@ -1,5 +1,10 @@
 # Verona engineering book
 
+**Twice the current long-hair sway (vr-133):**
+[chapter10](chapters/10-desktop-overlay-and-gaze.md#twice-the-current-sway-not-twice-the-speed-vr-133)
+explains the1.5to3field gain, unchanged spring timing/rigid short cuts and
+proportionally larger conservative native envelope.
+
 **Wider native drag strip (vr-132):**
 [chapter10](chapters/10-desktop-overlay-and-gaze.md)
 records the owner's50%increase from13to19.5CSSpx, preserving the separate

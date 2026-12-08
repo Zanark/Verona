@@ -1,6 +1,22 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-08 - vr133 doubles current long-hair movement
+Cause: owner requests2Xmore hair movement after the earlier1.5gain.
+Action: shared complete field/Jacobian gain1.5to3, derived native/toolbar
+reserve4.5/3.75cmXZ. Solver timing/damping/limits/reset/settling are unchanged;
+short fades remain rigid. No new geometry, buffers, timer or collision model.
+Evidence:664actual shader witnesses measure1.999999859times the previous
+gain;16style/view cases, RAF settling/disable,19,440native movement witnesses
+and19native fixture checks pass. Initial forced-short-mode raster failures
+remain recorded; the actual short-style sampler passes strict zero-mode and
+pixel-identity checks, with the separate shader guard retained.
+Fresh protected activation completed after old-owner exit/removal. Actual
+served module, fresh playback,41controls, appearance/voice and all four
+memberships/profiles/versions are independently verified. Existing exited
+external records remain. One actual Spotify session qualifies saved20%
+duck/restore. No new resource benchmark or owner naturalness acceptance.
+
 2026-12-08 - vr132 widens only the native drag strip
 Cause: owner finds the13pxgrabbable section too small and requests50%more.
 Action:19.5pxdrag width,59.5x32single capsule; settings stays38x30and
