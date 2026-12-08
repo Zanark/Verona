@@ -80,7 +80,7 @@ window space and reserving allowed turns, idle motion, cosmetics and hair sway.
 Some empty margin is necessary; the crop is conservative, not the smallest
 possible rectangle for every frame.
 
-The collapsed53x32glass capsule has a13x30dotted native drag target beside
+The collapsed59.5x32glass capsule has a19.5x30dotted native drag target beside
 the separate38x30sliders button. Drag dots to move the head; click sliders for
 controls. New owned Windows windows default to **Show this window on all
 desktops** independently of **Always on top**. Manual unpin is respected and
@@ -699,7 +699,7 @@ the default, or `--fit structure`, selects the new review candidate.
 
 In the desktop app, generate and play a sentence, then click **Pop out transparent
 head**. The same head becomes a transparent, initially always-on-top window;
-speech continues without reloading. A tiny50x28collapsed glass capsule sits
+speech continues without reloading. A compact59.5x32collapsed glass capsule sits
 centered above the head. Drag its subtle left ridge for native placement;
 click the sliders icon for zoom, opacity, Always on top and manager access.
 The expanded panel's dotted header also moves the head and panel together.

@@ -5,6 +5,42 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-08 - Widen the handle, not the whole control (vr-132)
+
+The owner found the13pxdotted drag section too small and requested50%more.
+The native drag hit region is now19.5CSSpxwide. Its30pxheight and the separate
+38x30sliders action stay fixed; the single glass capsule grows from53to59.5px
+wide and remains32pxhigh. Fractional CSS pixels retain the exact requested
+ratio instead of rounding it into a different percentage.
+
+This is a target-size correction, not a new dragging implementation. Native
+drag/no-drag regions and the popup's measured settings-button anchor remain.
+The existing69pxnative minimum already contains the wider capsule, so the
+face projection, crop algorithm, cursor mapping and inference are unchanged.
+Isolated checks compare both layouts, the1.5ratio, adjacent target boundaries
+and popup handshake. Actual compact crops are inspected separately from those
+numeric checks; neither establishes owner usability acceptance.
+
+The actual sandboxed native run passes19checks across the existing viewport
+matrix without inference or synthesis, including minimum zoom and separate
+popup placement. Its final native image and both compact layouts were
+inspected. Host/viewport regressions also pass, with19,440movement witnesses.
+The first fixture choice had an already-pruned binary and stopped before
+launch; that failed receipt boundary is retained rather than hidden.
+
+One fresh protected refresh then activated the qualified CSS only after the
+old Manager/head exited and removed their descriptors. Fresh native animated
+playback completes. Independent live inspection confirms all41available
+controls, voice/appearance and four exact membership profiles/versions,
+together with the actual served CSS hash. Existing exited external records
+remain; the20%universal Spotify target is preserved. No active Spotify session
+was present during qualification, so this is not a new duck/restore benchmark.
+Lifecycle awareness and a newly authored catch-up complete through the same
+restored chat membership, with one passive listener re-armed. No old speech
+is replayed. Placement, current clips and inactive caches are not preserved.
+Source publication and owner usability acceptance remain separate boundaries;
+this is not another release or a claim that the owner reviewed the new size.
+
 ## 2026-12-08 - A range is not an explanation (vr-131)
 
 The owner could see the performance curves but could not identify either

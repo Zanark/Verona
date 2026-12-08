@@ -2,6 +2,12 @@
 
 ## Scope and startup
 
+vr-132 increases the current native drag strip width by exactly50%, from13
+to19.5CSSpx. The single capsule is59.5x32; its38x30settings action and
+30pxdrag height are unchanged. This supersedes vr-125's13pxgrip only.
+Keep native drag/no-drag separation, measured popup anchoring and existing
+69pxminimum native width; no head projection or cursor policy change.
+
 vr-130 amplifies the complete long-hair field/Jacobian by1.5 without changing
 the solver's damping or timing. Reserve2.25cm/1.875cmXZbefore Akari warp;
 short cuts stay rigid. Manager separates unavailable/closed/failed/disconnected

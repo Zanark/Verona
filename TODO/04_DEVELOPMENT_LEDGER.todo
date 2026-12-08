@@ -1,6 +1,21 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-08 - vr132 widens only the native drag strip
+Cause: owner finds the13pxgrabbable section too small and requests50%more.
+Action:19.5pxdrag width,59.5x32single capsule; settings stays38x30and
+drag height30. No new IPC, timer, drag mechanism, projection or geometry.
+Existing69pxminimum native width already contains the new capsule.
+Evidence: isolated Claire/alternate DOM reports exactly1.5width ratio,
+adjacent nonoverlapping settings, unchanged drag/no-drag and popup handshake.
+Both-layout compact screenshots are inspected; human usability is not inferred.
+Protected activation completed after old-owner exit/removal. Fresh playback
+and exact served CSS verified. Independent readback preserves41available
+controls, appearance/voice and all four memberships/profiles/versions.
+Existing external records remain;20%universal target preserved. No new
+Spotify session was present to measure ducking. Source publication and owner
+usability acceptance remain separate from this technical delivery.
+
 2026-12-08 - vr131 makes resource graph dimensions explicit
 Cause: owner cannot identify either axis despite the earlier range/endpoints.
 Action: readable HTML X/Y captions for all eight metrics, positioned unit-

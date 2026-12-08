@@ -166,7 +166,7 @@ async function run(window) {
     await set("zoom", .35); await settle();
     const small = await pixels("FaceMesh35");
     assert(small.size.width < original.size.width && small.headWidth < original.headWidth*.7);
-    report.checks.push("Minimum zoom shrinks both face and native bounds while retaining the53x32capsule.");
+    report.checks.push("Minimum zoom shrinks both face and native bounds while retaining the59.5x32capsule.");
     await set("zoom", 1); await settle();
     for (const id of ["claire","facemesh","facedot","uniform"]) {
       await set("presentation", id);
@@ -249,7 +249,7 @@ async function run(window) {
     assert(BrowserWindow.getAllWindows().length > 1);
     assert.equal(await evaluate(`document.getElementById("overlay-toggle").getAttribute("aria-expanded")`),"true");
     assert.deepEqual(window.getBounds(),beforeRapid);
-    report.checks.push("The actual53x32capsule opens a separate owned controls window without enlarging the head.");
+    report.checks.push("The actual59.5x32capsule opens a separate owned controls window without enlarging the head.");
     const popup = BrowserWindow.getAllWindows().find(owned => owned !== window);
     const popupPin = await desktopPins.get(popup);
     assert(popupPin.pinned && popupPin.inherited);

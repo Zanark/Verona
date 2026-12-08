@@ -279,11 +279,39 @@ flowchart TD
   E --> F[Same face pixels, less transparent window area]
 ```
 
-The collapsed entry is now one **53x32** glass capsule with a **13x30 dotted
+The collapsed entry is now one **59.5x32** glass capsule with a **19.5x30 dotted
 drag area** and a separate **38x30 sliders button**. This explicitly supersedes
 the older 50x28 entry. The owner first requested a wider dotted grip, then
-corrected the unactivated 64px candidate to 20% of its width. Thirteen pixels
-is that width rounded; height and the sliders target are deliberately unchanged.
+corrected the unactivated 64px candidate to 20% of its width, rounded to13px.
+In vr-132 the owner found that result too small and requested50%more.
+The drag width is therefore exactly13x1.5=19.5CSSpx; the capsule grows by
+6.5pxinstead of stealing room from settings. Height and the sliders target
+are deliberately unchanged. Fractional CSS pixels preserve the requested
+ratio; native windows still use conservative whole-pixel bounds. The existing
+69pxminimum width already contains this59.5pxentry, so no projection or
+native-fit algorithm change is needed.
+
+The vr-132 isolated DOM receipt measures both Claire and alternate layouts,
+including the exact1.5width ratio, unchanged38x30button, adjacent boundaries,
+drag/no-drag split and popup handshake. A separate sandboxed native run with
+an existing fixed mesh/motion fixture passes19checks, including minimum zoom,
+all presentations, hair, framing, XYZ/cursor/idle envelopes and separate popup
+anchoring. Both compact crops and the final native image were inspected.
+The first native attempt stopped before launch because an older fixture's
+binary had been pruned; its receipt directory remains. Reusing an intact
+retained fixture required no new speech synthesis or inference. These are
+environmental/technical checks, not the owner's usability acceptance.
+
+The qualified correction was activated through one fresh protected refresh:
+old Manager/head exit and descriptor removal precede source promotion;
+configuration is restored centrally before four lifecycle notifications.
+Independent live readback confirms all41available controls, appearance,
+Kokoro Heart and all four membership profiles/versions, plus exact served
+CSS. Fresh native animated playback completes. Verified-exited external
+records remain diagnostic entries, not deletion targets. The saved universal
+Spotify target stays20%; no Spotify session was present during this run, so
+no new live duck/restore measurement follows. Placement, current clips and
+inactive view caches are not preserved, and no new release is implied.
 The grip uses native drag hit testing; the button remains `no-drag`. Dots
 remain visible in solid accessibility treatments, with no hover target movement.
 The crop reserves the entry and full movement, so some empty space remains;
@@ -922,7 +950,8 @@ algorithm or preferred-size assertion was weakened to hide that regression.
 
 The owner subsequently rejected the collapsed vertical-dot grip beside the
 horizontal ellipsis: they looked like two competing buttons. The native entry
-point is now one50x28glass capsule. A subtle16pxdrag region shares its shell
+point became one50x28glass capsule at vr-108, before the later vr-125/132
+corrections above. A subtle16pxdrag region shared its shell
 with a32x26settings button carrying an original sliders SVG. Only the button
 opens controls; the ridge retains native head dragging. The expanded380x243
 panel, its dotted header grip, circular thumb and dismiss/trash distinction

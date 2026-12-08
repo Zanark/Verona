@@ -166,9 +166,11 @@ app.whenReady().then(async()=>{
     })()`,true);
     assert.equal(result.visible,true);assert.equal(result.opened,true);assert.equal(result.collapsed,true);
     assert.equal(result.buttons,1);assert.equal(result.icon,1);assert.equal(result.text,"");
-    assert.equal(result.box.width,53);assert.equal(result.box.height,32);
+    assert.equal(result.box.width,59.5);assert.equal(result.box.height,32);
     assert.equal(result.target.width,38);assert.equal(result.target.height,30);
-    assert.equal(result.gripWidth,13);assert.equal(result.gripHeight,30);assert.match(result.dots,/radial-gradient/);
+    assert.equal(result.gripWidth/13,1.5);assert.equal(result.gripHeight,30);assert.match(result.dots,/radial-gradient/);
+    assert.equal(result.target.x,result.box.x+1+result.gripWidth);
+    assert.equal(result.target.x+result.target.width,result.box.x+result.box.width-1);
     assert.equal(result.grip,"drag");assert.equal(result.buttonRegion,"no-drag");
     assert.equal(result.tracking.label,"Follow cursor (eyes or head)");
     assert.equal(result.tracking.value,false);assert.deepEqual(result.errors,[]);
@@ -178,7 +180,7 @@ app.whenReady().then(async()=>{
     await fs.writeFile(path.join(output,original?"claire-compact-tab.png":"mpfb-compact-tab.png"),
       (await window.webContents.capturePage({x:Math.floor(r.x)-8,y:0,width:120,height:52})).toPNG());
   }
-  report.checks.push("Both native layouts expose one53x32glass capsule, a13x30dotted drag area (one fifth of the candidate's64px width, rounded) and a separate38x30settings action; popup visibility preserves its handshake. Follow cursor does not silently enable tracking.");
+  report.checks.push("Both native layouts expose one59.5x32glass capsule, an exactly50%wider19.5x30dotted drag area and unchanged adjacent38x30settings action without overlap; popup visibility preserves its handshake. Follow cursor does not silently enable tracking.");
   window.destroy();
   await fs.writeFile(path.join(output,"controls-report.json"),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));app.quit();

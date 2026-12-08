@@ -258,10 +258,10 @@ inventory as empty. Only the operator's maintenance operation may release its
 own latch or explicitly restore a name.
 
 The head's compact menu uses custom translucent glass, not Windows acrylic.
-Its collapsed entry is one53x32glass capsule: drag the13x30dotted area to
+Its collapsed entry is one59.5x32glass capsule: drag the19.5x30dotted area to
 move the head or click the sliders icon for controls, not two dot buttons.
-The owner's latest correction reduces the unactivated64pxgrip to20%width,
-rounded, without shrinking the separate38x30sliders action.
+The owner's latest correction widens the previous13pxgrip by exactly50%,
+without shrinking the separate38x30sliders action.
 Managed native bounds crop empty window space while preserving face projection
 and full allowed movement. New Windows windows default to actual per-window
 Show this window on all desktops, separately from Always on top. Manual unpin

@@ -1,0 +1,57 @@
+ID: vr-132
+Issue: https://github.com/Zanark/Verona/issues/131
+Title: Increase the native drag strip width by fifty percent
+Status: DONE
+Milestone: Easier native dragging without shrinking settings
+Dependencies: vr-125 compact grip and vr-131 active source baseline.
+
+Purpose:
+The owner finds the current grabbable section too small and requests
+50%more width. Preserve the separate settings button and capsule height.
+
+Tasks:
+Increase13pxdrag width to19.5CSSpx and total capsule width to59.5px.
+Retain30pxdrag height,38x30settings action and32pxcapsule height.
+Qualify both native layouts, adjacent bounds, drag semantics and native fit.
+Document the correction, activate safely under current restart permission,
+preserve shared configuration/memberships and verify source publication.
+
+Acceptance criteria:
+Actual DOM drag width is exactly1.5times13px in Claire and alternate layouts.
+Settings remains38x30without overlap, native drag/no-drag stays separate.
+Popup anchoring/visibility, native minimum zoom and projection still work.
+No new timer, IPC lane, cursor warping, geometry or inference behavior.
+Activation is an inspected fresh protected operation, never a replay.
+
+Completion evidence:
+Isolated controls/controls-report.json records four checks including actual
+19.5x30drag and59.5x32capsule in both Claire/MPFB layouts. Both compact
+screenshots inspected. Native-second/desktop-report.json passes19checks:
+minimum zoom, all views/hair/framing/XYZ/cursor/idle envelopes, popup anchoring
+and native desktop state. Final native image inspected. Host and viewport
+regressions pass, including19,440movement witnesses.
+Initial native attempt found the old performance fixture's binary had already
+been pruned; no window/voice was started. Its empty receipt folder is retained.
+The intact existing expression fixture passes without new TTS/inference.
+Protected activation completed behind proven original-owner exit/removal.
+Fresh native animated playback passes. Independent readback confirms all41
+available controls, appearance, Kokoro Heart, four clients and their exact
+profiles/versions preserved. Actual served CSS matches the qualified source.
+Existing69pxnative minimum already accommodates59.5pxcapsule; no native
+sizing change needed. Private qualification root:
+.local/qualification/grip-width-132, including delivery.json.
+No user usability acceptance is implied by numeric qualification.
+
+Completion log:
+2026-12-08: Began isolated candidate over81830b3. The owner explicitly allows
+a required restart without another question; current runtime stays protected
+until qualification and exact-owner activation.
+2026-12-08: Qualified both layouts and native fit, then completed one fresh
+protected Manager/head refresh. Four lifecycle events published; this host
+acknowledged once, completed one newly authored catch-up and armed one waiter.
+Verified-exited external records remain, not deleted or restarted. Universal
+Spotify target20%preserved; no active Spotify session existed during this
+qualification, so no live duck/restore measurement is claimed.
+Placement/current clips/inactive view caches are outside preservation scope.
+Issue/Project and source publication are independently verified closeout steps;
+no new release is requested or dispatched.
