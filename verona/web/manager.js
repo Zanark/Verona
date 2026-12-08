@@ -184,8 +184,12 @@ function display() {
   $("workspace").hidden=performanceOpen;
   $("performance-view").hidden=!performanceOpen;
   $("performance").setAttribute("aria-pressed",String(performanceOpen));
-  const existing=new Map([...$("sessions").children].map(button=>[button.dataset.session,button]));
-  for(const [index,session] of sessions.entries()) {
+  const containers=[$("sessions"),$("inactive-sessions")], counts=[0,0];
+  const existing=new Map(containers.flatMap(container=>[...container.children])
+    .map(button=>[button.dataset.session,button]));
+  for(const session of sessions) {
+    const inactive=["unavailable","closed","failed","disconnected"].includes(session.state);
+    const group=inactive?1:0, container=containers[group], index=counts[group]++;
     let button=existing.get(session.session);
     if(!button) {
       button=document.createElement("button");button.type="button";button.dataset.session=session.session;
@@ -200,18 +204,23 @@ function display() {
     const variant=[...$("model").options].find(option=>option.value===model)?.textContent||model||"Unknown variant";
     button.querySelector(".session-name").textContent=session.session;
     const sameVoice=session.voice && sessions.some(other=>other.session!==session.session && other.voice===session.voice);
-    button.querySelector(".session-meta").textContent=`${variant} / ${session.state}${session.sharing ? ` / shared: ${session.sharing.clients} chats, ${session.sharing.queued} queued` : ""}${session.voice ? ` / ${session.voice}${sameVoice ? " (VOICE CONFLICT: coordinate legacy-head upgrade)" : ""}` : ""}`;
+    button.querySelector(".session-meta").textContent=inactive
+      ? `Retained record / ${session.exited?"owner exited":session.state==="unavailable"?"unavailable; owner not confirmed":session.state}`
+      : `${variant} / ${session.state}${session.sharing ? ` / shared: ${session.sharing.clients} chats, ${session.sharing.queued} queued` : ""}${session.voice ? ` / ${session.voice}${sameVoice ? " (VOICE CONFLICT: coordinate legacy-head upgrade)" : ""}` : ""}`;
     button.querySelector(".session-swatch").style.backgroundColor=session.appearance?.colors?.mesh||"";
     button.classList.toggle("active",session.session===selected);
     button.setAttribute("aria-pressed",String(session.session===selected));
-    if($("sessions").children[index]!==button)$("sessions").insertBefore(button,$("sessions").children[index]||null);
+    if(container.children[index]!==button)container.insertBefore(button,container.children[index]||null);
     existing.delete(session.session);
   }
   for(const button of existing.values())button.remove();
-  $("session-count").textContent=String(sessions.length);
-  $("empty-sessions").hidden=sessions.length>0;
+  $("session-count").textContent=String(counts[0]);
+  $("inactive-count").textContent=String(counts[1]);
+  $("inactive-heads").hidden=counts[1]===0;
+  $("empty-sessions").hidden=counts[0]>0;
   $("empty-sessions").textContent=connection==="loading"?"Loading sessions...":
-    connection==="online"?"No heads yet. Create your first session.":"Session inventory unavailable. Refresh to retry.";
+    connection==="online"?(counts[1]?"No active heads. Retained unavailable records are below.":
+      "No heads yet. Create your first session."):"Session inventory unavailable. Refresh to retry.";
   $("connection").dataset.state=connection;
   $("connection").textContent=connection==="online"?"Local manager connected":
     connection==="stale"?"Refresh failed. Showing last confirmed state.":

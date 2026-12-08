@@ -1,4 +1,5 @@
-export const HAIR_SWAY_LIMIT = Object.freeze([1.5, 1.25]);
+export const HAIR_MOTION_GAIN = 1.5;
+export const HAIR_SWAY_LIMIT = Object.freeze([1.5, 1.25].map(limit => limit*HAIR_MOTION_GAIN));
 export const dynamicHairStyle = style => style === "claire" || style === "curls";
 
 const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v));
@@ -99,6 +100,7 @@ uniform vec2 hairSway, hairTipSway;
 uniform float hairTwist;
 uniform bool hairFade;
 uniform vec3 hairFadeCenter, hairFadeAxes;
+const float hairMotionGain = ${HAIR_MOTION_GAIN.toFixed(1)};
 void swayHair(inout vec3 position, inout vec3 normal, vec3 worldRest, float scale) {
   if (hairFade || (all(equal(hairSway, vec2(0.0))) &&
     all(equal(hairTipSway, vec2(0.0))) && hairTwist == 0.0)) return;
@@ -110,12 +112,15 @@ void swayHair(inout vec3 position, inout vec3 normal, vec3 worldRest, float scal
   vec2 tangent = vec2(-lever.y, lever.x);
   vec2 displacement = hairSway*root+hairTipSway*tip+hairTwist*tip*tangent;
   vec2 derivative = hairSway*rootY+hairTipSway*tipY+hairTwist*tipY*tangent;
+  displacement *= hairMotionGain;
+  derivative *= hairMotionGain;
+  float twist = hairTwist*hairMotionGain;
   vec2 leverDerivative = vec2(abs(worldRest.x) < 12.0 ? 1.0 : 0.0,
     abs(worldRest.z+5.7) < 12.0 ? 1.0 : 0.0);
   mat3 jacobian = mat3(
-    1.0,0.0,hairTwist*tip*leverDerivative.x,
+    1.0,0.0,twist*tip*leverDerivative.x,
     derivative.x,1.0,derivative.y,
-    -hairTwist*tip*leverDerivative.y,0.0,1.0);
+    -twist*tip*leverDerivative.y,0.0,1.0);
   position.xz += displacement/scale;
   normal = normalize(transpose(inverse(jacobian))*normal);
 }

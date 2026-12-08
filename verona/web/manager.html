@@ -23,7 +23,12 @@
     <button id="new" class="primary" type="button">+ New session</button>
     <button id="performance" type="button" aria-pressed="false">Performance consumption</button>
     <p id="empty-sessions" class="hint">Loading sessions...</p>
-    <nav id="sessions" aria-label="Choose a head"></nav>
+    <nav id="sessions" class="session-list" aria-label="Choose a current head"></nav>
+    <details id="inactive-heads" class="inactive-heads" hidden>
+      <summary>Inactive / unavailable <span id="inactive-count" class="count">0</span></summary>
+      <p class="hint">Retained connection records, separate from current heads. Select a record for diagnostics; nothing is automatically removed or restarted.</p>
+      <nav id="inactive-sessions" class="session-list" aria-label="Inspect an inactive or unavailable head"></nav>
+    </details>
     <p class="sidebar-note">Use a head individually or share it across chats.<br>Settings affect everyone using that head.</p>
   </aside>
   <section id="workspace" class="studio" tabindex="-1" aria-labelledby="heading">

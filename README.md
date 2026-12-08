@@ -178,6 +178,7 @@ existing heads keep their choices.
 The shared **Hair physics** checkbox adds anchored bending, delayed tips and
 turning inertia to **Claire waves and Spiral curls only**. Both short cuts
 stay completely rigid. Long hair settles without an ongoing animation loop.
+The owner's follow-up increases the long-hair response by50%.
 [Measured off/on resource cost and limits](docs/chapters/10-desktop-overlay-and-gaze.md#secondary-hair-motion-with-a-measured-budget-vr-126)
 are documented; the December8 long-only correction supersedes the earlier
 shared sway. This remains secondary motion, not strand-collision simulation.

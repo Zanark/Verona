@@ -5,6 +5,54 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-08 - Stronger motion without a faster spring (vr-130)
+
+The owner asked for50%more sway and confirmed that old unavailable heads
+should be separated from current ones. Raising inertial input alone would
+hit the existing simulation limits, so the complete visible deformation is
+multiplied by1.5instead. The normal Jacobian and conservative native/toolbar
+bounds must grow with it:2.25cm/1.875cmXZ. The spring's damping, timing,
+fixed roots, short-style rigidity and lifecycle reset/RAF ownership remain
+unchanged. This is stronger reduced-order motion, not strand collision.
+
+Retaining an unavailable descriptor is a safety decision, but showing it as
+a primary current head is not required by that decision. The Manager now
+puts unavailable/closed/failed/disconnected records into collapsed native
+details, with their own count and inspectable diagnostics. Starting heads
+remain current. A failed connection without exit proof explicitly says
+the owner is not confirmed, rather than silently declaring the process dead.
+Rows move between groups without duplicate controls or background mutations.
+No descriptor, retired-name exclusion or voice-ownership proof is removed.
+
+Actual GLSL feedback measures1.499999894gain across664field witnesses,
+with maximum normal/tangent error0.000425043. The16style/view checks,
+native bounds, numerical response and actual RAF settling still pass.
+The Manager's25DOM/control checks pass, but initial hardware offscreen PNGs
+were stale. Neither waiting for paint nor two animation frames established
+freshness. A separate Manager-only software compositor produces the correct
+expanded inactive section and diagnostic. This is a fixture-capture limit,
+not a change to the actual head renderer or a GPU-performance conclusion.
+The premature first shell read and failed/stale captures remain as receipts.
+No new resource benchmark or owner aesthetic acceptance is claimed.
+
+The owner explicitly permits a required restart without another question.
+Delivery still uses a fresh retained operation, drained/fenced work and
+old-owner exit/removal before changing protected source. It must restore
+captured memberships/profiles/settings centrally and qualify fresh native
+playback; the completed operation, not a prepared file, establishes activation.
+The fresh operation subsequently completed:17allowlisted files were promoted
+only after old-owner exit/removal, native playback qualified and four captured
+memberships/profiles were restored before four lifecycle publications.
+Source-hash checks cover the actual head module and three Manager assets.
+The actual HTTP Manager page independently shows one current head and two
+confirmed-exited records, collapsed by default; its expanded state was
+inspected in an isolated software-composited browser, without driving user
+settings. Its verified-existing-only opening route opens the refreshed UI.
+This chat acknowledged the event once, completed one newly authored FIFO
+catch-up and re-armed one passive listener. No old speech was replayed.
+The original model, voice, colors, policies and hair controls remain intact.
+This delivered correction still does not establish owner aesthetic approval.
+
 ## 2026-12-08 - A moving shader is not accepted hair motion (vr-129)
 
 The owner rejected the first sway as unnatural and narrowed physics to

@@ -106,10 +106,12 @@ summary { cursor: pointer; min-height: 32px; padding: 5px 0; }
   .performance-card { border-color:CanvasText; }
   #performance-error,.resource-warning { color:CanvasText; }
 }
-#sessions { display: grid; gap: 8px; }
-#sessions button { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 2px 10px; text-align: left; width: 100%; padding: 12px; background: transparent; border-color: transparent; }
-#sessions button:hover { background: var(--surface); }
-#sessions button.active { background: var(--raised); border-color: var(--accent); }
+.session-list { display: grid; gap: 8px; }
+.session-list button { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 2px 10px; text-align: left; width: 100%; padding: 12px; background: transparent; border-color: transparent; }
+.session-list button:hover { background: var(--surface); }
+.session-list button.active { background: var(--raised); border-color: var(--accent); }
+.inactive-heads { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.inactive-heads summary { cursor: pointer; color: var(--muted); }
 .session-swatch { width: 9px; height: 9px; border-radius: 50%; align-self: center; border: 1px solid #ffffff80; background: var(--muted); }
 .session-name { overflow-wrap: anywhere; }
 .session-meta { grid-column: 2; font-size: 12px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
@@ -166,7 +168,7 @@ fieldset { border: 0; padding: 0; margin: 22px 0 0; min-width: 0; }
   #connection { text-align: left; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .session-sidebar { padding: 20px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
-  #sessions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+  .session-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
   .sidebar-note { display: none; }
   .studio { padding: 24px 16px; }
   .surface { padding: 20px 16px; }
@@ -174,6 +176,6 @@ fieldset { border: 0; padding: 0; margin: 22px 0 0; min-width: 0; }
 }
 @media(prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
 @media(forced-colors: active) {
-  #sessions button.active { outline: 2px solid Highlight; }
+  .session-list button.active { outline: 2px solid Highlight; }
   .session-swatch { forced-color-adjust: none; }
 }

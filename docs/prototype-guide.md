@@ -39,6 +39,7 @@ inertial bending, delayed ends and damped turning response. Both short fades
 remain rigid, including their tops and stubble. Akari's original bob retains
 the shared legacy `claire` style ID and uses the same long-style field.
 It starts enabled without changing hair visibility or hairstyle.
+The owner's follow-up increases long-style displacement by50%.
 Disable it for static hair. It settles without a permanent animation loop,
 resets across hiding/sleep/resource discontinuities and does not simulate
 strand collision, wind or contact with the face.

@@ -12,6 +12,49 @@ Only Kokoro is active; physical heads hold exclusive style locks. Native
 voice changes await confirmed ownership, and incompatible old heads are not
 silently adopted or restarted. Shared chats still share one head and FIFO.
 
+## Stronger sway and retained inactive records (vr-130)
+
+The owner's follow-up requests50%more sway. `HAIR_MOTION_GAIN` scales the
+complete existing cubic/torsion field by1.5, not the animation clock or spring
+frequency. This makes the same simulated pose displace hair50%farther even
+when the solver reaches its bounded modes, without changing lag or damping.
+Its full normal Jacobian receives the same gain; roots and both short fades
+remain fixed. Conservative native/toolbar reserves grow proportionally to
+2.25cm/1.875cmXZbefore Akari warp. This maximum envelope is not a permanent
+per-frame resize or a promise of collision-free motion.
+
+The Manager also separates `unavailable`, `closed`, `failed` and
+`disconnected` rows into **Inactive / unavailable**, a collapsed native
+details/summary section with its own count. Starting heads remain in the
+current list; the main count excludes retained inactive records. Selecting
+one still displays its diagnostic and disables unavailable mutations.
+Only a server-confirmed `exited` flag earns the label **owner exited**;
+unknown/unreachable owners are not assumed dead. Refresh moves the existing
+button between groups without duplicating it or silently changing selection.
+An inactive-only inventory is distinct from both no records and a failed
+inventory request. Expansion survives ordinary refresh in that page's RAM.
+
+This is a display correction, not stale-file garbage collection. Descriptor
+retention, retired names, voice ownership, external-owner exit proof and
+maintenance/recommission safety remain unchanged. No cleanup/recovery action
+is sent by expanding, inspecting or regrouping rows. Ordinary polling is
+unchanged; no timer, persistent history, new mesh or GPU buffer is introduced.
+The earlier measurements below predate this1.5xgain; they are not a new
+resource benchmark or owner acceptance of the stronger motion.
+
+Qualification checks664actual GLSL field witnesses, including an explicit
+1.5xdisplacement witness and inverse-transpose normal/tangent agreement.
+The16style/view cases and actual RAF release remain qualified. Manager
+controls cover grouping, unknown-owner honesty, diagnostics and row migration.
+DOM success initially coexisted with stale Windows offscreen captures;
+software-composited frame/paint capture was separately inspected rather than
+calling an unchanged screenshot proof. The actual HTTP Manager page also
+confirms independent current/inactive counts and default collapse after the
+authorized protected refresh. Captured clients/profiles/settings were restored
+centrally, actual served source matched and fresh native speech completed.
+These are environment-qualified checks, not a new performance measurement,
+proof of hardware acceleration or accepted motion naturalness.
+
 ## Secondary hair motion with a measured budget (vr-126)
 
 **Superseded mechanism:** December8's vr-129 correction below replaces the

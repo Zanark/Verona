@@ -26,8 +26,24 @@ app.whenReady().then(async()=>{
   const capture=async name=>{
     if(!process.argv.includes("--no-captures")){
       await new Promise(resolve=>setTimeout(resolve,150));
-      await fs.writeFile(path.join(output,name),
-        (await window.webContents.capturePage(undefined,{stayHidden:true})).toPNG());
+      if(process.argv.includes("--offscreen"))await evaluate(`new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>reject(new Error("Manager animation-frame barrier timed out.")),5000);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(timeout);resolve();}));
+      })`);
+      const bytes=process.argv.includes("--offscreen")?await new Promise((resolve,reject)=>{
+        const painted=(_event,_dirty,image)=>{
+          if(image.isEmpty()){window.webContents.invalidate();return;}
+          const bytes=image.toPNG();
+          clearTimeout(timeout);window.webContents.removeListener("paint",painted);resolve(bytes);
+        };
+        const timeout=setTimeout(()=>{
+          window.webContents.removeListener("paint",painted);
+          reject(new Error("Timed out waiting for the current Manager paint."));
+        },5000);
+        window.webContents.on("paint",painted);window.webContents.invalidate();
+      }):(await window.webContents.capturePage(undefined,{stayHidden:true})).toPNG();
+      assert(bytes.length>0,"Manager capture must contain PNG bytes.");
+      await fs.writeFile(path.join(output,name),bytes);
     }
   };
   await evaluate(`(async()=>{
@@ -126,6 +142,49 @@ app.whenReady().then(async()=>{
   assert.equal(await evaluate(`document.getElementById("close").getClientRects().length`),0);
   assert.equal(await evaluate(`document.querySelectorAll("#close").length`),1);
   await evaluate(`(async()=>{
+    managerTest.heads.push(
+      {session:"retained-exited",state:"unavailable",exited:true,ready:false,owned:false,
+        error:"Fixture owner unavailable.",controls:[]},
+      {session:"retained-unknown",state:"unavailable",exited:false,ready:false,owned:false,controls:[]});
+    await managerTest.refresh();
+  })()`);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll("#sessions>button")].map(b=>b.dataset.session)`),["qual-a","qual-b"]);
+  assert.equal(await evaluate(`document.getElementById("session-count").textContent`),"2");
+  assert.equal(await evaluate(`document.getElementById("inactive-count").textContent`),"2");
+  assert.equal(await evaluate(`document.getElementById("inactive-heads").open`),false);
+  assert.match(await evaluate(`document.querySelector('#inactive-sessions [data-session="retained-exited"]').textContent`),/owner exited/);
+  assert.match(await evaluate(`document.querySelector('#inactive-sessions [data-session="retained-unknown"]').textContent`),/owner not confirmed/);
+  await evaluate(`(async()=>{
+    document.querySelector("#inactive-heads summary").click();
+    window.retainedButton=document.querySelector('#inactive-sessions [data-session="retained-exited"]');
+    retainedButton.click();await managerTest.refresh();
+  })()`);
+  assert.equal(await evaluate(`document.getElementById("heading").textContent`),"retained-exited");
+  assert.match(await evaluate(`document.getElementById("status").textContent`),/Fixture owner unavailable/);
+  assert.equal(await evaluate(`document.getElementById("close").disabled`),true);
+  assert.equal(await evaluate(`document.getElementById("inactive-heads").open`),true);
+  await capture("manager-inactive-records.png");
+  await evaluate(`(async()=>{
+    Object.assign(managerTest.heads.find(h=>h.session==="retained-exited"),{ready:true,state:"idle"});
+    await managerTest.refresh();
+  })()`);
+  assert.equal(await evaluate(`document.querySelector('#sessions [data-session="retained-exited"]')===retainedButton`),true);
+  assert.equal(await evaluate(`document.getElementById("session-count").textContent`),"3");
+  await evaluate(`(async()=>{
+    Object.assign(managerTest.heads.find(h=>h.session==="retained-exited"),{ready:false,state:"unavailable"});
+    window.currentTestHeads=managerTest.heads.splice(0,2);await managerTest.refresh();
+  })()`);
+  assert.equal(await evaluate(`document.querySelector('#inactive-sessions [data-session="retained-exited"]')===retainedButton`),true);
+  assert.equal(await evaluate(`document.getElementById("session-count").textContent`),"0");
+  assert.equal(await evaluate(`document.getElementById("empty-sessions").textContent`),"No active heads. Retained unavailable records are below.");
+  assert.equal(await evaluate(`managerTest.calls.some(c=>["create","close","settings","configure"].includes(c.action))`),false);
+  await evaluate(`(async()=>{
+    managerTest.heads.splice(0,managerTest.heads.length,...currentTestHeads);
+    managerTest.choose(null);await managerTest.refresh();
+  })()`);
+  assert.equal(await evaluate(`document.getElementById("inactive-heads").hidden`),true);
+  report.checks.push("Unavailable records are collapsed separately with independent counts and honest owner labels; inspection retains diagnostics, ready transitions reuse rows and no mutation is sent.");
+  await evaluate(`(async()=>{
     const head=managerTest.heads[0];head.ready=false;head.state="starting";
     managerTest.choose(head.session);await managerTest.refresh();
   })()`);
@@ -137,6 +196,8 @@ app.whenReady().then(async()=>{
     const heading=document.getElementById("heading").getBoundingClientRect();
     return button.top>=0&&button.bottom<innerHeight&&button.left>heading.right;
   })()`),true);
+  assert.equal(await evaluate(`Boolean(document.querySelector('#sessions [data-session="qual-a"]'))`),true);
+  assert.equal(await evaluate(`document.getElementById("inactive-heads").hidden`),true);
   await capture("manager-starting-close.png");
   await evaluate(`(async()=>{
     const head=managerTest.heads[0];head.ready=true;head.state="idle";await managerTest.refresh();

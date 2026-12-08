@@ -451,6 +451,8 @@ merely to apply a new default.
 The shared `hair-physics` checkbox enables bounded inertial bending, delayed
 tips and turning response only for Claire waves (`claire`, also Akari's legacy
 bob ID) and Spiral curls (`curls`). Both short fades remain completely rigid.
+The owner's follow-up amplifies long-style displacement by50%; it does not
+change spring timing or add collision simulation.
 New players enable it
 without changing hair visibility/style. It is an eligible sparse visual-profile
 boolean, discoverable through `controls`; disabling restores static hair.
@@ -733,6 +735,10 @@ latch require inspection; do not rerun or manually remove them.
 
 The single manager GUI discovers sessions and exposes five color pickers/hex
 fields, speech controls and each selected model's actual native controls.
+Retained unavailable/closed/failed/disconnected records live in a separate
+collapsed **Inactive / unavailable** section. Starting heads remain current.
+Inspecting a record does not delete/recover/restart it; unknown owners are
+never described as confirmed exited. Current and inactive counts are separate.
 Its **Universal audio** setting saves one whole Spotify speech-volume
 percentage0-100for all native heads, default10%, including current speech.
 It is not a per-chat profile or head-panel setting. Other apps/master/mute/

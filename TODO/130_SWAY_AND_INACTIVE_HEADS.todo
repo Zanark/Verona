@@ -1,0 +1,54 @@
+ID: vr-130
+Title: Amplify long-hair sway and separate inactive head records
+Issue: https://github.com/Zanark/Verona/issues/129
+Status: DONE
+Milestone: Fifty-percent stronger long-hair response and honest Manager inventory
+Dependencies: vr-129 dynamics/bounds and existing Manager diagnostics.
+
+Purpose:
+The owner requests50%more hair sway and a separate inactive/unavailable
+section instead of old records appearing beside current heads.
+
+Tasks:
+Scale the complete shared deformation and normal Jacobian by1.5.
+Increase conservative native/toolbar reserves by the same factor.
+Group unavailable/closed/failed/disconnected rows without deleting records.
+Preserve startup, selection, diagnostics, reconnection and keyboard semantics.
+Qualify isolated source, then use an explicitly authorized protected refresh.
+
+Acceptance criteria:
+Actual GLSL displacement is1.5times the previous field; crown and short
+styles remain fixed, normals agree and enlarged native bounds contain motion.
+Current count excludes inactive rows; native details starts collapsed.
+Unknown unavailable owners are not labelled exited. Group transitions retain
+one row and no create/close/recover/settings request. Diagnostics stay usable.
+No new runtime timers/history/buffers, automatic deletion or owner adoption.
+
+Completion evidence:
+Numerical19,440native/anime viewport witnesses pass. Actual GLSL feedback:
+664points, measured gain1.499999894, maximum normal/tangent error0.000425043;
+all16style/view cases and actual RAF settling pass. Manager25checks pass.
+Expanded retained-record diagnostics visually inspected in the isolated
+software-composited Manager fixture; hardware offscreen PNGs were stale.
+Private receipts: .local/qualification/sway-inactive-130/hair/render.json
+and manager-qualified/controls-report.json. No new resource benchmark,
+owner naturalness approval or GPU-backend conclusion.
+Protected refresh completed:17allowlisted hashes promoted only after
+old-owner exit/removal, fresh native playback qualified, all four captured
+clients/profiles restored centrally and four lifecycle events published.
+Ready successor preserves model, selected voice, colors, creation policies
+and available controls. Four served head/Manager assets match current source.
+Actual HTTP Manager page independently shows one current/two inactive rows,
+collapsed by default, both confirmed-exited labels; expanded page inspected
+in a private software-composited browser without changing runtime settings.
+Private activation-verified.json and live-manager-second/live-manager.json
+retain compact readback. This chat acknowledged once, completed one new
+FIFO catch-up and re-armed one listener; no operation or old speech replay.
+
+Completion log:
+2026-12-08: Owner confirms both changes and explicitly permits required
+current-head refresh without another question. Prepared isolated sparse
+candidate over3166d0f; protected running source remains unchanged.
+2026-12-08: Qualified candidate activated through the approved protected
+refresh, preserving shared configuration/membership. Updated Manager opened
+through its verified-existing-only route. Git publication is separate.

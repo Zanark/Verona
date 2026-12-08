@@ -59,6 +59,7 @@ app.whenReady().then(async () => {
       if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
       gl.useProgram(program);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,feedback);
       const points=[];
+      const gainWitness=points.push([0,129.5,-5.7])-1;
       for(const x of [-20,-8,0,8,20])for(const y of [120,130,140,150,155.5,160])
         for(const z of [-24,-8,0,8,16])points.push([x,y,z]);
       const normal=[.3,.4,.5].map(v=>v/Math.sqrt(.5));
@@ -76,7 +77,7 @@ app.whenReady().then(async () => {
       gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER,output);gl.bufferData(gl.TRANSFORM_FEEDBACK_BUFFER,points.length*24,gl.STREAM_READ);
       gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,output);gl.enable(gl.RASTERIZER_DISCARD);
       const uniform=name=>gl.getUniformLocation(program,name),data=new Float32Array(points.length*6);
-      let normalError=0,checked=0;
+      let normalError=0,checked=0,measuredGain=0;
       for(const rigid of [false,true])for(const sign of [-1,1]) {
         gl.uniform1i(uniform("hairFade"),rigid);
         gl.uniform2f(uniform("hairSway"),sign*.9,sign*.65);
@@ -91,6 +92,12 @@ app.whenReady().then(async () => {
           if((rigid||p[1]>=155.5)&&v.some((x,a)=>Math.abs(x-p[a])>.0001))throw Error("Hair roots/short style moved.");
           checked++;
         }
+        if(!rigid) {
+          measuredGain=data[gainWitness*6]/(sign*.9);
+          if(Math.abs(measuredGain-1.5)>.0001 ||
+            Math.abs(data[gainWitness*6+2]-(-5.7+sign*.65*1.5))>.0001)
+            throw Error("Long-hair displacement must be exactly 50% stronger than the previous field.");
+        }
         for(const i of witnesses)for(let t=0;t<2;t++) {
           const start=(i+1+t*2)*6,delta=[0,1,2].map(a=>data[start+6+a]-data[start+a]);
           const length=Math.hypot(...delta),n=Array.from(data.subarray(i*6+3,i*6+6));
@@ -98,7 +105,7 @@ app.whenReady().then(async () => {
         }
       }
       if(normalError>.002||gl.getError()!==gl.NO_ERROR)throw Error("Hair inverse-transpose normal check failed.");
-      return {points:checked,rootAnchored:true,shortRigid:true,maxNormalTangentError:normalError};
+      return {points:checked,motionGain:measuredGain,rootAnchored:true,shortRigid:true,maxNormalTangentError:normalError};
     } finally {
       gl.disable(gl.RASTERIZER_DISCARD);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);
       for(const buffer of buffers)gl.deleteBuffer(buffer);

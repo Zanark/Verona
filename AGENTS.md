@@ -2,6 +2,13 @@
 
 ## Scope and startup
 
+vr-130 amplifies the complete long-hair field/Jacobian by1.5 without changing
+the solver's damping or timing. Reserve2.25cm/1.875cmXZbefore Akari warp;
+short cuts stay rigid. Manager separates unavailable/closed/failed/disconnected
+records in collapsed native details with its own count; starting heads stay
+current. This is presentation only, never descriptor removal, recovery or
+permission to treat an unknown owner as exited. Preserve diagnostics/selection.
+
 vr-129 supersedes vr-126's shared-height sway and moving short tops. Only
 `claire` (original waves; Akari's legacy bob ID) and `curls` are dynamic.
 Both short fades are rigid in every pass and reserve no dynamic fit room.

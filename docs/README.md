@@ -1,5 +1,10 @@
 # Verona engineering book
 
+**Stronger response and clearer inventory (vr-130):**
+[chapter10](chapters/10-desktop-overlay-and-gaze.md#stronger-sway-and-retained-inactive-records-vr-130)
+explains1.5xlong-hair displacement, matching bounds/normals and the Manager's
+separate inactive/unavailable records without unsafe automatic deletion.
+
 **Long-only hair correction (vr-129, December8):**
 [chapter10](chapters/10-desktop-overlay-and-gaze.md#long-only-inertial-bending-vr-129)
 replaces the first shared sway with anchored cubic bending, delayed tips,
