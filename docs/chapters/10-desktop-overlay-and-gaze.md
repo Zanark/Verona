@@ -14,6 +14,10 @@ silently adopted or restarted. Shared chats still share one head and FIFO.
 
 ## Secondary hair motion with a measured budget (vr-126)
 
+**Superseded mechanism:** December8's vr-129 correction below replaces the
+shared-height sway and moving short tops. The December7 measurements in this
+section remain historical; they are not measurements of the new dynamics.
+
 `hair-physics.mjs:HairPhysics` adds two damped spring modes driven by the
 velocity of the actual rendered head rotation. A turn displaces the hair;
 when the head stops, it returns to rest. The shared **Hair physics** checkbox
@@ -90,6 +94,118 @@ valid idle-action ID. Neither is used as performance evidence. The final
 run qualifies all16style/view combinations, and separate real Claire/Akari
 native tests each pass19checks. These are technical/environmental results,
 not visual, collision, phonetic or listening acceptance.
+
+### Long-only inertial bending (vr-129)
+
+The owner found the first movement unnatural and explicitly restricted
+physics to **Claire waves and Spiral curls**. `dynamicHairStyle` now gates
+simulation and native/toolbar reserve to `claire` and `curls`. Both short
+fades are fully rigid, not merely stiffer. The shared checkbox remains sticky
+and reversible; selecting short hair does not silently change its value.
+Akari's existing original-bob choice shares the legacy `claire` ID; this
+change does not introduce another hairstyle or change its visibility.
+
+The old field translated most lower vertices by the same height-weighted
+offset. The replacement uses five small state coordinates: two directions
+for an upper bend, two for trailing ends, and one for yaw torsion.
+`HairPhysics.sample` estimates angular velocity from consecutive complete
+rendered rotation matrices. Its change imparts an inertial impulse: hair
+lags acceleration and swings back on stopping/reversal rather than receiving
+a persistent displacement proportional to turn speed. A small gravity target
+in the head's local frame lets tilted hair retain a slight downward bias.
+Spiral curls use a slightly faster response than the original waves.
+
+Each coordinate solves a bounded, strongly damped second-order spring.
+The tips follow the upper bend through a slower spring and their own inertial
+impulse. `swayHair` evaluates a root-tangent-fixed cubic field along the
+length: `3(1-u)u² * bend + u³ * tip`, plus distributed yaw torsion.
+At the crown, displacement and its slope are zero; lower lengths respond
+progressively instead of moving as a uniformly translated skirt. Torsion
+changes sign across the head so yaw does not slide both sides identically.
+The field is still a reduced-order approximation: no independent strand
+length constraint, face collision/contact, aerodynamic drag or measured
+physical hair material is implemented. Naturalness requires owner review.
+
+```mermaid
+flowchart TD
+  Rotation[Consecutive actual rendered rotations] --> Impulse[Change in angular velocity]
+  Impulse --> Bend[Upper bend and yaw torsion]
+  Impulse --> Ends[Slower trailing-end springs]
+  Bend --> Ends
+  Gravity[Local gravity bias] --> Bend
+  Bend --> Curve[Root-anchored cubic field]
+  Ends --> Curve
+  Curve --> Normal[Inverse-transpose Jacobian]
+  Normal --> Akari[Existing Akari warp then shared presentation]
+  Rest[Rest includes a held tilt] --> Release[Release the existing RAF]
+```
+
+The two bend coefficients each stay within0.9cm sideways/0.65cm depth;
+torsion stays within0.045radians with a12cmclamped lever. Because the cubic
+weights are nonnegative and sum to at most one, the full displacement stays
+below1.44cm/1.19cmXZ. `HAIR_SWAY_LIMIT` conservatively reserves1.5cm/1.25cm
+before the nonlinear Akari crop. This is a maximum envelope, not a promise
+that every turn reaches it. Normals use the complete analytical Jacobian,
+including torsion and the clamped lever, before Akari's warp.
+
+Typed arrays total152bytes plus the scalar torsion coordinate and ordinary
+JavaScript overhead; this is not an application RAM allocation measurement.
+There is no new GPU attribute, hair buffer, per-frame fitting/mesh rebuild,
+timer or frame history. Integration keeps the existing six-substep/50mscap
+and250msdiscontinuity reset. Every previous disable/hide/sleep/context/resource
+reset remains. A settled tilted equilibrium releases RAF even when its
+gravity bend is nonzero; disabling restores exactly static geometry.
+
+`tests/test_hair_physics.mjs` exercises30/60/144Hzresponse, delayed tips,
+rigid short styles, tilted rest, abrupt reversals, resets and native/anime
+limits. `tests/hair_smoke.cjs` runs the actual shared GLSL through transform
+feedback: fixed roots,660bounded point cases and normal/tangent agreement.
+It also compares real pixels in all16style/view pairs: both long styles
+change; both short styles remain identical without replacing hair buffers.
+Its deterministic turn/hold/reversal/stop captures are review material,
+not owner acceptance. A new warm-head measurement is kept separate from
+the historical December7 table; no new result is inferred from that table.
+
+The December8 qualification repeats the same actual warm Claire/Kokoro/
+sandboxed Electron workload: eight processes,16logical processors,
+480x600FaceMesh, three-second warmup and20secondsper phase in the same
+eight-phase ABBA order. Each condition has18-19complete Manager-style
+resource samples; no speech plays during measurement.
+
+| Workload | Physics | Whole-machine CPU | Summed resident MiB | Private commit MiB |
+| --- | --- | ---: | ---: | ---: |
+| Still | Off |0.114%|1000.561|729.727|
+| Still | On |0.091%|982.355|709.156|
+| Moving | Off |1.972%|979.803|707.867|
+| Moving | On |1.996%|980.934|707.559|
+
+The moving observation is+0.024CPUpercentage points and+1.131MiBresident,
+with0.309MiBless private commit. These are noisy paired observations, not
+fixed allocation/overhead or a speedup; the much larger reversed still-memory
+difference makes that particularly clear. Moving frame intervals have16.7ms
+medians and16.8ms95thpercentiles in both conditions. Median JS/GL submission
+is0.5-0.6ms; that is not GPU completion. Both idle conditions submit one
+initial draw, retaining no RAF. Manager/other heads, whole-machine memory
+and driver GPU/VRAM costs remain excluded.
+
+After this isolated qualification, the owner explicitly approved refreshing
+the current shared head and Manager. The protected operation completed:
+old-owner exit/removal preceded exact18file promotion, fresh animated speech
+qualified the successor, and all four captured memberships/profiles were
+restored centrally before signed lifecycle publication. Live readback retains
+the same model, voice, colors, creation policies and available controls,
+including Spiral curls with hair/physics enabled. A fresh chat catch-up also
+completed through the normal FIFO. Neither activation nor playback establishes
+owner acceptance of naturalness. No other head was recovered or reconfigured;
+verified-exited external descriptors remain retained.
+
+Receipt:`.local/qualification/long-hair-129/measured-third/performance.json`.
+Its `peakSway` is the largest bend/endpoint magnitude or12cm-times-torsion
+indicator, not a simultaneous per-vertex displacement measurement.
+The failed12secondrun completed rendering but lacked enough complete resource
+samples; it is retained, not counted as a qualified resource comparison.
+The harness now saves raw readings before summary validation so future
+sampling failures cannot discard independently useful measurements.
 
 ## A smaller window, not a smaller face (vr-123)
 

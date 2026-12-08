@@ -5,6 +5,71 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-08 - A moving shader is not accepted hair motion (vr-129)
+
+The owner rejected the first sway as unnatural and narrowed physics to
+Claire waves and Spiral curls. Both short fades now remain completely rigid,
+including their tops. Their checkbox preference stays intact when switching
+styles; short hair simply performs no dynamics and reserves no sway room.
+
+The old lower-hair translation gave way to a root-tangent-fixed cubic curve.
+Five bounded coordinates represent upper bending, slower trailing ends and
+yaw torsion. Changes in actual rendered angular velocity supply inertial
+impulses; stopping/reversal transfers a counter-impulse rather than forcing
+hair to follow a velocity-proportional target. A small gravity-biased rest
+keeps tilted lengths slightly downward. This remains a reduced-order model,
+not independent strands, collision/contact or calibrated material physics.
+
+The cross-layer contract grows with the model: the full deformation's
+analytical inverse-transpose Jacobian corrects normals before Akari's warp.
+Native crop and toolbar reserve the complete conservative1.5cm/1.25cmXZ
+budget. Existing buffers, packed topology, single RAF and all lifecycle
+resets remain. A nonzero tilted equilibrium still releases RAF; assuming
+that rest always means zero displacement would keep a correct simulation
+awake forever or make a valid gravity bend fail its harness.
+
+Qualification uses a separate sparse candidate with installed read-only
+models/tools, private cache/profile and an owned warm worker. Both long
+styles change pixels in all four real views; both short styles change zero.
+GPU transform feedback checks anchored roots, bounded displacement and
+normal/tangent agreement. Deterministic turn/hold/reversal/stop captures
+show actual production draws, not visual acceptance. Resource sampling is
+measured separately; the historical M2 GIF and December7 figures are not
+silently relabelled as evidence of this new algorithm.
+
+The first reset assertion rejected IEEE negative zero, and an older renderer
+assertion incorrectly required zero displacement at a tilted rest. A later
+pixel comparison exposed uncontrolled gaze/head state; pinning it makes the
+two renders match in every respect except hair uniforms. A12secondABBA run
+completed rendering but had insufficient complete resource readings; it is
+not a completed resource qualification. Its receipt remains. Failed later
+runs now preserve raw readings before the summary gate.
+
+The completed20secondABBA comparison has18-19resource samples per condition:
+moving whole-machine-normalized CPU1.972%off/1.996%on and resident
+979.803/980.934MiB. Both frame-interval medians are16.7ms, p95is16.8ms;
+both idle modes release RAF. Private commit is707.867/707.559MiB.
+The observed+0.024CPUpercentage points/+1.131MiBresident is not a fixed
+cost estimate; the still-memory reversal demonstrates substantial noise.
+These are JS/GL submission/frame observations, not GPU completion or VRAM.
+
+The protected shared head/source remains unchanged while this candidate is
+qualified. Existing Arlo-only refresh permission does not silently authorize
+restarting a differently named shared head. Source, measured qualification,
+activation and owner naturalness acceptance remain separate boundaries.
+After qualification, the owner explicitly approved refreshing the current
+shared head and its Manager; activation uses a new retained guarded operation.
+That operation completed: old-owner exit/removal preceded promotion, all18
+file hashes matched, and fresh native speech qualified the successor before
+four captured clients/profiles were restored and notified. The same logical
+head retains its model, selected voice, colors, creation policies and available
+controls, including visible Spiral curls with physics enabled. This chat's
+signed event was acknowledged once and one newly authored FIFO catch-up
+completed; its single passive listener is re-armed. No old speech was replayed.
+A stale Windows audio-session PID was not identifiable and was left untouched;
+the successful refresh does not claim a new Spotify-ducking qualification.
+The owner has not yet reviewed the corrected movement for naturalness.
+
 ## 2026-12-08 - Keep the evidence, not every intermediate (vr-128)
 
 The owner asked to recover disk space after the showcase/release work.

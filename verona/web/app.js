@@ -1,5 +1,5 @@
 import { rotationMatrix, cursorGaze, cursorHeadAngles, trackedHeadPose } from "/orientation.mjs";
-import {HairPhysics, HAIR_PHYSICS_GLSL, HAIR_SWAY_LIMIT} from "/hair-physics.mjs";
+import {HairPhysics, HAIR_PHYSICS_GLSL, HAIR_SWAY_LIMIT, dynamicHairStyle} from "/hair-physics.mjs";
 import { JAW_CROP, trimJawTopology } from "/framing.mjs";
 import { PRESENTATIONS, presentation, frontFaceTopology, topologyEdges, presentationFit } from "/presentations.mjs";
 import { HAIRSTYLES, hairstyle, createHairstyle, HAIR_FADE_GLSL } from "/hairstyles.mjs";
@@ -518,7 +518,7 @@ class FaceRenderer {
     for (const name of ["lipMouth", "lipDepth", "lipUpper", "lipLower", "rowanLids"]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
-    for (const name of ["hairFade", "hairFadeCenter", "hairFadeAxes", "hairSway"]) {
+    for (const name of ["hairFade", "hairFadeCenter", "hairFadeAxes", "hairSway", "hairTipSway", "hairTwist"]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
     for (const name of ["customBrowShape", "browShape", "eyeGlowStrength", "independentEyePass"]) {
@@ -1028,7 +1028,7 @@ class FaceRenderer {
   updateNativeViewport(manual, headMode) {
     if (!desktop || !document.documentElement.classList.contains("managed-head")) return;
     const hair = this.hairVisible[this.presentationId] ? this.hairData : null;
-    const physics = hair && $("hair-physics").checked;
+    const physics = hair && $("hair-physics").checked && dynamicHairStyle(this.hairStyle);
     const geometryKey = [this.skin, hair, this.nativeMotionBounds, physics];
     if (!this.nativeGeometryKey || geometryKey.some((v, i) => v !== this.nativeGeometryKey[i])) {
       this.nativeGeometry = geometryBounds(this.meta, this.facialProfile, this.neutralData,
@@ -1086,7 +1086,7 @@ class FaceRenderer {
     const toolbar = $("overlay-toolbar");
     const managed = document.documentElement.classList.contains("managed-head");
     const halfWidth = managed ? 26.5 : 25, topRoom = managed ? 40 : 36;
-    const swayRoom = showHair && $("hair-physics").checked
+    const swayRoom = showHair && $("hair-physics").checked && dynamicHairStyle(this.hairStyle)
       ? (HAIR_SWAY_LIMIT[0]+HAIR_SWAY_LIMIT[1])*1.2/this.meta.scale*fitScale*zoom*.91*rect.height/2 : 0;
     const topValue = `${Math.max(8, Math.min(innerHeight-topRoom, top-topRoom-swayRoom)).toFixed(1)}px`;
     const leftValue = `${Math.max(halfWidth, Math.min(innerWidth-halfWidth, (left+right)/2)).toFixed(1)}px`;
@@ -1198,7 +1198,9 @@ class FaceRenderer {
       manual, center, scale, idle.roll);
     gl.uniform2fv(u.hairSway, this.hairPhysics.sample(now, pose.rotation,
       $("hair-physics").checked && this.hairVisible[this.presentationId]
-        && !performanceSleeping && !document.hidden, Boolean(this.hairFade)));
+        && !performanceSleeping && !document.hidden, this.hairStyle));
+    gl.uniform2fv(u.hairTipSway, this.hairPhysics.tipOffset);
+    gl.uniform1f(u.hairTwist, this.hairPhysics.twist);
     this.updateNativeViewport(manual, headMode);
     this.placeOverlayTools(pose, fitScale, zoom, rect);
     gl.uniformMatrix3fv(u.rotation, false, pose.rotation);

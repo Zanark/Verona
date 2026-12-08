@@ -22,11 +22,30 @@ from verona.speech import VoiceSettings
 PROBE = """
 window.hairQualification = {
   get renderer() { return renderer; },
-  get state() { return {moving:renderer.hairPhysics.moving, raf, offset:[...renderer.hairPhysics.offset]}; },
+  get state() { return {moving:renderer.hairPhysics.moving, raf, offset:[...renderer.hairPhysics.offset],
+    tip:[...renderer.hairPhysics.tipOffset], twist:renderer.hairPhysics.twist,
+    gravity:[-renderer.hairPhysics.previous[1]*.6,-renderer.hairPhysics.previous[7]*.45]}; },
   stopMotion() { idleLife.sample=()=>restingIdle;draw(); },
   freeze() {
     audio.pause(); preview.pause(); blinking?.setActive(false); idleLife?.setActive(false);
     cancelAnimationFrame(raf); raf=0;
+  },
+  capture(style) {
+    this.freeze();
+    const r=renderer, sample=r.hairPhysics.sample;
+    r.setHairStyle(style);r.setPresentation("claire");r.setHairVisible(true);
+    $("appearance").value="shaded";$("hair-physics").checked=true;r.hairPhysics.reset();
+    let time=0;
+    r.hairPhysics.sample=(_now,...args)=>sample.call(r.hairPhysics,time,...args);
+    this.captureFrame=frame=>{
+      time=frame*1000/60;
+      const t=frame/60, smooth=v=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,v)));
+      const yaw=t<1?.65*smooth(t):t<1.5?.65:t<2.5?.65-1.3*smooth(t-1.5)
+        :t<3.5?-.65*(1-smooth(t-2.5)):0;
+      r.draw(0,0,{...restingIdle,yaw,pitch:yaw*.18,roll:yaw*.22});
+      return {offset:[...r.hairPhysics.offset],tip:[...r.hairPhysics.tipOffset],twist:r.hairPhysics.twist};
+    };
+    this.endCapture=()=>{r.hairPhysics.sample=sample;r.hairPhysics.reset();};
   },
   start(enabled, movement) {
     this.freeze();
@@ -46,7 +65,8 @@ window.hairQualification = {
       if(stats.frames<7200) {
         stats.submit.push(performance.now()-before);
         if(last!==null)stats.intervals.push(before-last);
-        stats.peakSway=Math.max(stats.peakSway, Math.hypot(...renderer.hairPhysics.offset));
+        stats.peakSway=Math.max(stats.peakSway, Math.hypot(...renderer.hairPhysics.offset),
+          Math.hypot(...renderer.hairPhysics.tipOffset), Math.abs(renderer.hairPhysics.twist)*12);
       }
       stats.frames++; last=before;
     };
@@ -125,6 +145,7 @@ def main():
         if args.checks_only:
             print(json.dumps({"report": str(args.output / "render.json"), "checks": rendered["checks"]}))
             return
+        (args.output / "resource-readings.json").write_text(json.dumps(readings, indent=2), encoding="utf-8")
         summaries = []
         for movement in (False, True):
             for enabled in (False, True):
@@ -132,7 +153,8 @@ def main():
                 ids = {p["id"] for p in phases}
                 samples = [r for r in readings if r["phase"] in ids]
                 if len(samples) < 8 or any(r["cpuPercent"] is None for r in samples):
-                    raise RuntimeError("Too few complete matched resource readings; no performance claim.")
+                    raise RuntimeError(f"Too few complete matched resource readings for movement={movement}, "
+                                       f"enabled={enabled}: {len(samples)}; no performance claim.")
                 summaries.append({"movement": movement, "enabled": enabled, "samples": len(samples),
                                   **{key: statistics.median(r[key] for r in samples)
                                      for key in samples[0] if key not in ("phase", "at")},

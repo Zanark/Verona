@@ -2,6 +2,17 @@
 
 ## Scope and startup
 
+vr-129 supersedes vr-126's shared-height sway and moving short tops. Only
+`claire` (original waves; Akari's legacy bob ID) and `curls` are dynamic.
+Both short fades are rigid in every pass and reserve no dynamic fit room.
+Five bounded inertial coordinates drive root-anchored cubic bending, lagging
+tips and yaw torsion, with a small gravity-biased rest. No new hair geometry,
+attributes, buffers, timer or history. Keep analytical inverse-transpose
+normals before Akari warp, maximum1.5cm/1.25cmXZnative reserves and all resets.
+Settling includes nonzero tilted rest without retaining RAF. Chapter10
+separates the new measurement from historical vr-126 results and visual
+acceptance; source publication is not permission to refresh another head.
+
 vr-126 adds reversible shared Hair physics, enabled for new players without
 changing hair visibility/style. Two bounded damped modes drive the existing
 shared vertex shader; crown anchoring, stiff short tops/fixed stubble and

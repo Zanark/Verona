@@ -34,8 +34,11 @@ heads are unchanged. `claire` means Akari layered bob only on Akari and
 original Claire waves elsewhere. Spiral curls and swept quiff fade remain
 shared options. Retired quiff/side-part IDs fail rather than aliasing a new cut.
 
-**Hair physics** enables bounded secondary sway, with stiffer short cuts and
-fixed stubble. It starts enabled without changing whether hair is visible.
+**Hair physics** affects **Claire waves and Spiral curls only**: fixed roots,
+inertial bending, delayed ends and damped turning response. Both short fades
+remain rigid, including their tops and stubble. Akari's original bob retains
+the shared legacy `claire` style ID and uses the same long-style field.
+It starts enabled without changing hair visibility or hairstyle.
 Disable it for static hair. It settles without a permanent animation loop,
 resets across hiding/sleep/resource discontinuities and does not simulate
 strand collision, wind or contact with the face.

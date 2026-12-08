@@ -448,8 +448,10 @@ that same ID still means Claire waves on other models. The other three shared
 hairstyles remain selectable. Other models retain their original
 startup style/visibility. Never restart or reconfigure an existing head
 merely to apply a new default.
-The shared `hair-physics` checkbox enables bounded damped-spring sway during
-head turns, with stiffer short cuts and fixed stubble. New players enable it
+The shared `hair-physics` checkbox enables bounded inertial bending, delayed
+tips and turning response only for Claire waves (`claire`, also Akari's legacy
+bob ID) and Spiral curls (`curls`). Both short fades remain completely rigid.
+New players enable it
 without changing hair visibility/style. It is an eligible sparse visual-profile
 boolean, discoverable through `controls`; disabling restores static hair.
 Settling releases the existing RAF; sleep, hiding and resource discontinuities

@@ -1,5 +1,11 @@
 # Verona engineering book
 
+**Long-only hair correction (vr-129, December8):**
+[chapter10](chapters/10-desktop-overlay-and-gaze.md#long-only-inertial-bending-vr-129)
+replaces the first shared sway with anchored cubic bending, delayed tips,
+turning inertia and gravity-biased settling. Both short fades stay rigid.
+Historical M2 captures/measurements keep their original mechanism and date.
+
 **Milestone 2 - 7 December 2026 / v1.2.1:** start with
 [chapter12](chapters/12-second-milestone.md), the current system-level account:
 shared FIFO and ownership, seven shapes/two neural identities, Kokoro-only

@@ -161,6 +161,12 @@ recorded interaction.*
 
 ### Hair physics is a bounded dynamical system
 
+**Historical M2 mechanism:** the following describes December7's vr-126.
+The owner's December8 feedback supersedes moving short tops and uniform
+lower-hair sway with [long-only inertial bending](10-desktop-overlay-and-gaze.md#long-only-inertial-bending-vr-129).
+Both short fades are now rigid in the corrected source. The GIF and numbers
+below are not evidence of the corrected mechanism or visual acceptance.
+
 Two damped modes driven by head rotation deform existing hair in the shared
 shader. Crown anchoring, smaller/stiffer short tops and fixed stubble avoid
 turning the whole hairstyle into a loose rigid helmet. Analytical normal

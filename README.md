@@ -175,10 +175,12 @@ This is a fresh capture of the integrated production player, not the older study
 
 Shared choices, not separate neural models. New Mark heads default to textured curls fade;
 existing heads keep their choices.
-The shared **Hair physics** checkbox adds bounded spring sway during head turns
-and settles without an ongoing animation loop. Short cuts stay stiffer.
+The shared **Hair physics** checkbox adds anchored bending, delayed tips and
+turning inertia to **Claire waves and Spiral curls only**. Both short cuts
+stay completely rigid. Long hair settles without an ongoing animation loop.
 [Measured off/on resource cost and limits](docs/chapters/10-desktop-overlay-and-gaze.md#secondary-hair-motion-with-a-measured-budget-vr-126)
-are documented; this is not strand-collision simulation.
+are documented; the December8 long-only correction supersedes the earlier
+shared sway. This remains secondary motion, not strand-collision simulation.
 
 ## Hair that settles · FaceMesh in motion
 
@@ -186,9 +188,9 @@ are documented; this is not strand-collision simulation.
   <img src="docs/media/showcase-vr127-physics.gif" alt="The same authored head turn with hair physics off and on, followed by bounded spring settling" width="50%"><img src="docs/media/showcase-vr127-xyz.gif" alt="Current FaceMesh talking and rotating through authored XYZ orientation with bright red mechanical irises" width="50%">
 </p>
 
-*Fresh production draws with the deterministic showcase clock. Turning,
-settling and shared shader behavior are visible; a silent 10fps GIF does not
-measure the live display rate or resource cost.*
+*December7 production draws with the deterministic showcase clock. The hair
+comparison shows the earlier vr-126 sway, not the later long-only dynamics.
+A silent10fpsGIF does not measure live display rate or resource cost.*
 
 **Small print:** GIFs are silent sampled demonstrations, not live-FPS,
 phonetic-accuracy or human-acceptance evidence. Seven selectable shapes use two

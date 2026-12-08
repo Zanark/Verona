@@ -1,0 +1,64 @@
+ID: vr-129
+GitHub issue: https://github.com/Zanark/Verona/issues/128
+Project item: PVTI_lAHOAe2wCs4BsFbFzhPbeHI
+Title: Replace shared wig-like sway with long-only inertial hair bending
+Status: DONE
+Milestone: Anchored long waves/curls with delayed tips and rigid short cuts
+Dependencies: vr-126 hair uniforms, lifecycle resets and native bounds.
+
+Purpose:
+The owner rejects the previous movement as unnatural and explicitly limits
+physics to Claire waves and Spiral curls. Short fades must remain rigid.
+
+Tasks:
+Drive bounded bend/tip/torsion states from actual rotational acceleration.
+Anchor the crown, curve the lengths and allow damped trailing ends.
+Gate dynamics and fit reserve by style; preserve toggles and shared resources.
+Qualify long/short behavior, normals, settling and native/anime bounds.
+Document mechanisms, measurements, ownership and visual-acceptance limits.
+
+Acceptance criteria:
+Both short styles remain pixel-identical with physics on/off in every view.
+Long roots stay fixed; turns, stopping and reversal produce bounded lag.
+No new mesh/attribute/buffer, timer, history or idle RAF after settling.
+All existing reset boundaries remain. No collision/strand or human acceptance
+claim. Protect the current runtime's source, profile, speech and membership.
+
+Completion evidence:
+Numerical30/60/144Hz dynamics, rigid short styles, tip lag, gravity rest,
+reversals/reset and19,440rotated viewport witnesses pass. Actual shared GLSL
+feedback checks660points, fixed roots, native reserve and normal tangency;
+maximum measured normal/tangent error0.000458. All16style/view cases pass:
+eight long-style cases change pixels; eight short-style cases change zero.
+Actual RAF settles, including tilted gravity rest; disabling clears all modes.
+Fourteen local server cases pass. Warm-head20secondABBA qualification:
+moving CPU1.972%off/1.996%on; resident979.803/980.934MiB; private commit
+707.867/707.559MiB. Both have16.7msmedian/16.8msp95frame intervals;
+18-19resource samples/condition. No idle RAF. These are noisy observations,
+not fixed memory/overhead, GPU/VRAM or naturalness promises.
+Receipt:.local/qualification/long-hair-129/measured-third/performance.json.
+After separate explicit approval, protected refresh completed with the same
+logical head/model/voice/policies/colors/available controls and all four
+captured memberships restored. Fresh native playback and this chat's new
+FIFO catch-up completed; one passive lifecycle listener is re-armed.
+All18promoted file hashes verified. No owner naturalness acceptance is claimed.
+
+Completion log:
+2026-12-08: Read existing shared-height shear, renderer and qualification.
+Prepared a sparse detached candidate; protected source remains unchanged.
+First Node reset assertion rejected IEEE negative zero, although displacement
+was zero; compare numeric zero. First real-renderer harness assumed all rest
+must be zero; new tilted equilibrium is correctly nonzero. A later pixel
+comparison exposed unfrozen gaze/head state; pin both for matched draws.
+Keep failed receipts; do not relabel them as completed resource measurements.
+The shorter12secondresource run completed all renderer/capture checks but
+failed its sampling gate;20secondrun passes with retained raw readings.
+Owner now explicitly authorizes protected refresh of the current shared
+head and Manager; prepare a new retained operation, do not replay old ones.
+The one-shot operation completed after promotion behind the old-owner-exit
+barrier. Four restored clients received signed lifecycle publication.
+Unavailable external records were retained/excluded only after exit proof.
+The successor is ready with Spiral curls/hair/physics still on and unchanged
+selected Kokoro voice, colors and creation policies. No old job was replayed.
+A stale audio-session PID could not be identified and was left untouched;
+this is not new Spotify-ducking qualification. Naturalness awaits owner review.
