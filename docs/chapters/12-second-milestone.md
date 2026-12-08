@@ -224,3 +224,40 @@ API fixture: a draft was not available at the published-tag lookup endpoint.
 Its complete draft/tag/assets remain untouched. The distinct v1.2.1 publisher
 retains draft creation's numeric ID before verification; no automatic recovery
 or mutation retry was added. The journal preserves that failure and correction.
+
+## Retain evidence without retaining every intermediate
+
+The December8 local cleanup separates authored source, published artifacts,
+compact receipts and regenerable capture payloads. A folder being ignored or
+named qualification is not sufficient permission to delete it: a running head
+may still depend on its candidate snapshot. All such snapshots, installed
+models/dependencies/tools, reports, current public assets and frozen books
+were excluded.
+
+Reviewed indexed sequences retain first/middle/last samples per prefix.
+Fixed-synthetic gallery motion/audio can be regenerated with the documented
+capture tools, but compact success/failure receipts and encodings survive.
+Duplicate media requires exact equality with a retained original. Historical
+source ZIP members were checked against reachable Git objects; text differing
+from the canonical blob had to match exact Git-filtered output, not blanket
+newline normalization that could disguise changed binary data. Git's batch
+filter header reported canonical size while returning expanded CRLF bytes;
+direct streaming checks removed that framing assumption. The separate release
+download matched its published SHA-256 and retained verification receipt.
+No remote release or tag changed.
+
+An exact per-file manifest binds size, modification time and SHA-256 before
+removal; retained hashes and deleted-path absence are checked afterward.
+Partial deletion logs are inspection boundaries, not replay instructions.
+The single reviewed run removed3,258files/4,914,064,590logical bytes
+(4.5766GiB); all19,795protected files remained exact, including current media.
+A fresh metadata-only scan measured12,749,874,910bytes/50,594files, no errors
+and ten intentionally skipped junctions. Logical removal differs from allocated
+disk savings and a concurrently changing drive's free-space delta.
+
+Retained provenance describes historical checks; it does not claim that every
+pruned raw sequence can still be replayed without recapture. The same shared
+head/membership remained responsive, without restart or configuration changes.
+The compact ignored receipt is `.local/cleanup-20261208.json`; vr128 records
+categories and exact manifest identity. This maintenance does not produce a
+new frozen book edition or another source release.

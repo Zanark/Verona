@@ -79,7 +79,18 @@ private identities or machine-local profile paths.
 
 Earlier conditional-control capture failures, missing-image-library failure,
 unavailable native display capture and superseded color-palette candidates
-remain in ignored local qualification output. The corrected Manager run uses
+retain compact receipts and review evidence in ignored local qualification
+output. Raw generated payload retention is separate: the December8 cleanup
+prunes reviewed indexed PNG sequences to first/middle/last samples and removes
+fixed-synthetic gallery motion/audio when receipts and encodings survive.
+Byte-identical qualification copies were removed only against a retained
+public/report original. All19current public GIFs and their provenance remain
+exact. Historical capture/encoding commands therefore need a new capture
+directory; a surviving receipt does not promise its full old raw input exists.
+Candidate runtime snapshots, installed assets/tools, reports and frozen books
+were excluded. See vr128 and chapter12 for measured cleanup evidence.
+
+The corrected Manager run uses
 explicit offscreen painting and passes its complete existing UI assertions.
 The native menu's separate full run fails a thumb-alpha assertion in this
 environment. `--showcase-only` confirms production popup/IPC states and records

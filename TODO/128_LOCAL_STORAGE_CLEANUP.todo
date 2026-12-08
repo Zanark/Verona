@@ -1,0 +1,55 @@
+ID: vr-128
+GitHub issue: https://github.com/Zanark/Verona/issues/127
+Project item: PVTI_lAHOAe2wCs4BsFbFzhPalo8
+Title: Reclaim disposable local development artifacts after Milestone 2
+Status: DONE
+Milestone: Smaller usable checkout with measured retention evidence
+Dependencies: vr-90 retention policy; vr-127 published showcase.
+
+Purpose:
+Remove verified unnecessary generated files without sacrificing a working
+installation, current media, historical books or meaningful qualification.
+
+Tasks:
+Inventory logical sizes without following links; identify live owners.
+Review an exact deletion manifest and compare duplicate payload hashes.
+Preserve source/history, runtime snapshots, dependencies/models, reports,
+failure receipts, current public assets and frozen editions.
+Delete only reviewed generated sequences and verified redundant payloads.
+Measure the result and document pruned-evidence/reproduction boundaries.
+
+Acceptance criteria:
+No broad root cleanup, link traversal, sibling/global changes or runtime
+restart. No automatic download, lost authored input or remote release edit.
+Retained payload hashes and exact deletion outcomes must be verified.
+Logical removed bytes are not a guarantee of allocated disk-space savings.
+
+Completion evidence:
+Removed3,258reviewed files/4,914,064,590logical bytes(4.5766GiB).
+19,795retained files passed exact SHA-256 checks after deletion; every
+selected path is absent. All19current public GIFs match tracked provenance.
+Categories:2verified historical source ZIPs(996,873,588bytes),
+113exact media copies(468,596,262),268fixed-synthetic motion/audio files
+(1,673,553,978),2,874indexed generated frames(1,132,713,066) and one
+verified release download(642,327,696). Sequence samples/receipts survive.
+Post-scan:12,749,874,910logical bytes/50,594files, zero errors;
+ten candidate junctions intentionally not followed in both scans.
+Drive free81,177,554,944->86,031,020,032bytes during the guarded run;
+that concurrent-drive delta is not exact allocated cleanup savings.
+Ignored compact receipt:.local/cleanup-20261208.json.
+Exact private plan SHA256:
+521317ce2131a7df1ad18ea7ebd4875a95e4fba9a750cec28994ecef112d629d.
+Same shared head/membership responsive after cleanup; no runtime restart,
+settings change, dependency/model removal or remote release mutation.
+Historical ZIP text is verified against exact Git-filtered output where
+canonical blobs differ; binary content is never blanket-normalized.
+
+Completion log:
+2026-12-08: Owner requests local disk cleanup; metadata inventory completed.
+Preparation stops safely on newline/filter framing differences before any
+deletion. Exact direct filtered-byte checks verify both reachable archives.
+Reviewed manifest applied once; per-file log, retained hashes, deleted-path
+absence and independent no-link-follow rescan verify completion at12:56:49
+Asia/Kolkata. Runtime candidates/tools/reports/books/public originals remain.
+Recapturing pruned synthetic raw evidence requires a new capture directory;
+historical receipts are not rewritten as full retained raw payloads.

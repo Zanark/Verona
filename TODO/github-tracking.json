@@ -1646,6 +1646,19 @@
       "issueStateReason": "COMPLETED",
       "verified": true,
       "projectStatus": "Done"
+    },
+    "vr-128": {
+      "source": "TODO/128_LOCAL_STORAGE_CLEANUP.todo",
+      "issueId": "I_kwDOVyQ_Is8AAAABmSwgdQ",
+      "number": 127,
+      "url": "https://github.com/Zanark/Verona/issues/127",
+      "itemId": "PVTI_lAHOAe2wCs4BsFbFzhPalo8",
+      "title": "Reclaim disposable local development artifacts after Milestone 2",
+      "managedBody": "\n<!-- verona-workstream:vr-128 -->\nWorkstream source: `TODO/128_LOCAL_STORAGE_CLEANUP.todo` (managed working-tree projection; Git publication is separate).\n\n```text\nID: vr-128\nGitHub issue: https://github.com/Zanark/Verona/issues/127\nProject item: PVTI_lAHOAe2wCs4BsFbFzhPalo8\nTitle: Reclaim disposable local development artifacts after Milestone 2\nStatus: DONE\nMilestone: Smaller usable checkout with measured retention evidence\nDependencies: vr-90 retention policy; vr-127 published showcase.\n\nPurpose:\nRemove verified unnecessary generated files without sacrificing a working\ninstallation, current media, historical books or meaningful qualification.\n\nTasks:\nInventory logical sizes without following links; identify live owners.\nReview an exact deletion manifest and compare duplicate payload hashes.\nPreserve source/history, runtime snapshots, dependencies/models, reports,\nfailure receipts, current public assets and frozen editions.\nDelete only reviewed generated sequences and verified redundant payloads.\nMeasure the result and document pruned-evidence/reproduction boundaries.\n\nAcceptance criteria:\nNo broad root cleanup, link traversal, sibling/global changes or runtime\nrestart. No automatic download, lost authored input or remote release edit.\nRetained payload hashes and exact deletion outcomes must be verified.\nLogical removed bytes are not a guarantee of allocated disk-space savings.\n\nCompletion evidence:\nRemoved3,258reviewed files/4,914,064,590logical bytes(4.5766GiB).\n19,795retained files passed exact SHA-256 checks after deletion; every\nselected path is absent. All19current public GIFs match tracked provenance.\nCategories:2verified historical source ZIPs(996,873,588bytes),\n113exact media copies(468,596,262),268fixed-synthetic motion/audio files\n(1,673,553,978),2,874indexed generated frames(1,132,713,066) and one\nverified release download(642,327,696). Sequence samples/receipts survive.\nPost-scan:12,749,874,910logical bytes/50,594files, zero errors;\nten candidate junctions intentionally not followed in both scans.\nDrive free81,177,554,944->86,031,020,032bytes during the guarded run;\nthat concurrent-drive delta is not exact allocated cleanup savings.\nIgnored compact receipt:.local/cleanup-20261208.json.\nExact private plan SHA256:\n521317ce2131a7df1ad18ea7ebd4875a95e4fba9a750cec28994ecef112d629d.\nSame shared head/membership responsive after cleanup; no runtime restart,\nsettings change, dependency/model removal or remote release mutation.\nHistorical ZIP text is verified against exact Git-filtered output where\ncanonical blobs differ; binary content is never blanket-normalized.\n\nCompletion log:\n2026-12-08: Owner requests local disk cleanup; metadata inventory completed.\nPreparation stops safely on newline/filter framing differences before any\ndeletion. Exact direct filtered-byte checks verify both reachable archives.\nReviewed manifest applied once; per-file log, retained hashes, deleted-path\nabsence and independent no-link-follow rescan verify completion at12:56:49\nAsia/Kolkata. Runtime candidates/tools/reports/books/public originals remain.\nRecapturing pruned synthetic raw evidence requires a new capture directory;\nhistorical receipts are not rewritten as full retained raw payloads.\n```\n",
+      "issueState": "CLOSED",
+      "issueStateReason": "COMPLETED",
+      "verified": true,
+      "projectStatus": "Done"
     }
   },
   "verifiedAt": "2026-12-03T10:22:03.314046+00:00"

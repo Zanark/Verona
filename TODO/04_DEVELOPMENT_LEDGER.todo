@@ -1,6 +1,22 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-08 - vr128 prunes verified generated/duplicate local payloads
+Cause: owner requests disk cleanup without sacrificing a usable installation.
+Action: no-link-follow inventory, exact guarded per-file manifest, selected
+sequence samples, fixed-synthetic raw payloads and verified duplicate removal.
+Evidence:3,258files/4,914,064,590logical bytes removed once;19,795retained
+SHA256checks exact. Post-scan12,749,874,910bytes/50,594files, no errors,
+ten skipped junctions. .local/cleanup-20261208.json retains compact totals.
+Failures: archive canonical LF differs from ZIP CRLF; exact Git filters match.
+Batch filter size frames canonical rather than expanded bytes; direct streaming
+verifies both complete historical archives before any deletion.
+Effect: checkout shrinks16.4508->11.8742GiBapproximately. Candidate runtimes,
+models/dependencies/tools, reports/failure receipts, public media and frozen
+books survive. Same shared head/membership remains responsive, no restart.
+Limits: logical bytes/free-space delta are not exact allocated savings.
+Full pruned raw sequences need recapture. No remote release or tag mutation.
+
 2026-12-07 - vr127 refreshes the evidence for the second functional milestone
 Cause: owner requests all-current README GIFs, extensive documentation/journal,
 commits/pushes, a dated Milestone 2 source release and social celebration.

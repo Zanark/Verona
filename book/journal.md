@@ -5,6 +5,36 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-08 - Keep the evidence, not every intermediate (vr-128)
+
+The owner asked to recover disk space after the showcase/release work.
+The checkout measured16.4508GiB;11.7091GiBwas local qualification.
+Ignored did not mean disposable: candidate snapshots could still back live
+heads, while reports and frozen books carried useful authored evidence.
+Those, installed models/tools/dependencies and current public media stayed.
+
+One reviewed per-file manifest removed3,258files/4,914,064,590logical bytes
+(4.5766GiB): sampled raw frame sequences, fixed-synthetic gallery motion/audio,
+exact media duplicates, two verified historical source ZIPs and the separately
+verified release download. First/middle/last sequence samples, compact success/
+failure receipts, encodings, provenance and release manifests/checksums remain.
+All19,795protected files passed exact post-removal hashes. A new scan measured
+12,749,874,910bytes/50,594files with no errors and ten skipped junctions;
+concurrent activity means this is not an allocated-space accounting proof.
+
+Preparation stopped rather than dismissing a source mismatch: old ZIP text
+used CRLF while canonical Git blobs used LF. Exact Git-filtered verification
+resolved that distinction without normalizing binary bytes. Batch filtering
+then exposed another assumption: its header size described canonical bytes,
+not the expanded payload. Direct streaming checks verified each mismatch.
+No deletion occurred until both complete archives and the manifest passed.
+
+The same already-running shared head and membership stayed responsive;
+no restart or settings change was needed. Regenerating pruned raw evidence
+now requires a new capture run, not a claim that every old input survives.
+Chapter12 and the media receipt record that retention boundary. Existing
+release assets/tags and frozen editions are unchanged; no new release is made.
+
 ## 2026-12-07 - Milestone 2: the showcase catches up with the product (vr-127)
 
 **Second functional milestone: 7 December 2026, Asia/Kolkata; source version
