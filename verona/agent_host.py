@@ -19,7 +19,7 @@ from .agent_speech import SpeechWorker
 from .engine import FaceEngine, expression_condition, validate_expression_gain
 from .server import State
 from .speech import validate_text
-from .session_config import appearance, colors_patch
+from .session_config import appearance, colors_patch, new_head_model
 
 
 TERMINAL = {"completed", "failed", "cancelled"}
@@ -413,7 +413,7 @@ class AgentBridge:
             self.descriptor = None
 
 
-def host(path, *, model="claire", colors=None, voice=None, performance_mode=False,
+def host(path, *, model="random", colors=None, voice=None, performance_mode=False,
          mouth_transparency=False) -> None:
     from .maintenance import ensure_available, ensure_head_allowed
     ensure_available()
@@ -429,6 +429,7 @@ def host(path, *, model="claire", colors=None, voice=None, performance_mode=Fals
     from .lifecycle import parent_lifetime
     from .voice_ownership import VoiceOwner, ensure_compatible_heads
     ensure_compatible_heads()
+    model = new_head_model(model)
     config = appearance(model, colors, path.stem, performance_mode=performance_mode,
                         mouth_transparency=mouth_transparency)
     with parent_lifetime() as stopping, tempfile.TemporaryDirectory(prefix="verona-agent-owned-") as directory:

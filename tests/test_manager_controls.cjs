@@ -118,7 +118,7 @@ app.whenReady().then(async()=>{
         fixtureHeads.splice(index,1);value={state:"closing"};
       }else if(payload.action==="create"){
         value={session:payload.session,ready:true,state:"idle",
-          appearance:{model:payload.model,colors:payload.colors,performanceMode:payload.performanceMode===true,
+          appearance:{model:payload.model==="random"?"mpfb":payload.model,colors:payload.colors,performanceMode:payload.performanceMode===true,
             mouthTransparency:payload.mouthTransparency===true},controls:[]};
         fixtureHeads.push(value);
       }else throw new Error("Unexpected fixture request: "+payload.action);
@@ -140,6 +140,7 @@ app.whenReady().then(async()=>{
     throw new Error("Timed out: "+label);
   }
   assert.equal(await evaluate(`document.getElementById("close").getClientRects().length`),0);
+  assert.equal(await evaluate(`document.getElementById("model").value`),"random");
   assert.equal(await evaluate(`document.querySelectorAll("#close").length`),1);
   await evaluate(`(async()=>{
     managerTest.heads.push(
@@ -327,9 +328,13 @@ app.whenReady().then(async()=>{
   assert.equal(await evaluate(`document.getElementById("create-performance").checked`),false);
   assert.equal((await rows("readonly-controls"))[2].value,"On");
   await evaluate(`managerTest.choose(null);document.getElementById("name").value="qual-transparent";
+    document.getElementById("model").value="random";
     document.getElementById("create-mouth-transparency").checked=true;document.getElementById("create").requestSubmit()`);
   await waitFor(`document.getElementById("heading").textContent==="qual-transparent"`,"transparent-mouth opt-in head");
   assert.equal(await evaluate(`managerTest.calls.filter(call=>call.action==="create").at(-1).mouthTransparency`),true);
+  assert.equal(await evaluate(`managerTest.calls.filter(call=>call.action==="create").at(-1).model`),"random");
+  assert.equal(await evaluate(`managerTest.heads.find(head=>head.session==="qual-transparent").appearance.model`),"mpfb");
+  report.checks.push("New-head selection defaults to Random, preserves explicit Akari, and uses the server's resolved concrete model without a browser-side redraw.");
   assert.equal(await evaluate(`document.getElementById("create-mouth-transparency").checked`),false);
   assert.equal((await rows("readonly-controls"))[3].value,"On (wide openings only)");
   report.checks.push("Mouth transparency defaults off, forwards only explicit creation opt-in, shows immutable status and resets off.");

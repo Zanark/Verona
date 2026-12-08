@@ -1,6 +1,21 @@
 Verona development ledger
 Newest entries first. Perpetual history; excluded from finite issue inventory.
 
+2026-12-08 - vr134 randomizes only new-head model selection
+Cause: owner reports frequently receiving Claire and requests random creation.
+Action: uniform one-time catalog draw for omitted/Random GUI, CLI and API
+creation; explicit IDs and deterministic appearance/restoration remain fixed.
+No history, previous-model exclusion, preload, voice-policy change or fallback.
+Evidence: isolated95focused Python tests and27sandboxed Manager DOM checks.
+Qualification covers seven forced outcomes and actual concrete host routing,
+not empirical frequency, seven neural launches or human acceptance.
+Delivery: fresh protecteda9ec52590a164f39ab8543814e6f51ae promotes20files
+behind proven old-owner exit/removal and completes fresh native animation.
+Actual Manager HTTP bytes,41controls, appearance/Kokoro Heart and all four
+membership profiles/versions are preserved. The restored head stays Claire,
+not Random. Exited external records and saved Spotify20%remain; no Spotify
+session existed for a new live duck/restore measurement.
+
 2026-12-08 - vr133 doubles current long-hair movement
 Cause: owner requests2Xmore hair movement after the earlier1.5gain.
 Action: shared complete field/Jacobian gain1.5to3, derived native/toolbar

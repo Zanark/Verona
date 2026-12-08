@@ -441,6 +441,9 @@ class SharedTests(unittest.TestCase):
                                      "profile": {"settings": {"zoom": value}}})
             self.assertEqual(manager.command({"action": "shared-profile", **identity})["profileVersion"], 1)
         with patch.object(manager, "_replace_head") as replacement:
+            with self.assertRaises(ValueError):
+                manager.command({"action": "shared-recreate", **identity, "id": "e" * 32,
+                                 "options": {"model": "random"}, "confirmed": True})
             for confirmed in (False, "yes", 1):
                 with self.assertRaises(ValueError):
                     manager.command({"action": "shared-recreate", **identity, "id": "f" * 32,
@@ -628,12 +631,13 @@ class SharedTests(unittest.TestCase):
             manager.children[name] = {"voice": "Fixture", "process": Mock(poll=Mock(return_value=None))}
         with patch.object(manager, "create", side_effect=create) as spawn, patch.object(
                 manager, "inspect", return_value={"ready": True, "sharing": False, "voiceOwnership": 1}), patch.object(
-                manager, "list", return_value=[]) as inventory:
+                manager, "list", return_value=[]) as inventory, patch(
+                "verona.session_config.secrets.choice", side_effect=["mark", "akari"]) as select_model:
             first = manager.join(self.a, self.ta, {})
             first_name = first["session"]
             self.assertRegex(first_name, r"^[A-Z][a-z]{7}$")
             inventory.return_value = [{"session": first_name, "ready": True}]
-            choice = manager.join(self.b, self.tb, {})
+            choice = manager.join(self.b, self.tb, {"model": "random"})
             self.assertEqual(choice["state"], "choosing")
             self.assertGreaterEqual(choice["secondsRemaining"], 119)
             with self.assertRaises(ValueError):
@@ -644,7 +648,7 @@ class SharedTests(unittest.TestCase):
                 manager.join(self.b, self.ta, {})
             self.assertEqual(spawn.call_count, 1)
             manager.choices[self.b]["deadline"] = time.monotonic() - .01
-            second = manager.join(self.b, self.tb, {})
+            second = manager.join(self.b, self.tb, {"model": "random"})
             self.assertNotEqual(second["session"], first_name)
             third_client = "c" * 32
             choice = manager.join(third_client, self.ta, {})
@@ -653,6 +657,8 @@ class SharedTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 manager.choose(choice["choice"], first_name)
             self.assertEqual(spawn.call_count, 2)
+            self.assertEqual([call.args[1] for call in spawn.call_args_list], ["mark", "akari"])
+            self.assertEqual(select_model.call_count, 2)
             self.assertTrue(all(name.isalpha() for name in manager.brokers))
             fourth = "d" * 32
             manager.join(fourth, self.ta, {})
@@ -664,6 +670,7 @@ class SharedTests(unittest.TestCase):
             self.assertNotIn(fifth, manager.choices)
             with self.assertRaises(ValueError):
                 manager.choose(pending["choice"], second["session"])
+            self.assertEqual(select_model.call_count, 2)
         for broker in manager.brokers.values():
             broker.close()
 

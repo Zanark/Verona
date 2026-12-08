@@ -346,7 +346,8 @@ def main() -> None:
             target.add_argument("--head", help="Explicitly choose this existing named head.")
             target.add_argument("--new", action="store_true", help="Explicitly create a new properly named head.")
             command.add_argument("--no-open", action="store_true", help="Do not open the manager's choice UI.")
-            command.add_argument("--model", choices=tuple(MODELS))
+            command.add_argument("--model", choices=("random", *MODELS),
+                                 help="New heads default to a random variant; explicit choices are preserved.")
             command.add_argument("--voice")
             command.add_argument("--performance-mode", action="store_true")
             command.add_argument("--mouth-transparency", action="store_true")
@@ -379,7 +380,8 @@ def main() -> None:
             for key in COLOR_KEYS:
                 command.add_argument(f"--{key}-color", help="RGB hex, or 'default' to restore original.")
         if name in ("host", "create"):
-            command.add_argument("--model", choices=tuple(MODELS), default="claire")
+            command.add_argument("--model", choices=("random", *MODELS), default="random",
+                                 help="Random supported variant by default; select a model to override.")
             command.add_argument("--voice", help="Installed voice; manager otherwise reserves an unused voice.")
             command.add_argument("--performance-mode", action="store_true",
                                  help="Create a performance-only head: 10% idle / 100% speaking. Fixed for its lifetime.")

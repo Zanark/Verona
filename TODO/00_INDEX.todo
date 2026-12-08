@@ -1,6 +1,7 @@
 Verona workstream index
 
 Stable ID | File | Status | Outcome
+vr-134 | 134_RANDOM_NEW_HEAD_MODELS.todo | DONE | Random new-head defaults across seven variants; qualified activation preserves current identity and four clients
 vr-133 | 133_DOUBLE_LONG_HAIR_SWAY.todo | DONE | Double current long-style displacement; same timing and rigid short cuts
 vr-132 | 132_WIDER_NATIVE_GRIP.todo | DONE | Exactly50%wider native drag strip, unchanged settings/height; qualified protected activation preserves four clients
 vr-131 | 131_RESOURCE_GRAPH_AXES.todo | DONE | Explicit time/metric axes and unit-bearing ticks;26Manager checks, actual HTTP delivery, no head restart

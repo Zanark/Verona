@@ -1,5 +1,10 @@
 # Verona engineering book
 
+**Random new-head defaults (vr-134):**
+[chapter10](chapters/10-desktop-overlay-and-gaze.md#random-is-a-creation-policy-not-an-identity-vr-134)
+separates uniform one-time selection from concrete model identity, explicit
+choices and deterministic existing-head restoration.
+
 **Twice the current long-hair sway (vr-133):**
 [chapter10](chapters/10-desktop-overlay-and-gaze.md#twice-the-current-sway-not-twice-the-speed-vr-133)
 explains the1.5to3field gain, unchanged spring timing/rigid short cuts and

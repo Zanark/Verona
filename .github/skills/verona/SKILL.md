@@ -100,8 +100,12 @@ Automatic names avoid existing descriptors and starting/live owned names.
 Keep the returned `session` name privately; resume the same membership instead
 of repeatedly asking/creating. Joining an existing head never changes its
 model/colors/voice or creation-only policies. `join` creation flags apply only
-to a newly created head; default shape is Claire, normal performance and opaque
-mouth. Existing heads reject creation overrides on initial explicit joining.
+to a newly created head; the default is a uniform random variant among all
+seven supported IDs, normal performance and opaque mouth. Repeats are possible.
+Omit `--model` or use `--model random` unless the user requests a specific
+new-head model. An explicit ID stays fixed. Random is resolved once on actual
+creation, not on reuse, polling, reload or restoration; it does not randomize
+voices/colors or load all seven models. Existing heads reject creation overrides on initial explicit joining.
 Honor the user's requested new-head choices; do not infer them from a name.
 Readiness is not membership: the `join` response includes `head.ready`; while
 starting, use bounded manager `inspect` for the returned name as in section6.

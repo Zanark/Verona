@@ -1,6 +1,7 @@
 """Lightweight named-head configuration shared by CLI, manager and hosts."""
 
 import re
+import secrets
 
 
 MODELS = {
@@ -26,6 +27,10 @@ EXPRESSIONS = {
     "neutral": None, "happy": 6, "sad": 9, "surprised": 0, "angry": 1,
     "cheekiness": 2, "disgust": 3, "fear": 4, "grief": 5, "outofbreath": 7, "pain": 8,
 }
+
+
+def new_head_model(model="random"):
+    return secrets.choice(tuple(MODELS)) if model == "random" else model
 
 
 def colors_patch(value):

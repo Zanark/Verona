@@ -17,7 +17,7 @@ import webbrowser
 from .agent import (AgentError, call, manager_path, private_descriptor, read_descriptor,
                     descriptor_process_state, recover_manager, session_path)
 from .server import BRANDING_STATIC, CSP, Handler, LocalServer, MAX_BODY, State, WEB
-from .session_config import MODELS, PROFILE_CONTROLS, appearance, colors_patch, cosmetic_profile
+from .session_config import MODELS, PROFILE_CONTROLS, appearance, colors_patch, cosmetic_profile, new_head_model
 from .speech import installed_voices
 from .local_voices import choose_session_voice
 from .shared import SharedHead, apply_profile
@@ -171,6 +171,7 @@ class SessionManager:
         ensure_available()
         ensure_head_allowed(name)
         path = session_path(name)
+        model = new_head_model(model)
         config = appearance(model, colors, name, performance_mode=performance_mode,
                             mouth_transparency=mouth_transparency)
         with self.lock:
@@ -395,7 +396,7 @@ class SessionManager:
             occupied.update(name.casefold() for name, child in self.children.items()
                             if child["process"].poll() is None)
         name = automatic_head_name(occupied)
-        config = appearance(options.get("model", "claire"), options.get("colors", {}),
+        config = appearance(new_head_model(options.get("model", "random")), options.get("colors", {}),
                             name, performance_mode=options.get("performanceMode", False),
                             mouth_transparency=options.get("mouthTransparency", False))
         key = secrets.token_urlsafe(32)
@@ -690,13 +691,13 @@ class SessionManager:
         allowed = {"status": {"action"}, "list": {"action"}, "shutdown": {"action"},
                    "performance": {"action"}, "performance-preview": {"action", "session"},
                    "inspect": {"action","session"}, "choose": {"action", "choice", "session"},
-                   "create": {"action","session","model","colors"},
+                   "create": {"action","session","colors"},
                    "configure": {"action","session","colors"},
                    "settings": {"action","session","settings"}, "close": {"action","session"},
                    "cancel": {"action","session","id"},
                    "say": {"action","session","text","voice","expression","intensity","gain","mode"}}
         required = allowed.get(action)
-        optional = {"voice", "performanceMode", "mouthTransparency"} if action == "create" else set()
+        optional = {"model", "voice", "performanceMode", "mouthTransparency"} if action == "create" else set()
         if required is None or not required <= set(value) or set(value) - required - optional:
             raise ValueError("Invalid manager action fields.")
         if action == "status":
@@ -722,7 +723,7 @@ class SessionManager:
         if action == "inspect":
             return self.inspect(value["session"])
         if action == "create":
-            return self.create(value["session"], value["model"], colors_patch(value["colors"]),
+            return self.create(value["session"], value.get("model", "random"), colors_patch(value["colors"]),
                                value.get("voice"), performance_mode=value.get("performanceMode", False),
                                mouth_transparency=value.get("mouthTransparency", False))
         if action == "shutdown":

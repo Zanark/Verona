@@ -5,6 +5,32 @@ The existing M1, native-head and local-voice PDFs remain frozen at their stated
 source cutoffs. This page is authored source, not a newly rendered PDF or a
 claim that those editions include later work. Newest entry first.
 
+## 2026-12-08 - Randomize creation, not identity (vr-134)
+
+The owner reports that new heads too often start as Claire. New-head creation
+now defaults to a uniform independent catalog draw, with an explicit Random
+choice in the Manager and an explicit-model override. A repeat is legitimate:
+no persistent history or no-repeat rotation was requested.
+
+The important boundary is between selecting a new identity and describing an
+existing one. Keep `appearance()` deterministic; resolve once at the creation
+boundary and use that concrete result for the network, adapter and appearance.
+An existing shared head, pending selection poll, replacement or recommission
+must never become an opportunity to redraw. Mark still loads its own network;
+the catalog does not preload every model or change voice ownership.
+
+The isolated candidate passes95focused Python tests and27actual sandboxed
+Manager checks, including explicit Akari and server-resolved Random. These
+are deterministic branch/DOM fixtures, not a statistical distribution study,
+seven live neural launches, screenshots or a claim of owner acceptance.
+A fresh protected recommission now promotes20qualified files after proven
+original-owner exit/removal. Native animated qualification and actual served
+Manager HTML/JS pass; the restored current head stays Claire with Kokoro Heart,
+all41available controls and four exact membership profiles/versions. Exited
+external records remain. Saved Spotify20%is unchanged, but no Spotify session
+was available for a new live duck/restore measurement. No real random head
+was started merely to demonstrate the feature; source publication is separate.
+
 ## 2026-12-08 - Double the current hair displacement (vr-133)
 
 The owner requests2Xmore hair movement. The previous long-hair field already

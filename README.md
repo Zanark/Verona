@@ -39,6 +39,9 @@ names explicitly; this does not automatically discover Agency titles.
 
 One manager, individual or shared heads. Seven selectable models; **Kokoro-only
 offline speech**, with 28 English styles labelled female/male by the voice pack.
+**New heads default to Random** across those seven variants; choose a specific
+variant in the Manager or with `--model` to override. Existing heads keep their
+model. Independent random choices can repeat; there is no rotation history.
 Different physical heads cannot reserve the same voice; chats sharing one head
 share its voice. Microsoft speech is archived, not a fallback. A fresh checkout needs
 [setup](docs/prototype-guide.md), not just this command.

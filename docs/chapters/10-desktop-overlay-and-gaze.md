@@ -12,6 +12,54 @@ Only Kokoro is active; physical heads hold exclusive style locks. Native
 voice changes await confirmed ownership, and incompatible old heads are not
 silently adopted or restarted. Shared chats still share one head and FIFO.
 
+## Random is a creation policy, not an identity (vr-134)
+
+The owner reports repeatedly starting with Claire and asks for randomized new
+heads. The Manager now initially selects **Random head variant**. Omitted
+models and explicit `random` in new-head CLI/API creation use the same
+lightweight `session_config.new_head_model` helper: `secrets.choice` selects
+uniformly from the seven actual catalog IDs. Independent draws may repeat;
+there is no history, counter, exclusion of the previous model or balance claim
+for a small sample. Explicit catalog choices remain unchanged.
+
+```mermaid
+flowchart TD
+  A{New-head model choice} -->|Random or omitted| B[Uniform catalog draw]
+  A -->|Explicit ID| C[Validate concrete model]
+  B --> C
+  C --> D[Use the same ID for appearance, network and adapter]
+  E[Existing-head restoration] --> C
+```
+
+`SessionManager._new_shared_head` resolves only when the selection flow
+actually creates a head. Empty inventory, explicit New and an unanswered
+choice use that path; selecting/reusing/cancelling or merely polling does not
+consume another draw. `SessionManager.create` resolves GUI/direct API creation
+before constructing the host command. `agent_host.host` resolves independently
+owned direct hosts before both `FaceEngine` and `prepare_variant`; a concrete
+ID forwarded by the Manager passes through without another draw.
+`appearance()` remains deterministic. No descriptor stores `random`.
+
+The form preserves an explicitly selected draft during refresh. Existing
+heads and their creation-time policies, model-aware hair defaults, voices,
+colors and memberships do not change. Replacement/recommission uses saved
+concrete IDs; `shared-recreate --model random` is rejected. Choosing Mark still
+loads Mark's network, while the other six use Claire and only their selected
+adapter. No extra model loading, runtime download or failure reroll is added.
+
+Deterministic tests exercise every catalog outcome and omitted/explicit
+Random, exact host forwarding, direct Mark/Akari engine routing, invalid
+inputs, explicit choices and shared selection/reuse/cancellation. The actual
+sandboxed Electron fixture verifies the default, explicit Akari and a server
+resolved concrete model; it does not start seven real neural heads or claim
+an empirical frequency distribution. Fresh protected vr-134 activation
+promotes20files only after proven original-owner exit/removal, then completes
+native animated qualification. Actual served Manager HTML/JS match the
+candidate; the current head remains Claire with Kokoro Heart,41available
+controls and four exact membership profiles/versions. Exited external records
+remain. No new real random head was launched for demonstration. Technical
+qualification/delivery is not statistical or owner acceptance.
+
 ## Twice the current sway, not twice the speed (vr-133)
 
 The owner next requests2Xmore hair movement. This doubles the current

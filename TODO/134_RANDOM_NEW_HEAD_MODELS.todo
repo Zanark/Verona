@@ -1,0 +1,61 @@
+ID: vr-134
+Issue: https://github.com/Zanark/Verona/issues/133
+Title: Randomize default model selection for new heads
+Status: DONE
+Milestone: Uniform creation defaults without changing existing identities
+Dependencies: Existing seven-model catalog, shared creation and protected
+recommission contracts; vr-133 qualified active baseline.
+
+Purpose:
+The owner reports receiving Claire too frequently on creation and requests
+randomized new-head selection instead of the fixed first catalog entry.
+
+Tasks:
+Add a creation-only uniform selector over the actual seven supported IDs.
+Make the Manager, CLI create/host and shared new-head flow default to Random.
+Resolve once before network, adapter and appearance; preserve explicit choices.
+Keep deterministic snapshots, existing-head joins, replacement and restoration.
+Qualify isolated selection/CLI/host and actual sandboxed Manager behavior.
+Safely activate the qualified Manager and preserve the current logical head,
+voice, policies, controls and all membership profiles. Update tracking/docs.
+
+Acceptance criteria:
+Every catalog ID is eligible with equal selection probability; independent
+draws can repeat. Explicit IDs remain fixed and invalid inputs fail.
+No random identity is stored or forwarded to engine/adapter selection.
+Polling/reuse/cancel/restoration do not redraw. No new history, model preload,
+download, failure reroll, voice/color policy or existing-head switch.
+
+Completion evidence:
+The isolated candidate passes95focused Python tests and27actual sandboxed
+Electron Manager checks. Seven deterministic chooser outcomes verify concrete
+appearance/host forwarding. Direct host checks verify Mark versus Claire
+network routing and selected adapter. Explicit choices, invalid values and
+shared creation/reuse/cancellation are covered. Manager starts on Random,
+retains explicit Akari and displays a server-resolved concrete model.
+DOM/layout checks intentionally omit captures. These fixtures are not a
+statistical distribution benchmark or seven real warm-head launches.
+Fresh protected operationa9ec52590a164f39ab8543814e6f51ae completed once.
+The20-file candidate was promoted only after original owners exited/removed
+descriptors. Fresh native animated qualification completed on the same logical
+head. Actual HTTP Manager HTML/JS match the qualified candidate byte-for-byte.
+The head remains Claire with its exact appearance, Kokoro Heart, policies,
+41available controls and all four memberships/sparse profiles/versions.
+Saved universal Spotify20%is preserved; no Spotify session was available for
+a new live duck/restore measurement. Exited Arlo/Jenefubu records remain.
+Source tracking/publication is verified separately from owner acceptance.
+
+Completion log:
+2026-12-08: Began an isolated sparse candidate over6a1b68c. Protected the active
+head and kept appearance validation deterministic. First candidate patch was
+held for contributor-instruction discovery before any change was applied.
+2026-12-08: Implemented creation-only selection and passed focused Python and
+sandboxed Electron checks. Existing runtime remains unchanged during preparation.
+2026-12-08: Final Python scope includes the actual lifecycle/recommission suite
+test_head_broadcast, after correcting a nonexistent test-module selector.
+All95tests pass; explicit Random replacement remains rejected.
+2026-12-08: Qualified defaults activated through the existing full recommission
+barrier. Independent readback verifies concrete model preservation and served
+Manager code. No new random head was launched merely for a demonstration.
+No speech replay, external record removal or voice/model-policy change.
+Placement, current clips and inactive view caches cannot be preserved.

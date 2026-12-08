@@ -2,6 +2,13 @@
 
 ## Scope and startup
 
+vr-134 defaults new named heads to a uniform random choice across the seven
+supported model IDs. Explicit choices stay fixed; repeats remain possible.
+Resolve only at actual creation, once before engine/adapter/appearance setup.
+Keep appearance validation, existing-head joins, replacements and restoration
+deterministic. Random is a creation policy, never a stored model identity.
+No history, asset preloading, failure reroll, new voice policy or live switch.
+
 vr-133 doubles the current long-hair displacement, not its speed: complete
 field/Jacobian gain3 supersedes vr-130's1.5. Derived native/toolbar reserves
 are4.5cm/3.75cmXZbefore Akari warp. Preserve spring timing, roots, rigid

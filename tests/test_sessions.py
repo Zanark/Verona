@@ -15,10 +15,82 @@ from verona.agent import AgentError, private_descriptor
 from verona.agent_host import AgentBridge
 from verona.manager import ManagerHandler, SessionManager, existing_manager
 from verona.server import LocalServer, State
-from verona.session_config import appearance, colors_patch
+from verona.session_config import MODELS, appearance, colors_patch
 
 
 class SessionTests(unittest.TestCase):
+    def test_random_creation_resolves_once_and_forwards_the_confirmed_model(self):
+        for model in MODELS:
+            for selection in ({}, {"model": "random"}):
+                with (self.subTest(model=model, selection=selection),
+                      tempfile.TemporaryDirectory() as directory,
+                      patch.dict(os.environ, {"LOCALAPPDATA": directory}),
+                      patch("verona.session_config.secrets.choice", return_value=model) as choose,
+                      patch("verona.manager.subprocess.Popen") as spawn):
+                    spawn.return_value.poll.return_value = None
+                    manager = SessionManager()
+                    manager.voices = [{"name": "Kokoro Heart", "culture": "en-US"}]
+                    result = manager.command({"action": "create", "session": "Fixture", "colors": {}, **selection})
+                    command = spawn.call_args.args[0]
+                    self.assertEqual(result["appearance"]["model"], model)
+                    self.assertEqual(command[command.index("--model") + 1], model)
+                    choose.assert_called_once_with(tuple(MODELS))
+
+    def test_explicit_and_invalid_creation_models_never_draw_randomly(self):
+        with (tempfile.TemporaryDirectory() as directory,
+              patch.dict(os.environ, {"LOCALAPPDATA": directory}),
+              patch("verona.session_config.secrets.choice") as choose,
+              patch("verona.manager.subprocess.Popen") as spawn):
+            spawn.return_value.poll.return_value = None
+            for model in ("claire", "akari", None, "missing", []):
+                manager = SessionManager()
+                manager.voices = [{"name": "Kokoro Heart", "culture": "en-US"}]
+                request = {"action": "create", "session": "Fixture", "model": model, "colors": {}}
+                if isinstance(model, str) and model in MODELS:
+                    self.assertEqual(manager.command(request)["appearance"]["model"], model)
+                else:
+                    with self.assertRaises(ValueError):
+                        manager.command(request)
+            self.assertEqual(spawn.call_count, 2)
+            choose.assert_not_called()
+
+    def test_cli_new_head_defaults_to_random_but_preserves_explicit_choices(self):
+        from verona.agent import main
+        for model in (None, "random", "claire", "akari"):
+            flags = [] if model is None else ["--model", model]
+            with (self.subTest(model=model),
+                  patch.object(sys, "argv", ["agent", "create", "--session", "Fixture", *flags]),
+                  patch("verona.agent.read_descriptor", return_value={}),
+                  patch("verona.agent.call", return_value={}) as send, patch("builtins.print")):
+                main()
+                self.assertEqual(send.call_args.args[1]["model"], model or "random")
+            with (patch.object(sys, "argv", ["agent", "host", "--session", "Fixture", *flags]),
+                  patch("verona.agent_host.host") as host):
+                main()
+                self.assertEqual(host.call_args.kwargs["model"], model or "random")
+
+    def test_direct_host_uses_one_random_model_for_engine_adapter_and_appearance(self):
+        from verona.agent_host import host
+        for model in ("mark", "akari"):
+            with (self.subTest(model=model), tempfile.TemporaryDirectory() as directory,
+                  patch("verona.maintenance.ensure_available"),
+                  patch("verona.maintenance.ensure_head_allowed"),
+                  patch("verona.voice_ownership.ensure_compatible_heads"),
+                  patch("verona.session_config.secrets.choice", return_value=model) as choose,
+                  patch("verona.lifecycle.parent_lifetime") as lifetime,
+                  patch("verona.agent_host.SpeechWorker") as worker,
+                  patch("verona.voice_ownership.VoiceOwner"),
+                  patch("verona.agent_host.FaceEngine") as engine,
+                  patch("verona.variants.prepare_variant") as variant,
+                  patch("verona.desktop.run_desktop") as desktop):
+                lifetime.return_value.__enter__.return_value = threading.Event()
+                worker.return_value.voices = [{"name": "Kokoro Heart"}]
+                host(Path(directory) / "Fixture.json")
+                choose.assert_called_once_with(tuple(MODELS))
+                engine.assert_called_once_with("mark" if model == "mark" else "claire")
+                self.assertEqual(variant.call_args.args[1], model)
+                self.assertEqual(desktop.call_args.args[0].appearance["model"], model)
+
     def test_akari_creation_forwards_the_catalog_choice_to_the_native_host(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"LOCALAPPDATA": directory}), patch(
                 "verona.manager.subprocess.Popen") as spawn:

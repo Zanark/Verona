@@ -27,6 +27,16 @@ in the shared production player, with attached lashes/brows, teal optics,
 violet layered bob and toon shading. It is not Japanese-language speech or
 a separately trained neural identity. Supplied-GLB studies are not choices.
 
+New named heads default to **Random head variant** in the Manager. Omit
+`--model` or pass `--model random` to `create`, `host` or new-head `join`
+for the same uniform choice among all seven IDs. An explicit ID such as
+`--model claire` or `--model akari` stays fixed. Each actual creation draws
+once; repeats are possible, not a no-repeat rotation or a saved history.
+Joining an existing head, refreshing the Manager form, restarting/restoring
+an existing logical head and replacement do not reroll its model. Random
+does not choose a different voice/color policy or preload every model.
+Missing assets and creation failures remain errors, never a reroll/fallback.
+
 All share four presentations and the applicable hair, framing, XYZ, cursor,
 blink, brow/color and glow controls. Akari starts shaded with her bob visible;
 Mark starts with visible textured curls fade. Other defaults and existing

@@ -288,7 +288,10 @@ async function refresh() {
     }
     const active=new Set(rows.map(session=>session.session));
     for(const name of drafts.keys())if(name!==null&&!active.has(name))drafts.delete(name);
-    if(!$("model").options.length)for(const [id,label] of Object.entries(result.models))$("model").add(new Option(label,id));
+    if(!$("model").options.length){
+      $("model").add(new Option("Random head variant","random"));
+      for(const [id,label] of Object.entries(result.models))$("model").add(new Option(label,id));
+    }
     connection="online";
     showHeadChoices(result.choices||[]);
     if(errorKind==="refresh"){$("error").textContent="";errorKind="";}
